@@ -7,9 +7,14 @@ ajan ve LLM sağlayıcısından bağımsız bir araç geliştiriliyor.
 CLI ve yerel MCP araçlarını kapsar. Kaynakları bulur; nihai cevabı kaynakları
 okuyan LLM üretir. Mac ARM64 ve Windows x64 desteği gerçek çalıştırmayla doğrulanacak.
 
-**Durum:** Devir ve ekip hazırlığı. Henüz kurulabilir ürün veya geçmiş ürün
-kabulü yok. Başlamak için [devir dosyalarını](docs/README.md), çalışma kuralları
-için [AGENTS.md](AGENTS.md) dosyasını oku.
+**Durum:** İlk CLI dilimi geliştirildi; bağımsız test ve gerçek E5-base smoke
+kayıtları [doğrulama belgesinde](docs/DOGRULAMA_ITERASYON_1.md). İndeks oluşturma,
+güncelleme, arama ve modelsiz kaynak okuma için [kurulum rehberini](docs/KURULUM.md)
+izle. MCP, işçi ömrü, final kalite ve iki platform kabulü sonraki iterasyondadır.
+Tam ürün kabulü henüz tamamlanmadı.
+
+Proje bağlamı için [devir dosyalarını](docs/README.md), çalışma kuralları için
+[AGENTS.md](AGENTS.md) dosyasını oku.
 
 [GitHub deposu](https://github.com/yigitbstnci/kaynak-arama) ·
 [Görevler ve bağımlılıklar](docs/IS_LISTESI.md) ·
@@ -22,6 +27,9 @@ için [AGENTS.md](AGENTS.md) dosyasını oku.
 | `evaluation/` | Deterministik karışık-arşiv etiketleri; ürün kabul sonucu değildir. |
 | `fixtures/xquad/` | Gerekli kaynak veri, köken ve CC-BY-SA-4.0 atıf/lisans kayıtları. |
 | `tools/` | Veri/etiket hazırlama araçları. |
+| `src/` | Ortak arama çekirdeği ve CLI. |
+| `tests/` | Çekirdek, CLI ve bağımsız davranış kontrolleri. |
+| `artifacts/` | Çalıştırılmış doğrulamalara ait küçük kanıt kayıtları. |
 | `provenance/` | Eski projeden gelen dosyaların hash'leri ve taşınabilir E5-base referansı. |
 
 Model ağırlıkları bu depoya dahil edilmez. Kaynak veri lisansı ürün koduna

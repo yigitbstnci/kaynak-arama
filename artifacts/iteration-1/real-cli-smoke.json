@@ -1,0 +1,285 @@
+{
+  "status": "passed",
+  "started_at_utc": "2026-12-07T21:41:09.823760+00:00",
+  "source_sha256": {
+    "src/kaynak_arama/model_spec.json": "285a5b0c8efee4d557fc4cd52de79600cfcb66c609069b5f7dab607bbeb8225c",
+    "src/kaynak_arama/service.py": "ff063401c96f7eae5959016946b1a9fd913fd53faa81b5f152aacdd375e770f7",
+    "src/kaynak_arama/index.py": "c960f985279984a89a0c1f409bfe12178d4b51f907a38c40d83ac8b0ffb893ac",
+    "src/kaynak_arama/__init__.py": "1b69edb0d689ee0650051c9ac83eea1ac1a20b47ca878eeb85c5710f58ba3f53",
+    "src/kaynak_arama/encoder.py": "24c5955bb41d1738af98451614bcd6eae75b0a9d2109ccdf339ad7538b108389",
+    "src/kaynak_arama/sources.py": "2689c4aea6c11f7655cb6ea6566c39f961b799d7617fe0df2ab12440a602d403",
+    "src/kaynak_arama/cli.py": "49a80abaeeceeb7534e7c8e50bb6e37959678f8b440514e7751f1426e7d41247",
+    "src/kaynak_arama/errors.py": "a56b35331456ad653ae8a140ab221e8528780cf64232fcc5e8e2b44bc6b3b997",
+    "src/kaynak_arama/__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d"
+  },
+  "model_revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+  "scope": "small synthetic CLI smoke; not final quality, clean-platform or MCP acceptance",
+  "execution": "sys.executable -B -m kaynak_arama; PYTHONPATH=<PROJECT>/src",
+  "python": "3.13.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "packages": {
+    "kaynak-arama": "0.1.0",
+    "numpy": "2.5.5",
+    "torch": "2.15.0",
+    "transformers": "5.25.1",
+    "sentence-transformers": "6.3.0"
+  },
+  "fixture_sha256": {
+    "storage.md": "69483b9a3822f0cc36708a82b79619da9f9fc0d33e2ed23a041601e6253154fa",
+    "depolama.txt": "4fbe46699e75228ce65dd57f50606f64fd681bd5a018d5aaaf135ab36925b72d",
+    "garden.md": "fb2dbc1be4925fdc8da868f4c2350ea8b9bc79c0e407fe42d7f9224880477cbd",
+    "weather.txt": "a286f51dee85c68e5e71154e270796b565d95e6dfcf2588eea0fd0d9678d8232"
+  },
+  "operations": [
+    {
+      "operation": "index",
+      "elapsed_seconds": 5.305779499991331,
+      "exit_code": 0,
+      "stderr": "\nLoading weights:   0%|          | 0/199 [00:00<?, ?it/s]\nLoading weights: 100%|██████████| 199/199 [00:00<00:00, 19971.44it/s]\n",
+      "result": {
+        "schema_version": "1.0",
+        "status": "ok",
+        "snapshot_id": "dacb015c5c5a086d8671ad8ddc6d561323a0d8c2a417b5b367127e7c00878514",
+        "documents": 4,
+        "chunks": 4,
+        "encoded_chunks": 4,
+        "reused_chunks": 0,
+        "excluded": [],
+        "truncated_texts": 0
+      }
+    },
+    {
+      "operation": "search",
+      "elapsed_seconds": 3.849806583020836,
+      "exit_code": 0,
+      "stderr": "\nLoading weights:   0%|          | 0/199 [00:00<?, ?it/s]\nLoading weights: 100%|██████████| 199/199 [00:00<00:00, 23085.14it/s]\n",
+      "result": {
+        "schema_version": "1.0",
+        "status": "ok",
+        "query": "Yerel depolama için hangi veritabanı seçildi?",
+        "snapshot_id": "dacb015c5c5a086d8671ad8ddc6d561323a0d8c2a417b5b367127e7c00878514",
+        "results": [
+          {
+            "source_id": "d5c119c0006083e0b8809aae4b49475a355134db0bf3a3c631657dd16c6a4696",
+            "relative_path": "depolama.txt",
+            "path": "<SMOKE_ARCHIVE>/depolama.txt",
+            "rank": 1,
+            "score": 0.8699988126754761,
+            "content_sha256": "4fbe46699e75228ce65dd57f50606f64fd681bd5a018d5aaaf135ab36925b72d",
+            "excerpt": "Depolama kararı SQLite oldu. Yerel işlemler ve kalıcı indeks için SQLite seçildi.",
+            "start": 0,
+            "end": 81,
+            "match_status": "uncalibrated",
+            "exact_matches": [
+              {
+                "text": "Yerel",
+                "start": 29,
+                "end": 34
+              },
+              {
+                "text": "için",
+                "start": 61,
+                "end": 65
+              },
+              {
+                "text": "seçildi",
+                "start": 73,
+                "end": 80
+              }
+            ]
+          },
+          {
+            "source_id": "1cd507f05e4d59889106243aa61f4e03aab7a1c230449ca9a66e72b05fd314cf",
+            "relative_path": "storage.md",
+            "path": "<SMOKE_ARCHIVE>/storage.md",
+            "rank": 2,
+            "score": 0.7980796098709106,
+            "content_sha256": "69483b9a3822f0cc36708a82b79619da9f9fc0d33e2ed23a041601e6253154fa",
+            "excerpt": "The storage decision is SQLite. We chose SQLite for local transactions and a persistent index.",
+            "start": 0,
+            "end": 94,
+            "match_status": "uncalibrated",
+            "exact_matches": []
+          },
+          {
+            "source_id": "bf830085a2926e30c79dd2d6ecc3ad5b2ab3945a9b195383ab82db6b3aa5e7bc",
+            "relative_path": "weather.txt",
+            "path": "<SMOKE_ARCHIVE>/weather.txt",
+            "rank": 3,
+            "score": 0.7273197174072266,
+            "content_sha256": "a286f51dee85c68e5e71154e270796b565d95e6dfcf2588eea0fd0d9678d8232",
+            "excerpt": "Bugün hava güneşli, yarın yağmur bekleniyor.",
+            "start": 0,
+            "end": 44,
+            "match_status": "uncalibrated",
+            "exact_matches": []
+          },
+          {
+            "source_id": "1011a3509048b8bdc8454750aa93f4cc1c4b9588200ae096189b2ed0790816e9",
+            "relative_path": "garden.md",
+            "path": "<SMOKE_ARCHIVE>/garden.md",
+            "rank": 4,
+            "score": 0.6730870008468628,
+            "content_sha256": "fb2dbc1be4925fdc8da868f4c2350ea8b9bc79c0e407fe42d7f9224880477cbd",
+            "excerpt": "The garden has roses and apple trees. It needs water in summer.",
+            "start": 0,
+            "end": 63,
+            "match_status": "uncalibrated",
+            "exact_matches": []
+          }
+        ],
+        "warnings": [
+          "Query embedding token limit: 512 (including the encoder prefix and special tokens).",
+          "Match status is uncalibrated; scores are not correctness probabilities."
+        ]
+      }
+    },
+    {
+      "operation": "read-source",
+      "elapsed_seconds": 0.03773212496889755,
+      "exit_code": 0,
+      "stderr": "",
+      "result": {
+        "schema_version": "1.0",
+        "status": "current",
+        "source_id": "d5c119c0006083e0b8809aae4b49475a355134db0bf3a3c631657dd16c6a4696",
+        "relative_path": "depolama.txt",
+        "path": "<SMOKE_ARCHIVE>/depolama.txt",
+        "indexed_sha256": "4fbe46699e75228ce65dd57f50606f64fd681bd5a018d5aaaf135ab36925b72d",
+        "current_sha256": "4fbe46699e75228ce65dd57f50606f64fd681bd5a018d5aaaf135ab36925b72d",
+        "text": "Depolama kararı SQLite oldu. Yerel işlemler ve kalıcı indeks için SQLite seçildi.\r\n"
+      }
+    },
+    {
+      "operation": "update",
+      "elapsed_seconds": 0.037714083038736135,
+      "exit_code": 0,
+      "stderr": "",
+      "result": {
+        "schema_version": "1.0",
+        "status": "ok",
+        "snapshot_id": "dacb015c5c5a086d8671ad8ddc6d561323a0d8c2a417b5b367127e7c00878514",
+        "documents": 4,
+        "chunks": 4,
+        "encoded_chunks": 0,
+        "reused_chunks": 4,
+        "excluded": [],
+        "truncated_texts": 0,
+        "added_documents": 0,
+        "removed_documents": 0,
+        "modified_documents": 0,
+        "unchanged_documents": 4,
+        "renamed_documents": 0
+      }
+    },
+    {
+      "operation": "update",
+      "elapsed_seconds": 3.7373482909752056,
+      "exit_code": 0,
+      "stderr": "\nLoading weights:   0%|          | 0/199 [00:00<?, ?it/s]\nLoading weights: 100%|██████████| 199/199 [00:00<00:00, 21670.08it/s]\n",
+      "result": {
+        "schema_version": "1.0",
+        "status": "ok",
+        "snapshot_id": "0943a4b0845149ec6583b726801f717b7974b5b131a935a9537565018775ad87",
+        "documents": 4,
+        "chunks": 4,
+        "encoded_chunks": 1,
+        "reused_chunks": 3,
+        "excluded": [],
+        "truncated_texts": 0,
+        "added_documents": 0,
+        "removed_documents": 0,
+        "modified_documents": 1,
+        "unchanged_documents": 3,
+        "renamed_documents": 0
+      }
+    },
+    {
+      "operation": "search",
+      "elapsed_seconds": 3.7514611670048907,
+      "exit_code": 0,
+      "stderr": "\nLoading weights:   0%|          | 0/199 [00:00<?, ?it/s]\nLoading weights: 100%|██████████| 199/199 [00:00<00:00, 28891.19it/s]\n",
+      "result": {
+        "schema_version": "1.0",
+        "status": "ok",
+        "query": "Yerel depolama için hangi veritabanı seçildi?",
+        "snapshot_id": "0943a4b0845149ec6583b726801f717b7974b5b131a935a9537565018775ad87",
+        "results": [
+          {
+            "source_id": "d5c119c0006083e0b8809aae4b49475a355134db0bf3a3c631657dd16c6a4696",
+            "relative_path": "depolama.txt",
+            "path": "<SMOKE_ARCHIVE>/depolama.txt",
+            "rank": 1,
+            "score": 0.8699988126754761,
+            "content_sha256": "4fbe46699e75228ce65dd57f50606f64fd681bd5a018d5aaaf135ab36925b72d",
+            "excerpt": "Depolama kararı SQLite oldu. Yerel işlemler ve kalıcı indeks için SQLite seçildi.",
+            "start": 0,
+            "end": 81,
+            "match_status": "uncalibrated",
+            "exact_matches": [
+              {
+                "text": "Yerel",
+                "start": 29,
+                "end": 34
+              },
+              {
+                "text": "için",
+                "start": 61,
+                "end": 65
+              },
+              {
+                "text": "seçildi",
+                "start": 73,
+                "end": 80
+              }
+            ]
+          },
+          {
+            "source_id": "1cd507f05e4d59889106243aa61f4e03aab7a1c230449ca9a66e72b05fd314cf",
+            "relative_path": "storage.md",
+            "path": "<SMOKE_ARCHIVE>/storage.md",
+            "rank": 2,
+            "score": 0.7980796098709106,
+            "content_sha256": "69483b9a3822f0cc36708a82b79619da9f9fc0d33e2ed23a041601e6253154fa",
+            "excerpt": "The storage decision is SQLite. We chose SQLite for local transactions and a persistent index.",
+            "start": 0,
+            "end": 94,
+            "match_status": "uncalibrated",
+            "exact_matches": []
+          },
+          {
+            "source_id": "bf830085a2926e30c79dd2d6ecc3ad5b2ab3945a9b195383ab82db6b3aa5e7bc",
+            "relative_path": "weather.txt",
+            "path": "<SMOKE_ARCHIVE>/weather.txt",
+            "rank": 3,
+            "score": 0.7273197174072266,
+            "content_sha256": "a286f51dee85c68e5e71154e270796b565d95e6dfcf2588eea0fd0d9678d8232",
+            "excerpt": "Bugün hava güneşli, yarın yağmur bekleniyor.",
+            "start": 0,
+            "end": 44,
+            "match_status": "uncalibrated",
+            "exact_matches": []
+          },
+          {
+            "source_id": "1011a3509048b8bdc8454750aa93f4cc1c4b9588200ae096189b2ed0790816e9",
+            "relative_path": "garden.md",
+            "path": "<SMOKE_ARCHIVE>/garden.md",
+            "rank": 4,
+            "score": 0.6711909770965576,
+            "content_sha256": "fb515d873ca28e5de2c3427cfbdc2f3395abb6b0c4aac9f3bfeddae6a2dc3f1f",
+            "excerpt": "The garden now grows tomatoes.",
+            "start": 0,
+            "end": 30,
+            "match_status": "uncalibrated",
+            "exact_matches": []
+          }
+        ],
+        "warnings": [
+          "Query embedding token limit: 512 (including the encoder prefix and special tokens).",
+          "Match status is uncalibrated; scores are not correctness probabilities."
+        ]
+      }
+    }
+  ]
+}

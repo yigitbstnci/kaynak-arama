@@ -37,7 +37,9 @@
             "INDEX_BUSY",
             "MODEL_NOT_FOUND",
             "MODEL_LOAD_FAILED",
-            "UPDATE_FAILED"
+            "UPDATE_FAILED",
+            "INVALID_ARGUMENTS",
+            "INTERNAL_ERROR"
           ]
         },
         "message": {

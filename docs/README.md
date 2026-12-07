@@ -16,6 +16,10 @@ kabul edilmiş olduğu anlamına gelmez.
 | 8 | [Giriş durumu](GIRIS_DURUMU.md) | Kullanıcının altı giriş maddesinin somut çıktıları. |
 | 9 | [Ekibin hedef metni](EKIP_HEDEFI.md) | Yeniden kullanılabilir koordinatör görevi ve ilk iterasyon sınırı. |
 
+Geliştirilen CLI için [kurulum ve kullanım](KURULUM.md), çekirdek kararları için
+[ADR 001](ADR_001_CEKIRDEK.md), ilk dilimin kanıt ve sınırları için
+[bağımsız doğrulama kaydı](DOGRULAMA_ITERASYON_1.md) okunur.
+
 [Nihai model tablosu](NIHAI_MODEL_TABLOSU.md) model kararının tarihsel ölçüm
 özetidir. Yeni kabul koşusu onun yerine yazılmayacak. İlk ürün; E5-base/CPU,
 Mac ARM64 + Windows x64, MCP + CLI, kalıcı indeks ve elle güncelleme kapsamındadır.
