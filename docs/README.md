@@ -14,6 +14,7 @@ kabul edilmiş olduğu anlamına gelmez.
 | 6 | [Etiket paketi](../evaluation/README.md) | Karışık arşiv sorguları, kaynak eşlemesi ve dondurma manifesti. |
 | 7 | [JSON şemaları](../schemas/README.md) | CLI ve MCP için makineyle doğrulanabilir alanlar. |
 | 8 | [Giriş durumu](GIRIS_DURUMU.md) | Kullanıcının altı giriş maddesinin somut çıktıları. |
+| 9 | [Ekibin hedef metni](EKIP_HEDEFI.md) | Yeniden kullanılabilir koordinatör görevi ve ilk iterasyon sınırı. |
 
 [Nihai model tablosu](NIHAI_MODEL_TABLOSU.md) model kararının tarihsel ölçüm
 özetidir. Yeni kabul koşusu onun yerine yazılmayacak. İlk ürün; E5-base/CPU,
