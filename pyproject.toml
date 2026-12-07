@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kaynak-arama"
+version = "0.1.0"
+description = "Yerel Türkçe/İngilizce arşivler için modüler kaynak dosyası arama aracı"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+  "numpy==2.5.5",
+  "torch==2.15.0",
+  "transformers==5.25.1",
+  "sentence-transformers==6.3.0",
+  "tokenizers==0.23.3",
+  "safetensors==0.8.0",
+  "huggingface-hub==2.5.0",
+]
+
+[project.optional-dependencies]
+dev = ["jsonschema==4.23.0"]
+
+[project.scripts]
+kaynak-arama = "kaynak_arama.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+kaynak_arama = ["model_spec.json"]

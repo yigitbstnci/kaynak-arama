@@ -102,7 +102,8 @@ Alan doğrulaması dışında ortak hata gövdesi
 Kodlar en az şunları kapsar: `INVALID_QUERY`, `INVALID_SOURCE_ID`,
 `SOURCE_NOT_FOUND`, `SOURCE_UNREADABLE`, `ARCHIVE_NOT_FOUND`,
 `INDEX_NOT_FOUND`, `INDEX_INCOMPATIBLE`, `INDEX_CORRUPT`, `INDEX_BUSY`,
-`MODEL_NOT_FOUND`, `MODEL_LOAD_FAILED`, `UPDATE_FAILED`.
+`MODEL_NOT_FOUND`, `MODEL_LOAD_FAILED`, `UPDATE_FAILED`,
+`INVALID_ARGUMENTS` (CLI girdi biçimi) ve `INTERNAL_ERROR` (beklenmeyen çalışma hatası).
 İç hata/başarısız doğrulama için sahte başarılı sonuç üretilmez.
 
 CLI'nin `index`, `update`, `search` komutları JSON çıktı sunar. İnsan okunabilir

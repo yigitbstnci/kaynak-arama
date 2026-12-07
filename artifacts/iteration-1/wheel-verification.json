@@ -1,0 +1,10 @@
+{
+  "checked_at_utc": "2026-12-07T21:41:31.697410+00:00",
+  "wheel": "kaynak_arama-0.1.0-py3-none-any.whl",
+  "sha256": "a694159e7fcd4ec76daab3ddedef6039bba97d90147658e229051069004e0b9d",
+  "source_bytes_match": true,
+  "standalone_import_without_site_packages": true,
+  "model_libraries_imported": false,
+  "scope": "Wheel packaging/import only; not a full clean-platform acceptance",
+  "result": "isolated wheel import passed"
+}
