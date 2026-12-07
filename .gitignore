@@ -1,0 +1,16 @@
+.DS_Store
+._*
+.codex/
+.agents/
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+.coverage
+.runtime/
+.models/
+.index/
+artifacts/local/

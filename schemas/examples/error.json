@@ -1,0 +1,9 @@
+{
+  "schema_version": "1.0",
+  "status": "error",
+  "error": {
+    "code": "INDEX_NOT_FOUND",
+    "message": "İndeks bulunamadı.",
+    "retryable": false
+  }
+}

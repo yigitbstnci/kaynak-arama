@@ -1,0 +1,17 @@
+# Giriş adımları ve kanıtları
+
+**Son güncelleme:** 7 Aralık 2026. Bu kayıt ürünün beş uygulama aşamasından
+ayrıdır; yalnız kullanıcının sıralı hazırlık talebini izler.
+
+| Sıra | İstenen çıktı | Durum | Kanıt / geçiş koşulu |
+|---|---|---|---|
+| 1 | Planın devralacak ekip için tamamlanması | Tamamlandı | `YOL_HARITASI.md`: belge önceliği ve §7. İki ayrı inceleme; 60 farklı son test sorgusu ve 54/60 hesabı doğrulandı. Geçmiş araştırma dosyaları korunuyor. |
+| 2 | Kapsam ve teslim dosyaları | Tamamlandı | KAPSAM, URUN_SOZLESMESI, KABUL_VE_TESLIM ve TEKNIK_DEVIR; 5 şema/5 örnek doğrulandı. 480 kaynak ve 40/40/60 farklı sorgulu etiket paketi deterministik üretildi; bağımsız belge incelemesi geçti. Ürün kontrolleri çalıştırılmadı. |
+| 3 | Yeni dizinde özelleşmiş agent ekibi | Tamamlandı | Ayrı `kaynak-arama/` çalışma alanı; yerelde 4 rol profili ve fiilen görevlendirilmiş 3 uzman alt agent. Devir bütünlüğü kontrolü geçti; henüz ürün geliştirmesi başlamadı. |
+| 4 | Temiz GitHub deposu ve Agile takip | Başlanmadı | 3. madde tamamlanmadan depo/Issue kurulmayacak. |
+| 5 | Ekibin somut hedef ve görev tanımı | Başlanmadı | 4. madde tamamlanınca repo, görev ve kabul kanıtlarına bağlı hedef verilecek. |
+| 6 | Hedef üzerinde çalışmaya başlama | Başlanmadı | 5. madde tamamlanmadan ürün geliştirmesi başlatılmayacak. |
+
+Araştırma, kişisel katkı ve geçmiş sonuçlar yeni ekibin tamamlanmış ürünü değildir.
+Gerçek ürün kabul durumları [kabul ve teslim belgesinde](KABUL_VE_TESLIM.md)
+ayrı tutulur. Çalıştırılmayan kontrol geçmiş sayılmaz.

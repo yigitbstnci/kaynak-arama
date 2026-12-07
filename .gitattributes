@@ -1,0 +1,3 @@
+* text=auto eol=lf
+# Preserve upstream fixture bytes and hashes on Windows as well.
+fixtures/xquad/** -text -whitespace

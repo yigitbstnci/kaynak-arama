@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0",
+  "status": "ok",
+  "query": "Karar",
+  "snapshot_id": "2ca247ecaa5cfff80e712d830f3465f3eb56b62477dd70eb67b45e4fbb9ce318",
+  "results": [
+    {
+      "source_id": "1188c3be78790ea66821b418d8c34e47cb3da9e6367735c64d9b9a9edc010508",
+      "relative_path": "note.md",
+      "path": "/example/archive/note.md",
+      "rank": 1,
+      "score": 0.72,
+      "content_sha256": "7b605de1c173edec4e6f7c7139e9670cf081fdfd7da7df8bcf33ede8c0387923",
+      "excerpt": "Karar SQLite.",
+      "start": 0,
+      "end": 13,
+      "match_status": "uncalibrated",
+      "exact_matches": [
+        {
+          "text": "Karar",
+          "start": 0,
+          "end": 5
+        }
+      ]
+    }
+  ],
+  "warnings": [
+    "MATCH_STATUS_UNCALIBRATED"
+  ]
+}

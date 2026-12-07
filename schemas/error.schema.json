@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "error",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "status",
+    "error"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "status": {
+      "const": "error"
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message",
+        "retryable"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "INVALID_QUERY",
+            "INVALID_SOURCE_ID",
+            "SOURCE_NOT_FOUND",
+            "SOURCE_UNREADABLE",
+            "ARCHIVE_NOT_FOUND",
+            "INDEX_NOT_FOUND",
+            "INDEX_INCOMPATIBLE",
+            "INDEX_CORRUPT",
+            "INDEX_BUSY",
+            "MODEL_NOT_FOUND",
+            "MODEL_LOAD_FAILED",
+            "UPDATE_FAILED"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}
