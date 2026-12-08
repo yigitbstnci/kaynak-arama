@@ -1,0 +1,6 @@
+Aşama 4 hazırlık CI kontrolü: yalnız devir belgeleri/şema/veri; ürün kabulü değildir.
+GEÇTİ: 31 belge/rehberin yerel bağlantıları
+GEÇTİ: 5 şema ve 5 örnek, JSON Schema Draft 2020-12
+GEÇTİ: 495 fixture dosyası ve etiket paketinin 8 üretilmiş dosyası
+GEÇTİ: 480 kaynak eşlemesi, 40/40/60 sorgu, 560 özgün kimlik ve ayrık aileler
+Hazırlık CI geçti. Ürün/model çalıştırılmadı; ürün kabul durumları değişmedi.
