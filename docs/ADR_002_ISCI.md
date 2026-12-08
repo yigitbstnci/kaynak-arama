@@ -1,6 +1,6 @@
 # ADR 002 — Ayrı süreçte arama işçisi
 
-**Tarih:** 8 Aralık 2026  
+**Tarih:** 8 Aralık 2026
 **Durum:** P04 uygulandı; bağımsız inceleme ve iterasyon kabulü ayrıca gerekir.
 
 ## Bağlam
