@@ -1,0 +1,112 @@
+{
+  "version": "1.0",
+  "created_at_utc": "2026-12-08T11:12:01.582868+00:00",
+  "exporter_sha256": "ef09df627f4c1db41a371976d4bc519057c880e9d278acc19d2b991f1f18d605",
+  "records": [
+    {
+      "raw_relative_path": "dev-20261208/calibration.json",
+      "raw_sha256": "e484b64aeb1810211b79b4dbee1bdd003ef2fe8de25b42422ed1ecf6176a35a0",
+      "export_relative_path": "dev-20261208/calibration.json",
+      "export_sha256": "1f435f19d2b813554ff75d8a827096af4187ad0f1506e463aea409a6be227c3e"
+    },
+    {
+      "raw_relative_path": "dev-20261208/rows.jsonl",
+      "raw_sha256": "f4c9dddd511afd6225985f1bd72a9c8a194b97de0cd49fc75eb6deb0670d2eb8",
+      "export_relative_path": "dev-20261208/rows.jsonl",
+      "export_sha256": "955ae31784be3e284426b1caa30f3eb1349a0361213df6594d88c4a02ac13d2e"
+    },
+    {
+      "raw_relative_path": "dev-20261208/source-freeze.json",
+      "raw_sha256": "0c649563fe80d2251e7ab618d0952162d25bebae778a27e0f09527c014bf5ea9",
+      "export_relative_path": "dev-20261208/source-freeze.json",
+      "export_sha256": "69ff79a843a7113d85ce14ffd7237ef38d77333971a3240c283b3f8a9147679d"
+    },
+    {
+      "raw_relative_path": "dev-20261208/vector-freeze.json",
+      "raw_sha256": "cf91c671644f3a9d6c9241708fe180e17ed87394f54532d852296a83c23fcbed",
+      "export_relative_path": "dev-20261208/vector-freeze.json",
+      "export_sha256": "2161c817f83d68ab8f0ce40092052f7ad4dd462b170da9ca6112ac2b30a01f5c"
+    },
+    {
+      "raw_relative_path": "final-historical-20261208/rows.jsonl",
+      "raw_sha256": "84ffad1e5ead2523d700db9b82605df4aaf9558e8613ce68cd8f17fafa70c53c",
+      "export_relative_path": "final-historical-20261208/rows.jsonl",
+      "export_sha256": "3c34c9dee1d401a9d0de81e822493a69199a0093a809ef4c0a2f33798cac1dd2"
+    },
+    {
+      "raw_relative_path": "final-historical-20261208/source-freeze.json",
+      "raw_sha256": "3fbbbbe65be98452efd85ae48389e5384605b5491c26f09fa72b3ce9587ab265",
+      "export_relative_path": "final-historical-20261208/source-freeze.json",
+      "export_sha256": "7afab9029ae72b803bb7a2ac1931bbc2b56b2897842e9173b20442fd3e4db846"
+    },
+    {
+      "raw_relative_path": "final-historical-20261208/summary.json",
+      "raw_sha256": "5f9b5150a31a02d89ae447d9df612f166b71b760eecd71981084b73079a7cb68",
+      "export_relative_path": "final-historical-20261208/summary.json",
+      "export_sha256": "ce794424804459af878d430b627d8253aa1a8009936f72a47787af1f3baddb3c"
+    },
+    {
+      "raw_relative_path": "final-historical-20261208/vector-freeze.json",
+      "raw_sha256": "e99313f784dc88ffd9da1702ea5ae34e043600914146344c503533e1e6fecc2d",
+      "export_relative_path": "final-historical-20261208/vector-freeze.json",
+      "export_sha256": "3b1fd218f79ae506c48492e1f5e9fa4e7e2f57ab7826b0931904f41f973b780c"
+    },
+    {
+      "raw_relative_path": "final-mixed-20261208/rows.jsonl",
+      "raw_sha256": "c610eb87379310256c4cdfdec1674de1f15b5ef065fd7f878300d9dcae94c6bf",
+      "export_relative_path": "final-mixed-20261208/rows.jsonl",
+      "export_sha256": "d235fd93d98340c9e4b351a9104ab171a5c7e6adee03319103eb61e9f2027dfd"
+    },
+    {
+      "raw_relative_path": "final-mixed-20261208/source-freeze.json",
+      "raw_sha256": "b4b92aa5d0c00f60c6eeea09720b9e527d0090c315b55f0795b6a601f1b122ca",
+      "export_relative_path": "final-mixed-20261208/source-freeze.json",
+      "export_sha256": "ed79d87f73f3b8757d1d46a44d8aab2a4f168c0def14313b76e052ee6e938dfd"
+    },
+    {
+      "raw_relative_path": "final-mixed-20261208/summary.json",
+      "raw_sha256": "394f92503da21a509837fcb70a88eb76930b27846c91dfeae2970212197ab996",
+      "export_relative_path": "final-mixed-20261208/summary.json",
+      "export_sha256": "7bf1c9640251de2628d88e9e99831c2e172eede1cdd5f2f6c79796e9cedc2b15"
+    },
+    {
+      "raw_relative_path": "final-mixed-20261208/vector-freeze.json",
+      "raw_sha256": "e3185d89a166e459fcdedc1f71256f154f4a75fb3282ab252d7d40b8cfcd1555",
+      "export_relative_path": "final-mixed-20261208/vector-freeze.json",
+      "export_sha256": "0cc07225929ce1fd0d256d2fb4a78c7c09f8f5dd36aa0b71143c796aec045ca0"
+    },
+    {
+      "raw_relative_path": "freeze-20261208.json",
+      "raw_sha256": "1f3a8a0e45d0594d4c3851b8a09e0ae7fcfea099899945b10863acc999d3eb97",
+      "export_relative_path": "freeze-20261208.json",
+      "export_sha256": "bafe708000a5cf1b7f4b3bb99f948f1ca2279ce6356c5b7766b433b7aec2be91"
+    },
+    {
+      "raw_relative_path": "selection-mixed-20261208/rows.jsonl",
+      "raw_sha256": "5cebd4f63fbc72a4aa9745cb1ae2113f1713c1aec6800c9afc55c8acfd3a8863",
+      "export_relative_path": "selection-mixed-20261208/rows.jsonl",
+      "export_sha256": "0532764a01b5c1d105efffe99b961f645c5c9af672f1cb9ba09b7e34f0a58be3"
+    },
+    {
+      "raw_relative_path": "selection-mixed-20261208/source-freeze.json",
+      "raw_sha256": "19d386c532f4c8544095e417b7ba2d3f92a67146d9c8b844569080b5ccf7cca6",
+      "export_relative_path": "selection-mixed-20261208/source-freeze.json",
+      "export_sha256": "27af0524134a97bdc781e38c86a84f735083284398d1604a28c3007305080235"
+    },
+    {
+      "raw_relative_path": "selection-mixed-20261208/summary.json",
+      "raw_sha256": "1631db7b6d2fbca3fe6b2357661e9a860b3964cbc0ab1885cfbed1238a951244",
+      "export_relative_path": "selection-mixed-20261208/summary.json",
+      "export_sha256": "08cc4661dc6db581d28eaadcd7ef061c58f2376ec803c6b82cea41b7b8e798e5"
+    },
+    {
+      "raw_relative_path": "selection-mixed-20261208/vector-freeze.json",
+      "raw_sha256": "5b67d6ed66301d0d90a3dd99e8f44ef4e131a34bbdfa4496e83c150448167317",
+      "export_relative_path": "selection-mixed-20261208/vector-freeze.json",
+      "export_sha256": "9920835da746a1306a425f61a0484ed046f5c16dc11499ae1f81edad342c41fc"
+    }
+  ],
+  "raw_evidence_unchanged": true,
+  "original_hash_fields_preserved": true,
+  "scope": "Portable reading copies; original artifact references retain raw hashes. Resolve them through this catalog. These copies are not operational freeze inputs."
+}
