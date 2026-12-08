@@ -1,0 +1,63 @@
+{
+  "exported_at_utc": "2026-12-08T05:27:29.384195+00:00",
+  "raw_preserved_locally": true,
+  "redactions": [
+    "MODEL_DIR",
+    "CLEAN_ENV",
+    "PROJECT"
+  ],
+  "pip_metadata_fields_retained": [
+    "name",
+    "version",
+    "requires_dist",
+    "requires_python",
+    "metadata_version"
+  ],
+  "records": [
+    {
+      "file": "product-smoke.json",
+      "raw_sha256": "1f272fa0982ed209f59d29fd8e81eab451c0e64659e04d57002eb05750c9af9b",
+      "published_sha256": "1f272fa0982ed209f59d29fd8e81eab451c0e64659e04d57002eb05750c9af9b"
+    },
+    {
+      "file": "model-acquisition.json",
+      "raw_sha256": "00eafb0e7d370a3d284cabcbb76cc5d34f5c91bc9f70e3ad3966cd189740eb85",
+      "published_sha256": "00eafb0e7d370a3d284cabcbb76cc5d34f5c91bc9f70e3ad3966cd189740eb85"
+    },
+    {
+      "file": "model-preparation.json",
+      "raw_sha256": "9f825d3edeafa373426ee35298066b1bdaaaecd587110610ad7c47e9b89b226b",
+      "published_sha256": "483f81f3a59aae56b64b55453bd01ed6288fb4377a0d9ec7f1e6c85521e4aff1"
+    },
+    {
+      "file": "installed-packages.txt",
+      "raw_sha256": "d2f61a40f5be5ca43c6ee45511682c60a447d52ce6175191cca732e67d738d3c",
+      "published_sha256": "18bed2337510b7b1a50fd0a0b3e131140b18c0047df370f061b69ab5695cbc1f"
+    },
+    {
+      "file": "model-preparation.log",
+      "raw_sha256": "01024c18c9ef149319ca85b8642a068dba773c9b2505543d9d868755ebf9be33",
+      "published_sha256": "01024c18c9ef149319ca85b8642a068dba773c9b2505543d9d868755ebf9be33"
+    },
+    {
+      "file": "clean-install.log",
+      "raw_sha256": "f9cd1797a06c7ca749fa26455459a964922c4b882de031f27966abea627a03df",
+      "published_sha256": "f1caebcdb57a460b2188d715d8cd82177afabb1c6aa9d9d8fe33006f291e0ef4"
+    },
+    {
+      "file": "clean-install.json",
+      "raw_sha256": "611ac71cbafd7d9d144569b3fb75a079b51f4adea606e455b295705956152721",
+      "published_sha256": "611ac71cbafd7d9d144569b3fb75a079b51f4adea606e455b295705956152721"
+    },
+    {
+      "file": "model-verification.json",
+      "raw_sha256": "835d29febeff923f299ee615b53e9f0917527922980cb14a1b97aa480c420bda",
+      "published_sha256": "76908021090dd071e8034caadf87fb90003f6b2387a028bc56da350e9457dc77"
+    },
+    {
+      "file": "pip-install-report.json",
+      "raw_sha256": "5fa38421d441ef218e2bb89a49d9f55f4c33dc81261a33ef0c44f71991674c6b",
+      "published_sha256": "15bd8ac30c4d747e01f3541a222df0d93fadd7bd259066fd5fbd35f3c79db0c0"
+    }
+  ]
+}
