@@ -7,18 +7,19 @@ ajan ve LLM sağlayıcısından bağımsız yerel bir araçtır.
 CLI ve yerel MCP araçlarını kapsar. Kaynakları bulur; nihai cevabı kaynakları
 okuyan LLM üretir. Mac ARM64 ve Windows x64 temiz kurulumları gerçek çalıştırmayla doğrulandı.
 
-**Durum:** İlk CLI dilimi geliştirildi; bağımsız test ve gerçek E5-base smoke
-kayıtları [doğrulama belgesinde](docs/DOGRULAMA_ITERASYON_1.md). İndeks oluşturma,
-güncelleme, arama ve modelsiz kaynak okuma için [kurulum rehberini](docs/KURULUM.md)
-izle. 0.2.0 [MCP adaptörü ve işçi ömrü](docs/MCP.md), gerçek istemci ve 300 saniyelik
-E5 koşusuyla [doğrulandı](docs/DOGRULAMA_MCP.md).
-[Kalite koşusu](docs/KALITE_SONUCLARI.md) 480 dosyada 60/60 Hit@5 ile geçti;
-[temiz Mac/Windows kurulumları](docs/PLATFORM_DOGRULAMA.md) doğrulandı.
-[Maliyet araştırması](docs/MALIYET_SONUCLARI.md) tamamlandı;
-[gerçek ajan](docs/AJAN_DEMOSU.md) MCP ile arayıp kaynağı okudu.
-**Nihai kabul açık:** teslim adayının bağımsız son incelemesi ajan kullanım
-kotası nedeniyle tamamlanamadı. [K01–K22 güncel sonuç tablosu](docs/NIHAI_SONUCLAR.md)
-ve [mimari/sınırlar](docs/MIMARI_VE_SINIRLAR.md) üzerinden ilerleyin.
+**Durum:** 0.2.0 için K01–K22 teknik kabulü bağımsız incelemeden geçti.
+[134 davranış testi](artifacts/iteration-3/unit-tests.json), gerçek E5
+[MCP/300 saniye işçi ömrü](docs/DOGRULAMA_MCP.md),
+[temiz Mac/Windows kurulumları](docs/PLATFORM_DOGRULAMA.md),
+[480 dosyada 60/60 Hit@5](docs/KALITE_SONUCLARI.md),
+[maliyet araştırması](docs/MALIYET_SONUCLARI.md) ve
+[gerçek ajan arama→okuma demosu](docs/AJAN_DEMOSU.md) kayıtlıdır.
+XQuAD sonucu önceden görülmüş örnek arşivle sınırlıdır.
+
+Başlamak için [kurulum/CLI](docs/KURULUM.md) ve [MCP](docs/MCP.md) rehberini;
+kanıt ve sınırlar için [güncel sonuç tablosunu](docs/NIHAI_SONUCLAR.md) ve
+[mimari açıklamasını](docs/MIMARI_VE_SINIRLAR.md) kullanın.
+Son birleştirme ve inceleme kaydı [PR #14](https://github.com/yigitbstnci/kaynak-arama/pull/14) içindedir.
 
 Proje bağlamı için [devir dosyalarını](docs/README.md), çalışma kuralları için
 [AGENTS.md](AGENTS.md) dosyasını oku.

@@ -1,6 +1,6 @@
 # 0.2.0 teslim adayı
 
-`candidate-manifest.json` sürüm, 12 runtime hash'i, iki platformla byte eşitliği, yerel wheel ve belge/kanıt hash'lerini bağlar. Bu manifest final kabul değildir; bağımsız P08 incelemesi kota engeli nedeniyle açıktır. Wheel yerelde `dist/delivery-candidate/` altında üretilmiştir; Git'e binary eklenmez, PyPI yayını ileri sürülmez.
+`candidate-manifest.json` sürüm, 12 runtime hash'i, iki platformla byte eşitliği, yerel wheel ve belge/kanıt hash'lerini bağlar. Bu tarihsel aday manifesti, `6b7240a` inceleme commit'indeki belge kimliklerini korur. Bağımsız kabul `independent-review.json`, güncel final paket kimliği `final-manifest.json` içindedir. Wheel yerelde `dist/delivery-candidate/` altında üretilmiştir; Git'e binary eklenmez, PyPI yayını ileri sürülmez.
 
 `package-check.json`, önceki temiz Mac sanal ortamına yeni wheel'in non-editable yeniden kurulumunu, pip check/help/model verify-only/gerçek CLI search-read ve gerçek MCP search-read kontrollerini kaydeder. Bu yeni temiz bağımlılık/model edinme koşusu değildir. 12 runtime dosyası eski Mac/Windows 114'er kontrolle aynı olduğundan bilimsel/platform koşuları gerekçesiz tekrarlanmadı.
 

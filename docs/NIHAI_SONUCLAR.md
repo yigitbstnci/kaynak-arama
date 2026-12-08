@@ -1,10 +1,11 @@
 # 0.2.0 teslim adayı — güncel sonuç ve eksikler
 
-**Durum: nihai teslim kabul edilmedi.** P01–P07 main üzerinde incelenip
-birleştirildi. Gerçek ajan demosu yürütüldü; P08 paket/belge adayı hazırlandığı
-halde **yazardan bağımsız son teslim incelemesi kullanım kotası nedeniyle
-tamamlanamadı**. P08 Issue ve son iterasyon açık kalır. Test/demoların geçmiş
-olması bu eksik incelemenin yerine yazılmaz.
+**Durum: K01–K22 teknik kabulü geçti.** P01–P07 main üzerinde incelenip
+birleştirildi. P08 gerçek ajan ve teslim paketinin yazardan bağımsız
+[son incelemesi](../artifacts/delivery/independent-review.json) tamamlandı;
+kabulü engelleyen açık bulgu yok. Önceki kullanım kotası hatası ve ilk
+checker hatası geçmiş kayıtlarda korunur. Son head CI ve gerçek birleştirme
+[PR #14](https://github.com/yigitbstnci/kaynak-arama/pull/14) üzerinden izlenir.
 
 Yetkili kriterlerin başlangıç tanımı [KABUL_VE_TESLIM.md](KABUL_VE_TESLIM.md)
 içindedir. Aşağıdaki tablo güncel kanıt ve kabul durumunu ayırır. Tam ürünün
@@ -18,7 +19,7 @@ ve Windows x64/Python 3.13.17'dir. Kalite, maliyet ve demo aynı 12 runtime
 kaynak/resource dosyasını kullanır; farklı dokümantasyon/araç commit'leri,
 farklı runtime olarak sunulmaz. 12 dosyanın hash'leri iki kurulu platform
 paketiyle birebir karşılaştırıldı. Paket/kanıt bağları
-[teslim manifestinde](../artifacts/delivery/candidate-manifest.json), son
+[son paket manifestinde](../artifacts/delivery/final-manifest.json), son
 kurulum örneği kontrolleri [paket kaydında](../artifacts/delivery/package-check.json)
 tutulur. Manifest kendi kendisini veya henüz oluşmamış final kabul commit'ini
 hash'lemez.
@@ -30,7 +31,7 @@ hash'lemez.
 | İki platform | PR #11. Mac ve gerçek Windows CI: 114'er kontrol; wheel ZIP hash'i farklı, içindeki 12 paket dosyası aynı. |
 | Kalite | PR #12. Raw commit `20d6b735743afcca41394a6f029dd3d5a1264fc5`; freeze ve runtime hash bağı raporda. Seen XQuAD final 60/60; tarihsel panel ayrı 120/120. |
 | Maliyet | PR #13; main squash `d02243532b122617d07b995da1368c7c6bf7cdaf`. Operational commit `d4de0e5839687e6bef3f178de7d2c0dc87f9b0cb`; 48/240/480 gerçek arşiv. |
-| Gerçek ajan | Aynı operational commit/runtime. Codex CLI 0.174.0, GPT-6.1 Sol/high, 4 açık XQuAD belgesi, gerçek native search→read, exit 0. Son bağımsız kabul incelemesi açık. |
+| Gerçek ajan | Aynı operational commit/runtime. Codex CLI 0.174.0, GPT-6.1 Sol/high, 4 açık XQuAD belgesi, gerçek native search→read, exit 0. Bağımsız son inceleme geçti. |
 
 Eski ham commit/sürüm/ölçüm dosyaları geriye dönük yeniden yazılmadı.
 Portable kataloglar ham SHA'ları yayın SHA'larına eşler; yayın kopyaları
@@ -60,10 +61,10 @@ operasyonel freeze veya yeni inference kaydı değildir.
 | K18 — Mac ARM64 | Geçti | [Gerçek temiz kurulum](PLATFORM_DOGRULAMA.md): yeni model edinme, non-editable wheel, 114/114; Python 3.13.0. |
 | K19 — Windows x64 | Geçti | [Gerçek Windows CI](PLATFORM_DOGRULAMA.md): run47994294983, 114/114; Python 3.13.17. Mac/mock sonucu yerine kullanılmadı. |
 | K20 — Maliyet | Geçti | [Gerçek sonuç](MALIYET_SONUCLARI.md), [araç yazarından bağımsız audit](../artifacts/iteration-3/cost-audit.json), [PR #13 incelemesi](https://github.com/yigitbstnci/kaynak-arama/pull/13). Gerçek süre/bayt/RSS ve kestirim ayrımı; Q=1 dezavantajı dahil. |
-| K21 — Gerçek ajan | Doğrulanamadı — son bağımsız kabul açık | [Gerçek ajan demo kaydı](AJAN_DEMOSU.md), native olay+protokol, exit0 ve koordinatör hash/şema denetimi var. Uzman son incelemesi kota nedeniyle yarım kaldı; geçmiş sayılmadı. |
-| K22 — Teslim paketi | Doğrulanamadı — son bağımsız kabul açık | Wheel/kurulum/CLI/MCP/mimari/sınır/köken ve sonuç kayıtları bu adayda birleştiriliyor. Paket kontrolü manifestte; P08 draft PR'ı bağımsız kriter incelemesi tamamlanmadan birleştirilmez. |
+| K21 — Gerçek ajan | Geçti | [Gerçek ajan demo kaydı](AJAN_DEMOSU.md), native olay/protokol ve [bağımsız son inceleme](../artifacts/delivery/independent-review.json): gerçek search→dönen kimlikle read→kaynağa bağlı cevap. |
+| K22 — Teslim paketi | Geçti | Non-editable wheel/rehber/CLI/MCP/mimari/sınır/köken/sonuç kayıtlarının [bağımsız incelemesi](../artifacts/delivery/independent-review.json) geçti. Final wheel runtime eşitliği ve metadata/hash bağları [son manifestte](../artifacts/delivery/final-manifest.json). |
 
-## Kurulum, sınırlar ve kalan kapanış
+## Kurulum, sınırlar ve izlenebilirlik
 
 [KURULUM.md](KURULUM.md) depo erişimi, non-editable wheel üretimi/kurulumu,
 model hazırlığı ve CLI örneklerini içerir. [MCP.md](MCP.md) iki aracın stdio
@@ -74,9 +75,14 @@ kullanıcı adına yeni lisans seçilmedi; veri CC-BY-SA lisansı kod lisansı
 sayılmadı. Ürün/model/indeks yereldir; host LLM'nin yerel çalışması garanti
 edilmez.
 
-Kalan kapanış: aynı adayı **yazardan bağımsız** incelemek; K21 gerçek native
-istek–yanıtlarını ve K22 belge/paket/hash/kanıt zincirini değerlendirmek;
-bulguları aynı P08 PR'ında düzeltmek; son head CI başarılıysa birleştirip
-Issue #8 ve İterasyon 3'ü kapatmak. Kullanıcı talimatıyla bütün ekip
-GPT-6.1 Sol/high kalır; kota engelini aşmak için farklı modele geçilmez.
-Tamamlanmış ölçüm/final/demo yeniden başlatılmaz; mevcut kayıtlar incelenir.
+Bağımsız inceleme `6b7240a` adayı üzerinde tamamlandı. Ondan sonra yalnız
+kabul durumunu açıklayan belgeler ve wheel README metadata'sı güncellendi;
+son wheel'in 12 runtime dosyası onaylı aday ve Mac/Windows paketleriyle aynı
+olmalıdır. [Final manifest](../artifacts/delivery/final-manifest.json) bu bağı
+ve metadata kontrolünü kaydeder. Önceki [aday manifesti](../artifacts/delivery/candidate-manifest.json)
+kendi commit'indeki tarihsel belge hash'lerini korur; güncel belge hash'i
+olarak kullanılmaz. Bilimsel kalite/maliyet veya native ajan koşusu tekrarlanmadı.
+
+Kullanıcının altı giriş adımının kaydı [GIRIS_DURUMU.md](GIRIS_DURUMU.md),
+ekibe verilen görev [EKIP_HEDEFI.md](EKIP_HEDEFI.md) ve gerçek Issue/PR
+kapanışları GitHub'dadır.

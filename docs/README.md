@@ -38,4 +38,5 @@ Mac ARM64 + Windows x64, MCP + CLI, kalıcı indeks ve elle güncelleme kapsamı
 - [Kalite sonucu](KALITE_SONUCLARI.md), [maliyet protokolü](MALIYET_PROTOKOLU.md) ve [gerçek maliyet sonucu](MALIYET_SONUCLARI.md).
 - [Gerçek ajan demosu](AJAN_DEMOSU.md) ve [kanıt dizini](../artifacts/README.md).
 
-Son teslimin bağımsız incelemesi tamamlanmadan bu indeks ürün kabulü sayılmaz.
+Son teslimin bağımsız incelemesi [kabul kaydında](../artifacts/delivery/independent-review.json),
+son paket/metadata/hash bağı [final manifestte](../artifacts/delivery/final-manifest.json) tutulur.
