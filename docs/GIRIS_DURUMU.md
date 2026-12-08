@@ -10,7 +10,7 @@ ayrıdır; yalnız kullanıcının sıralı hazırlık talebini izler.
 | 3 | Yeni dizinde özelleşmiş agent ekibi | Tamamlandı | Ayrı `kaynak-arama/` çalışma alanı; yerelde 4 rol profili ve fiilen görevlendirilmiş 3 uzman alt agent. Devir bütünlüğü kontrolü geçti; henüz ürün geliştirmesi başlamadı. |
 | 4 | Temiz GitHub deposu ve Agile takip | Tamamlandı | Private `yigitbstnci/kaynak-arama`; eski geçmişten bağımsız başlangıç commit’i. 3 milestone, kabul kriterli 8 Issue, durum/alan etiketleri ve Issue/PR şablonları. GitHub Handoff integrity #1 başarıyla tamamlandı. |
 | 5 | Ekibin somut hedef ve görev tanımı | Tamamlandı | Yeni repodaki `docs/EKIP_HEDEFI.md`: nihai hedef, ilk iterasyon, uzmanlık/yazma sınırları, GitHub görevleri, K01–K22 ve durma/değişiklik kuralları. Bağımsız hedef incelemesi geçti. |
-| 6 | Hedef üzerinde çalışmaya başlama | Başladı | İterasyon 1, P01–P03; `codex/iteration-1-core-cli` dalı. Çekirdek, CLI ve bağımsız doğrulama uzmanları ayrı dosya sınırlarında görevlendiriliyor. Ürün kabulü henüz yok. |
+| 6 | Hedef üzerinde çalışmaya başlama | Tamamlandı; ürün teknik kabulü geçti | P01–P07 main üzerinde; P08 gerçek ajan ve K01–K22 bağımsız son incelemesi geçti. Paket/kanıt ve gerçek PR kapanışı [güncel sonuç matrisinde](NIHAI_SONUCLAR.md) izlenir. |
 
 Araştırma, kişisel katkı ve geçmiş sonuçlar yeni ekibin tamamlanmış ürünü değildir.
 Gerçek ürün kabul durumları [kabul ve teslim belgesinde](KABUL_VE_TESLIM.md)
