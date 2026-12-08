@@ -1,0 +1,2 @@
+{"annotation": "User exact query, no question mark; normalized full name absent in corpus, aliases/implicit identity unjudged.", "answerable": false, "kind": "user_example", "language": "tr", "query_id": "user-original", "relevant_source_ids": [], "split": "diagnostic", "text": "yigit bostancı kimdir"}
+{"annotation": "ASCII/title case variant of user query, not threshold tuning data.", "answerable": false, "kind": "user_example", "language": "tr", "query_id": "user-title-ascii", "relevant_source_ids": [], "split": "diagnostic", "text": "Yigit Bostancı kimdir?"}
