@@ -48,6 +48,12 @@ def _emit(payload: dict) -> None:
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    # JSON, help and diagnostics use UTF-8 even with a legacy Windows/pipe
+    # encoding. Embedded callers may supply StringIO or other text streams.
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            reconfigure(encoding="utf-8")
     try:
         args = _parser().parse_args(argv)
     except _ArgumentError as exc:

@@ -1,0 +1,41 @@
+{
+  "status": "passed",
+  "started_at_utc": "2026-12-07T22:03:44.395576+00:00",
+  "finished_at_utc": "2026-12-07T22:03:57.573220+00:00",
+  "exit_code": 0,
+  "command": ".venv/bin/python -B -m unittest discover -s tests -v; PYTHONPATH=src",
+  "python": "3.13.0",
+  "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+  "machine": "arm64",
+  "packages": {
+    "kaynak-arama": "0.2.0",
+    "numpy": "2.5.5",
+    "jsonschema": "4.23.0",
+    "mcp": "2.3.0",
+    "mcp-types": "2.3.0",
+    "anyio": "4.16.0"
+  },
+  "source_and_test_sha256": {
+    "pyproject.toml": "09535101915a622b2ba19f63025de3a4c1305d849277d8fb113d34eb46714fc8",
+    "src/kaynak_arama/__init__.py": "da73e6c67936f4272767cae37652ab9846e48fae44f42711d654ff7765c1be5d",
+    "src/kaynak_arama/__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+    "src/kaynak_arama/cli.py": "c920d7e661947d467b3c6e2ed411a8604ad9f08b847fe55e5ebf46ccd5190916",
+    "src/kaynak_arama/encoder.py": "24c5955bb41d1738af98451614bcd6eae75b0a9d2109ccdf339ad7538b108389",
+    "src/kaynak_arama/errors.py": "a56b35331456ad653ae8a140ab221e8528780cf64232fcc5e8e2b44bc6b3b997",
+    "src/kaynak_arama/index.py": "c960f985279984a89a0c1f409bfe12178d4b51f907a38c40d83ac8b0ffb893ac",
+    "src/kaynak_arama/mcp_server.py": "56b556ff807b95d3872887197a9f138f5e1be4a89b621b0a6778e71818dcb3af",
+    "src/kaynak_arama/model_spec.json": "285a5b0c8efee4d557fc4cd52de79600cfcb66c609069b5f7dab607bbeb8225c",
+    "src/kaynak_arama/service.py": "ff063401c96f7eae5959016946b1a9fd913fd53faa81b5f152aacdd375e770f7",
+    "src/kaynak_arama/sources.py": "2689c4aea6c11f7655cb6ea6566c39f961b799d7617fe0df2ab12440a602d403",
+    "src/kaynak_arama/tool_schemas.json": "156826a49728d01fef1e5218c7f1e47163bfca4810e768f0493cf6a880b813d9",
+    "src/kaynak_arama/worker.py": "9478443dd9a83f3925e093b4825b94934150969b19e303ac3cd8fdef11f93ef7",
+    "tests/test_cli.py": "4aba54e8bca047ca03e3f3d4d73c4f64f72626610b7017f149153acce6af310d",
+    "tests/test_contract_acceptance.py": "36ad5e854e397ff636360f02c2e5aa929447681782978dcea1db02a876780b60",
+    "tests/test_core.py": "f778b0306ef12dfced038acda1e115c53b6273c1e2bb25482a6db8508a44229c",
+    "tests/test_mcp.py": "6334070e29aa0fc174a713207b840bfe661c98d7a20f56efa4d2a9100d448e03",
+    "tests/test_mcp_acceptance.py": "2abef9d13029eb660bb2948659d0024cd06313f36334fabb620ca6b213287a80",
+    "tests/test_worker.py": "c4e33b58d030de606174d7fec650328ce5d674b31129a21c4117a58c2149323a"
+  },
+  "output_sha256": "d6519149bbaf86b15ca0737717ce4ef75d324da9223ece9dd5dd3947c513217d",
+  "scope": "Core/CLI/real SDK protocol/worker controlled behavior; excludes real E5 300-second and final platform/quality acceptance"
+}

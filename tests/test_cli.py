@@ -6,6 +6,7 @@ import hashlib
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
 import subprocess
 import sys
@@ -89,6 +90,58 @@ raise SystemExit(main(sys.argv[1:]))
         code, payload, errors = self.invoke(["search", "--index", "index", "--query", "soru", "--model-dir", "model"], module)
         self.assertEqual((code, payload, errors), (0, response, ""))
         module.search_sources.assert_called_once_with("index", "soru", model_dir="model")
+
+    def test_public_read_source_emits_utf8_json_with_ascii_io_environment(self):
+        from kaynak_arama.service import build_index
+
+        class FixtureEncoder:
+            spec = {"repo": "test/cli-utf8-not-e5", "revision": "1", "dimension": 2}
+
+            def encode(self, texts, role="document"):
+                return [[1.0, 0.0] for _ in texts]
+
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            archive, index = root / "archive", root / "index"
+            archive.mkdir()
+            original = "Türkçe 🚀\r\nEnglish source."
+            (archive / "note.md").write_bytes(original.encode("utf-8"))
+            build_index(archive, index, encoder=FixtureEncoder())
+            result = subprocess.run(
+                [sys.executable, "-B", "-m", "kaynak_arama", "read-source", "--index", str(index),
+                 "--source-id", hashlib.sha256(b"note.md").hexdigest()],
+                capture_output=True, timeout=30,
+                env={**os.environ, "PYTHONIOENCODING": "ascii", "PYTHONDONTWRITEBYTECODE": "1"})
+            self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8"))
+            self.assertEqual(result.stderr, b"")
+            payload = json.loads(result.stdout.decode("utf-8"))
+            self.assertEqual(payload["status"], "current")
+            self.assertEqual(payload["text"], original)
+            self.assertIn("Türkçe 🚀".encode("utf-8"), result.stdout)
+
+    def test_public_help_emits_utf8_with_ascii_io_environment(self):
+        result = subprocess.run([sys.executable, "-B", "-m", "kaynak_arama", "--help"],
+            capture_output=True, timeout=30,
+            env={**os.environ, "PYTHONIOENCODING": "ascii", "PYTHONDONTWRITEBYTECODE": "1"})
+        self.assertEqual(result.returncode, 0, result.stderr.decode("utf-8"))
+        self.assertEqual(result.stderr, b"")
+        self.assertIn("Yerel arşivde kaynak dosyalarını bul.", result.stdout.decode("utf-8"))
+
+    def test_failure_diagnostics_emit_utf8_with_ascii_io_environment(self):
+        code = '''
+from kaynak_arama.cli import main
+from kaynak_arama import service
+def fail(*args):
+    raise RuntimeError("Türkçe 🚀")
+service.read_source = fail
+raise SystemExit(main(["read-source", "--index", "index", "--source-id", "a" * 64]))
+'''
+        result = subprocess.run([sys.executable, "-B", "-c", code],
+            capture_output=True, timeout=30,
+            env={**os.environ, "PYTHONIOENCODING": "ascii", "PYTHONDONTWRITEBYTECODE": "1"})
+        self.assertEqual(result.returncode, 3, result.stderr.decode("utf-8"))
+        self.assertEqual(json.loads(result.stdout.decode("utf-8"))["error"]["code"], "INTERNAL_ERROR")
+        self.assertIn("RuntimeError: Türkçe 🚀", result.stderr.decode("utf-8"))
 
     def test_index_and_update_forward_archive_and_model_arguments(self):
         for command, name in [("index", "build_index"), ("update", "update_index")]:

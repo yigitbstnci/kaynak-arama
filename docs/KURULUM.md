@@ -129,9 +129,14 @@ CLI ve ağsız hazırlama kontrolleri:
 ```
 
 Windows'ta aynı komutu `.\.venv\Scripts\python.exe` ile çalıştırın.
+CLI, standart çıktı ve hata kanallarını destekleyen akışlarda UTF-8'e ayarlar;
+Türkçe ve emoji içeren kaynak JSON'u terminalin yerel kodlamasına bağlı kalmaz.
+
 Bu testler adaptör yönlendirmesini, JSON/çıkış kodlarını, ağır kütüphanelerden
 bağımsız importu, yerel hash doğrulamayı ve taklit edilmiş aktarımın atomikliğini
 kontrol eder. Gerçek indirme, E5 çıkarımı, Windows kurulumu, MCP istemcisi,
 işçi yaşam döngüsü veya kalite hedefini geçmiş saymaz. Ürün kabul durumu
 [`KABUL_VE_TESLIM.md`](KABUL_VE_TESLIM.md) üzerinden izlenir. MCP ve oturum
-yapılandırması sonraki P04 işinin kapsamındadır.
+yapılandırması için [MCP kullanım rehberini](MCP.md) okuyun. İşçi tasarımı
+[ADR 002](ADR_002_ISCI.md) içinde açıklanır; ilk iterasyonun tarihsel kanıtı
+0.1.0 sürümüne, MCP dilimi 0.2.0 sürümüne aittir.
