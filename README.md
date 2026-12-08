@@ -10,8 +10,9 @@ okuyan LLM üretir. Mac ARM64 ve Windows x64 desteği gerçek çalıştırmayla 
 **Durum:** İlk CLI dilimi geliştirildi; bağımsız test ve gerçek E5-base smoke
 kayıtları [doğrulama belgesinde](docs/DOGRULAMA_ITERASYON_1.md). İndeks oluşturma,
 güncelleme, arama ve modelsiz kaynak okuma için [kurulum rehberini](docs/KURULUM.md)
-izle. MCP, işçi ömrü, final kalite ve iki platform kabulü sonraki iterasyondadır.
-Tam ürün kabulü henüz tamamlanmadı.
+izle. 0.2.0 [MCP adaptörü ve işçi ömrü](docs/MCP.md), gerçek istemci ve 300 saniyelik
+E5 koşusuyla [doğrulandı](docs/DOGRULAMA_MCP.md).
+Final kalite ve iki platform kabulü dahil tam ürün kabulü henüz tamamlanmadı.
 
 Proje bağlamı için [devir dosyalarını](docs/README.md), çalışma kuralları için
 [AGENTS.md](AGENTS.md) dosyasını oku.

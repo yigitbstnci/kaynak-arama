@@ -1,0 +1,336 @@
+{
+  "search_sources.input": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "search_sources.input",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "query"
+    ],
+    "properties": {
+      "query": {
+        "type": "string",
+        "pattern": "\\S"
+      }
+    }
+  },
+  "search_sources.output": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "search_sources.output",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "schema_version",
+      "status",
+      "query",
+      "snapshot_id",
+      "results",
+      "warnings"
+    ],
+    "properties": {
+      "schema_version": {
+        "const": "1.0"
+      },
+      "status": {
+        "enum": [
+          "ok",
+          "empty_archive"
+        ]
+      },
+      "query": {
+        "type": "string",
+        "pattern": "\\S"
+      },
+      "snapshot_id": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "results": {
+        "type": "array",
+        "maxItems": 5,
+        "items": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_id",
+            "relative_path",
+            "path",
+            "rank",
+            "score",
+            "content_sha256",
+            "excerpt",
+            "start",
+            "end",
+            "match_status",
+            "exact_matches"
+          ],
+          "properties": {
+            "source_id": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "relative_path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "rank": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            "score": {
+              "type": "number"
+            },
+            "content_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "excerpt": {
+              "type": "string",
+              "minLength": 1
+            },
+            "start": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "end": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "match_status": {
+              "enum": [
+                "candidate",
+                "weak",
+                "uncalibrated"
+              ]
+            },
+            "exact_matches": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "text",
+                  "start",
+                  "end"
+                ],
+                "properties": {
+                  "text": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "start": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "end": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "warnings": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "status": {
+              "const": "empty_archive"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "results": {
+              "maxItems": 0
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "results": {
+              "minItems": 1
+            }
+          }
+        }
+      }
+    ]
+  },
+  "read_source.input": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "read_source.input",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "source_id"
+    ],
+    "properties": {
+      "source_id": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      }
+    }
+  },
+  "read_source.output": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "read_source.output",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "schema_version",
+      "status",
+      "source_id",
+      "relative_path",
+      "path",
+      "indexed_sha256",
+      "current_sha256",
+      "text"
+    ],
+    "properties": {
+      "schema_version": {
+        "const": "1.0"
+      },
+      "status": {
+        "enum": [
+          "current",
+          "changed",
+          "missing"
+        ]
+      },
+      "source_id": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "relative_path": {
+        "type": "string",
+        "minLength": 1
+      },
+      "path": {
+        "type": "string",
+        "minLength": 1
+      },
+      "indexed_sha256": {
+        "type": "string",
+        "pattern": "^[a-f0-9]{64}$"
+      },
+      "current_sha256": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "text": {
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "status": {
+              "const": "missing"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "text": {
+              "type": "null"
+            },
+            "current_sha256": {
+              "type": "null"
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "current_sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "error": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "error",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "schema_version",
+      "status",
+      "error"
+    ],
+    "properties": {
+      "schema_version": {
+        "const": "1.0"
+      },
+      "status": {
+        "const": "error"
+      },
+      "error": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "message",
+          "retryable"
+        ],
+        "properties": {
+          "code": {
+            "enum": [
+              "INVALID_QUERY",
+              "INVALID_SOURCE_ID",
+              "SOURCE_NOT_FOUND",
+              "SOURCE_UNREADABLE",
+              "ARCHIVE_NOT_FOUND",
+              "INDEX_NOT_FOUND",
+              "INDEX_INCOMPATIBLE",
+              "INDEX_CORRUPT",
+              "INDEX_BUSY",
+              "MODEL_NOT_FOUND",
+              "MODEL_LOAD_FAILED",
+              "UPDATE_FAILED",
+              "INVALID_ARGUMENTS",
+              "INTERNAL_ERROR"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "retryable": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

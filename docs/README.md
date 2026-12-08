@@ -19,6 +19,8 @@ kabul edilmiş olduğu anlamına gelmez.
 Geliştirilen CLI için [kurulum ve kullanım](KURULUM.md), çekirdek kararları için
 [ADR 001](ADR_001_CEKIRDEK.md), ilk dilimin kanıt ve sınırları için
 [bağımsız doğrulama kaydı](DOGRULAMA_ITERASYON_1.md) okunur.
+MCP bağlantısı için [stdio kullanım rehberi](MCP.md) ve model işçisinin
+tasarımı için [ADR 002](ADR_002_ISCI.md) kullanılır.
 
 [Nihai model tablosu](NIHAI_MODEL_TABLOSU.md) model kararının tarihsel ölçüm
 özetidir. Yeni kabul koşusu onun yerine yazılmayacak. İlk ürün; E5-base/CPU,
