@@ -14,3 +14,9 @@ dist/
 .models/
 .index/
 artifacts/local/
+
+# Evaluation working corpora and SQLite vector caches are local only.
+artifacts/quality/**/views/
+
+# Immutable local operational quality evidence; portable copies are published separately.
+artifacts/quality/

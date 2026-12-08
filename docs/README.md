@@ -21,6 +21,9 @@ Geliştirilen CLI için [kurulum ve kullanım](KURULUM.md), çekirdek kararları
 [bağımsız doğrulama kaydı](DOGRULAMA_ITERASYON_1.md) okunur.
 MCP bağlantısı için [stdio kullanım rehberi](MCP.md) ve model işçisinin
 tasarımı için [ADR 002](ADR_002_ISCI.md) kullanılır.
+Kalitenin önceden tanımlanmış yöntemi [protokolde](KALITE_PROTOKOLU.md),
+gerçek sonuçlar ve geçerlilik sınırları [kalite raporunda](KALITE_SONUCLARI.md)
+bulunur.
 
 [Nihai model tablosu](NIHAI_MODEL_TABLOSU.md) model kararının tarihsel ölçüm
 özetidir. Yeni kabul koşusu onun yerine yazılmayacak. İlk ürün; E5-base/CPU,

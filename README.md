@@ -12,7 +12,9 @@ kayıtları [doğrulama belgesinde](docs/DOGRULAMA_ITERASYON_1.md). İndeks olu�
 güncelleme, arama ve modelsiz kaynak okuma için [kurulum rehberini](docs/KURULUM.md)
 izle. 0.2.0 [MCP adaptörü ve işçi ömrü](docs/MCP.md), gerçek istemci ve 300 saniyelik
 E5 koşusuyla [doğrulandı](docs/DOGRULAMA_MCP.md).
-Final kalite ve iki platform kabulü dahil tam ürün kabulü henüz tamamlanmadı.
+[Kalite koşusu](docs/KALITE_SONUCLARI.md) 480 dosyada 60/60 Hit@5 ile geçti;
+[temiz Mac/Windows kurulumları](docs/PLATFORM_DOGRULAMA.md) doğrulandı.
+Maliyet araştırması ve gerçek ajan demosu dahil nihai teslim henüz tamamlanmadı.
 
 Proje bağlamı için [devir dosyalarını](docs/README.md), çalışma kuralları için
 [AGENTS.md](AGENTS.md) dosyasını oku.
