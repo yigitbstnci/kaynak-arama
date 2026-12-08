@@ -3,7 +3,9 @@
 **Durum:** Çalıştırılacak kontrollerin ve teslim kapılarının tanımı.
 Bu belgenin hazırlanması ürünün geliştirildiği veya aşağıdaki kontrollerin
 geçtiği anlamına gelmez. Bütün ürün kontrollerinin başlangıç durumu
-**Çalıştırılmadı** olarak kaydedilmiştir.
+**Çalıştırılmadı** olarak kaydedilmiştir. Bu tarihsel başlangıç matrisi
+korunur; **güncel gerçekleşmiş sonuçlar [NIHAI_SONUCLAR.md](NIHAI_SONUCLAR.md)**
+üzerinden izlenir.
 
 Yetkili plan [YOL_HARITASI.md](YOL_HARITASI.md), kapsam
 [KAPSAM.md](KAPSAM.md), araç davranışları

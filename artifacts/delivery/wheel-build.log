@@ -1,0 +1,10 @@
+WARNING: The directory '<HOME>/Library/Caches/pip' or its parent directory is not owned or is not writable by the current user. The cache has been disabled. Check the permissions and owner of that directory. If executing pip with sudo, you should use sudo's -H flag.
+Processing <PROJECT>
+  Preparing metadata (pyproject.toml): started
+  Preparing metadata (pyproject.toml): finished with status 'done'
+Building wheels for collected packages: kaynak-arama
+  Building wheel for kaynak-arama (pyproject.toml): started
+  Building wheel for kaynak-arama (pyproject.toml): finished with status 'done'
+  Created wheel for kaynak-arama: filename=kaynak_arama-0.2.0-py3-none-any.whl size=26487 sha256=4da9ab76bbbda85f92e3c6953a84e6532e7cb90e3b1f98b730db9a31f9f5dbde
+  Stored in directory: /private/var/folders/h7/nfp8gj315331gpnsxf84_d5h0000gn/T/pip-ephem-wheel-cache-a8wrb33q/wheels/ff/5b/48/51e0985a4ed76bd57b15508e275d41613a42ea62c8c30ae6fb
+Successfully built kaynak-arama

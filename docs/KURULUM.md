@@ -3,15 +3,26 @@
 Bu komutlar `kaynak-arama/` depo kökünde çalıştırılır. Python **3.12 veya
 3.13** gerekir; sabitlenmiş NumPy 2.5.5, Python 3.12'yi alt sınır olarak ister.
 İlk ürünün hedefleri Mac ARM64 ve Windows x64 üzerinde CPU kullanımıdır.
-Aşağıdaki Windows adımları henüz gerçek Windows kurulum kanıtı değildir.
+0.2.0 için gerçek temiz Mac ARM64 ve Windows x64 kurulumu
+[platform kayıtlarında](PLATFORM_DOGRULAMA.md) doğrulandı. Ölçülen ortamlar
+Python 3.13 patch sürümleridir; Python 3.12 desteği paket aralığıdır, ayrı
+gerçek platform koşusu değildir.
 
-## 1. Yerel ortam
+## 1. Depodan kurulabilir wheel üretme
+
+[Özel depoyu](https://github.com/yigitbstnci/kaynak-arama) erişiminiz olan GitHub
+hesabıyla klonlayın; komutları depo kökünde çalıştırın. Paket PyPI'ye yayımlanmış
+sayılmaz. `tools/prepare_model.py` aşağıdaki model hazırlığı için bu depodan
+çalıştırılır; wheel içine kopyalanmış bir komut değildir.
 
 Mac terminalinde:
 
 ```sh
 python3.13 -m venv .venv
-.venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/python -m pip install setuptools==84.2.1
+.venv/bin/python -m pip wheel --no-deps --no-build-isolation --wheel-dir dist .
+.venv/bin/python -m pip install -c provenance/runtime-constraints-py313.txt dist/kaynak_arama-0.2.0-py3-none-any.whl
+.venv/bin/python -m pip check
 .venv/bin/python -m kaynak_arama --help
 ```
 
@@ -19,16 +30,24 @@ Windows PowerShell'de:
 
 ```powershell
 py -3.13 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip install setuptools==84.2.1
+.\.venv\Scripts\python.exe -m pip wheel --no-deps --no-build-isolation --wheel-dir dist .
+.\.venv\Scripts\python.exe -m pip install -c provenance/runtime-constraints-py313.txt dist/kaynak_arama-0.2.0-py3-none-any.whl
+.\.venv\Scripts\python.exe -m pip check
 .\.venv\Scripts\python.exe -m kaynak_arama --help
 ```
 
-Python 3.12 kuruluysa ilk komutta `python3.12` / `py -3.12` kullanılır.
-`requirements-dev.txt`, depoyu düzenlenebilir paket olarak ve şema doğrulama
-bağımlılığıyla kurar. Yalnız çalışma bağımlılıkları için aynı Python ile
-`-m pip install -e .` kullanılabilir. Model dosyaları paket kurulumuyla indirilmez.
-Kurulu ortamın `kaynak-arama` komutu, `python -m kaynak_arama` ile aynı CLI'yi
-çalıştırır; sanal ortamı etkinleştirmek zorunlu değildir.
+Bu kurulum non-editable'dır; ürün kodu sanal ortamın site-packages dizinine
+kurulur. ZIP/wheel hash'i üretim zamanına veya metadata'ya göre değişebilir;
+kanıtla aynı runtime için paket içindeki dosya hash'leri karşılaştırılır.
+Ölçülen bağımlılık kısıtları Python 3.13 içindir; evrensel bir platform kilidi
+olarak sunulmaz. Python 3.12 kullanılırsa Python komutu değiştirilir ve
+uyumluluk ayrıca doğrulanır.
+
+Geliştirme için aynı ortamda `-m pip install -r requirements-dev.txt` depoyu
+editable kurar ve şema testlerini sağlar. Model dosyaları pip kurulumuyla
+indirilmez. Kurulu ortamın `kaynak-arama` komutu, `python -m kaynak_arama` ile
+aynı CLI'yi çalıştırır; sanal ortamı etkinleştirmek zorunlu değildir.
 
 ## 2. Sabit modeli hazırlama
 
@@ -135,8 +154,10 @@ Türkçe ve emoji içeren kaynak JSON'u terminalin yerel kodlamasına bağlı ka
 Bu testler adaptör yönlendirmesini, JSON/çıkış kodlarını, ağır kütüphanelerden
 bağımsız importu, yerel hash doğrulamayı ve taklit edilmiş aktarımın atomikliğini
 kontrol eder. Gerçek indirme, E5 çıkarımı, Windows kurulumu, MCP istemcisi,
-işçi yaşam döngüsü veya kalite hedefini geçmiş saymaz. Ürün kabul durumu
-[`KABUL_VE_TESLIM.md`](KABUL_VE_TESLIM.md) üzerinden izlenir. MCP ve oturum
+işçi yaşam döngüsü veya kalite hedefini geçmiş saymaz. Kabul ölçütleri
+[`KABUL_VE_TESLIM.md`](KABUL_VE_TESLIM.md), gerçekleşmiş kalite ve platform
+sonuçları [kalite](KALITE_SONUCLARI.md) ve [platform](PLATFORM_DOGRULAMA.md)
+kayıtları üzerinden izlenir. MCP ve oturum
 yapılandırması için [MCP kullanım rehberini](MCP.md) okuyun. İşçi tasarımı
 [ADR 002](ADR_002_ISCI.md) içinde açıklanır; ilk iterasyonun tarihsel kanıtı
 0.1.0 sürümüne, MCP dilimi 0.2.0 sürümüne aittir.

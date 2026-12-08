@@ -29,3 +29,13 @@ bulunur.
 özetidir. Yeni kabul koşusu onun yerine yazılmayacak. İlk ürün; E5-base/CPU,
 Mac ARM64 + Windows x64, MCP + CLI, kalıcı indeks ve elle güncelleme kapsamındadır.
 İlk beş farklı dosyada Hit@5 hedefi en az %90'dır. Geniş model taraması kapalıdır.
+
+## Gerçek ürün sonuçları ve teslim adayı
+
+- [Güncel K01–K22 sonuçları](NIHAI_SONUCLAR.md): kabul/eksik ve aynı sürüme bağlanan kanıtlar.
+- [Kurulum ve CLI](KURULUM.md), [MCP kullanımı](MCP.md), [mimari ve sınırlamalar](MIMARI_VE_SINIRLAR.md).
+- [Mac/Windows temiz kurulum](PLATFORM_DOGRULAMA.md), [MCP/300 saniye işçi kanıtı](DOGRULAMA_MCP.md).
+- [Kalite sonucu](KALITE_SONUCLARI.md), [maliyet protokolü](MALIYET_PROTOKOLU.md) ve [gerçek maliyet sonucu](MALIYET_SONUCLARI.md).
+- [Gerçek ajan demosu](AJAN_DEMOSU.md) ve [kanıt dizini](../artifacts/README.md).
+
+Son teslimin bağımsız incelemesi tamamlanmadan bu indeks ürün kabulü sayılmaz.
