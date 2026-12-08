@@ -1,0 +1,1 @@
+{"state": {"chunks": 1243, "documents": 480, "encoded_chunks": 1243, "excluded": [], "reused_chunks": 0, "schema_version": "1.0", "snapshot_id": "b603ad13e4ca1ebf1e628670933514873d6bb4cffaa22cf934b8e1b69e52d3b7", "status": "ok", "truncated_texts": 0}, "timing": {"cpu_seconds": 41.80348600000001, "wall_seconds": 27.646656707976945}}

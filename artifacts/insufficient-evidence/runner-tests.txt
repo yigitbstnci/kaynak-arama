@@ -1,0 +1,9 @@
+test_aggregate_hit_reject_negative_payload_and_panels (test_abstention_experiment.ExperimentTests.test_aggregate_hit_reject_negative_payload_and_panels) ... ok
+test_calibration_retention_and_highest_threshold_tie (test_abstention_experiment.ExperimentTests.test_calibration_retention_and_highest_threshold_tie) ... ok
+test_final_or_selection_rows_cannot_enter_calibration (test_abstention_experiment.ExperimentTests.test_final_or_selection_rows_cannot_enter_calibration) ... ok
+test_frozen_input_drift_and_output_clobber_refused (test_abstention_experiment.ExperimentTests.test_frozen_input_drift_and_output_clobber_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.002s
+
+OK

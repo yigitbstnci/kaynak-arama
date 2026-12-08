@@ -1,0 +1,8 @@
+{
+  "status": "passed",
+  "tests": 161,
+  "scope": "134 existing +23 policy/CLI +4 runner tests",
+  "raw_sha256": "7b3f160bbc63b3f1e21ce01357892266257f2c402ad7929e8204f84daee159d7",
+  "published_sha256": "fea5ce566e72387a0fac38f49a831732f2dbfdd321eaa0bfa3a6730d7e1598b5",
+  "note": "Only metadata paths redacted; original log preserved under artifacts/local"
+}

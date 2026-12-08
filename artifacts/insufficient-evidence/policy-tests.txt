@@ -1,0 +1,28 @@
+test_bad_or_missing_threshold_no_search (test_insufficient_evidence.CLITests.test_bad_or_missing_threshold_no_search) ... ok
+test_core_error_code_and_retryable_preserved (test_insufficient_evidence.CLITests.test_core_error_code_and_retryable_preserved) ... ok
+test_real_empty_index_without_loading_encoder (test_insufficient_evidence.CLITests.test_real_empty_index_without_loading_encoder) ... ok
+test_real_shared_search_fake_encoder_and_all_snapshot_documents (test_insufficient_evidence.CLITests.test_real_shared_search_fake_encoder_and_all_snapshot_documents) ... ok
+test_score_mode_no_extra_snapshot_and_model_dir_forwarded (test_insufficient_evidence.CLITests.test_score_mode_no_extra_snapshot_and_model_dir_forwarded) ... ok
+test_snapshot_race_does_not_mix_evidence (test_insufficient_evidence.CLITests.test_snapshot_race_does_not_mix_evidence) ... ok
+test_alias_and_cross_language_may_falsely_reject (test_insufficient_evidence.NameEvidenceTests.test_alias_and_cross_language_may_falsely_reject) ... ok
+test_exact_adjacent_tokens_and_document_boundaries (test_insufficient_evidence.NameEvidenceTests.test_exact_adjacent_tokens_and_document_boundaries) ... ok
+test_generic_clauses_and_unsupported_forms_skip_guard (test_insufficient_evidence.NameEvidenceTests.test_generic_clauses_and_unsupported_forms_skip_guard) ... ok
+test_inventory_consumes_generator_once_and_is_reused (test_insufficient_evidence.NameEvidenceTests.test_inventory_consumes_generator_once_and_is_reused) ... ok
+test_lowercase_user_example_and_casing_variants_are_known_limit (test_insufficient_evidence.NameEvidenceTests.test_lowercase_user_example_and_casing_variants_are_known_limit) ... ok
+test_narrow_name_patterns (test_insufficient_evidence.NameEvidenceTests.test_narrow_name_patterns) ... ok
+test_turkish_accents_case_and_decomposed_unicode (test_insufficient_evidence.NameEvidenceTests.test_turkish_accents_case_and_decomposed_unicode) ... ok
+test_absent_name_only_in_name_mode (test_insufficient_evidence.PolicyTests.test_absent_name_only_in_name_mode) ... ok
+test_below_threshold_rejects_without_mutating_raw (test_insufficient_evidence.PolicyTests.test_below_threshold_rejects_without_mutating_raw) ... ok
+test_boundary_accepted_full_body_and_nested_values_independent (test_insufficient_evidence.PolicyTests.test_boundary_accepted_full_body_and_nested_values_independent) ... ok
+test_invalid_config_and_malformed_scores_raise (test_insufficient_evidence.PolicyTests.test_invalid_config_and_malformed_scores_raise) ... ok
+test_maximum_result_score_used (test_insufficient_evidence.PolicyTests.test_maximum_result_score_used) ... ok
+test_non_ok_semantics_and_independent_copy (test_insufficient_evidence.PolicyTests.test_non_ok_semantics_and_independent_copy) ... ok
+test_present_name_preserves_all_fields (test_insufficient_evidence.PolicyTests.test_present_name_preserves_all_fields) ... ok
+test_score_is_not_restricted_to_probabilities (test_insufficient_evidence.PolicyTests.test_score_is_not_restricted_to_probabilities) ... ok
+test_score_rule_precedes_name_rule (test_insufficient_evidence.PolicyTests.test_score_rule_precedes_name_rule) ... ok
+test_threshold_explicit_and_finite (test_insufficient_evidence.PolicyTests.test_threshold_explicit_and_finite) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 0.057s
+
+OK

@@ -1,0 +1,10 @@
+{
+  "paired_queries": 74,
+  "baseline_source_results_checked": 370,
+  "accepted_bodies_unchanged": 78,
+  "rejected_bodies_empty": 70,
+  "status": "passed",
+  "freeze_sha256": "dded9ba1ceb667ec1dc76fc9f85791a4c39564480fb7f4830f6855207e1399c3",
+  "exported_files": 14,
+  "source": "coordinator audit independent of implementation author"
+}
