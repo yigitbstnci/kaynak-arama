@@ -114,3 +114,28 @@ ilişkilendirilir; etkilenmiş kontroller aynı adayda yeniden yürütülür.
 **Bu belgenin hazırlanma durumu:** Helper geliştirme ve ucuz mantık/sözdizimi
 kontrolleri platform kabulünün yerini tutmaz. Gerçek Mac ARM64 ve Windows x64
 koşularının sonuçları ayrı artefaktlarla kaydedilecektir.
+
+## Mac ARM64 gerçek koşu kaydı
+
+0.2.0 wheel yeni ve boş bir sanal ortama kuruldu; bağımlılıklar ağdan edinildi
+ve `pip check` geçti. Sabit model yeni hedefe açık `--download` ile indirildi,
+ayrı `--verify-only` başarılı tamamlandı. Geliştirme/araştırma kurulumu
+kullanılmadan `-I` ile gerçek CLI ve MCP koşusunda **114/114 kontrol geçti**.
+
+[Ürün koşusu](../artifacts/platform/mac-arm64/product-smoke.json),
+[temiz kurulum](../artifacts/platform/mac-arm64/clean-install.json),
+[model edinme](../artifacts/platform/mac-arm64/model-acquisition.json) ve
+[yayımlanan dosya hash kataloğu](../artifacts/platform/mac-arm64/evidence-export.json)
+birlikte incelenir. Ham yerel kurulum kayıtları korunur; Git export'unda
+makineye bağlı proje/ortam/model yolları etiketlenir. pip metadata'sında
+sürüm, bağımlılık ve indirme hash bilgileri tutulur; uzun paket açıklamaları
+yayımlanan rapordan çıkarılır.
+
+Windows x64 sonucu henüz yoktur. [Gerçek Windows koşusu](https://github.com/yigitbstnci/kaynak-arama/actions/runs/47994294983)
+ayrı ortamda yürütülür; sonucuyla ham artifact incelenmeden K19 geçmez.
+
+Mac kanıtı yazardan bağımsız high inceleyici tarafından denetlendi: 114
+kontrol, wheel→kurulu RECORD/import, bağımlılık sürümleri, yeni modelin 10
+dosya/1.134.534.380 bayt hash zinciri ve JSON-RPC/ham metin eşitliği tutarlı
+bulundu. Yerel ham ve yayımlanan dokuz dosyanın export katalog hash'leri
+eşleşti; Mac koşusunda kabul engeli bulunmadı. Windows ayrı doğrulanacaktır.
