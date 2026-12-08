@@ -131,11 +131,32 @@ makineye bağlı proje/ortam/model yolları etiketlenir. pip metadata'sında
 sürüm, bağımlılık ve indirme hash bilgileri tutulur; uzun paket açıklamaları
 yayımlanan rapordan çıkarılır.
 
-Windows x64 sonucu henüz yoktur. [Gerçek Windows koşusu](https://github.com/yigitbstnci/kaynak-arama/actions/runs/47994294983)
-ayrı ortamda yürütülür; sonucuyla ham artifact incelenmeden K19 geçmez.
+Windows x64 koşusu da başarılı tamamlandı. [Gerçek Windows koşusu](https://github.com/yigitbstnci/kaynak-arama/actions/runs/47994294983)
+ayrı ortamda yürütüldü; ham artifact ayrıca indirildi ve incelendi.
 
 Mac kanıtı yazardan bağımsız high inceleyici tarafından denetlendi: 114
 kontrol, wheel→kurulu RECORD/import, bağımlılık sürümleri, yeni modelin 10
 dosya/1.134.534.380 bayt hash zinciri ve JSON-RPC/ham metin eşitliği tutarlı
 bulundu. Yerel ham ve yayımlanan dokuz dosyanın export katalog hash'leri
-eşleşti; Mac koşusunda kabul engeli bulunmadı. Windows ayrı doğrulanacaktır.
+eşleşti; Mac koşusunda kabul engeli bulunmadı. Windows kanıtı aşağıda ayrıca kaydedilir.
+
+## Windows x64 gerçek koşu kaydı
+
+Windows Server 2025 / AMD64, Python 3.13.17 üzerinde yeni venv'e wheel kurulumu,
+`pip check`, yeni model dizinine açık indirme ve ayrı doğrulama tamamlandı.
+Gerçek kurulu CLI/MCP akışında **114/114 kontrol geçti**. Kaynak aday commit'i
+`773fc70b418754562de6ad48883eb40c4ba9c6ae`; iş akışı exact head'i checkout etti.
+
+[Ürün koşusu](../artifacts/platform/windows-x64/product-smoke.json),
+[zaman damgalı job logu](../artifacts/platform/windows-x64/workflow-job.log),
+[kurulum raporu](../artifacts/platform/windows-x64/pip-install-report.json) ve
+[artifact/export kimlikleri](../artifacts/platform/windows-x64/evidence-export.json)
+birlikte tutulur. GitHub artifact ZIP SHA256 değeri API kaydıyla eşleşti.
+Windows wheel ZIP hash'i farklıdır; içindeki 12 ürün dosyasının baytları Mac
+wheel'i ve P04 kaynaklarıyla birebir aynıdır. Dağıtım, modül sürümü,
+RECORD/import ve model manifesti bağımsız incelemede tutarlı bulundu.
+
+Bu iki kayıt 0.2.0 ürün kaynakları için Mac ARM64 ve Windows x64 temiz kurulum
+kanıtıdır. Python 3.13'ün kaydedilen patch sürümleri çalıştırıldı; bütün Python
+sürümlerinin veya işletim sistemi sürümlerinin test edildiği iddia edilmez.
+Kalite, maliyet ve gerçek ajan demosu kapıları ayrı kalır.
