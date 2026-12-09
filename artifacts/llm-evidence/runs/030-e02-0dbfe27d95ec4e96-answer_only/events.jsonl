@@ -1,0 +1,5 @@
+{"thread_id": "01a25b41-15d3-7303-9f1e-8b1ae2670aeb", "type": "thread.started"}
+{"item": {"id": "item_0", "message": "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <HOME>/.codex/config.toml.", "type": "error"}, "type": "item.completed"}
+{"type": "turn.started"}
+{"item": {"id": "item_1", "text": "{\"answer\":null,\"evidence\":[]}", "type": "agent_message"}, "type": "item.completed"}
+{"type": "turn.completed", "usage": {"cache_write_input_tokens": 0, "cached_input_tokens": 0, "input_tokens": 13034, "output_tokens": 64, "reasoning_output_tokens": 43}}

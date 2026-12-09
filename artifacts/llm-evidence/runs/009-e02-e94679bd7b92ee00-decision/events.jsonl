@@ -1,0 +1,5 @@
+{"thread_id": "01a259cd-9c71-7250-adec-69bb8c2fe5a4", "type": "thread.started"}
+{"item": {"id": "item_0", "message": "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <HOME>/.codex/config.toml.", "type": "error"}, "type": "item.completed"}
+{"type": "turn.started"}
+{"item": {"id": "item_1", "text": "{\"decision\":\"sufficient\",\"answer\":\"Uygun koşullarda bir günde kendi ağırlıklarının on katını yiyebilirler.\",\"evidence\":[{\"source_id\":\"4ad892773d7feac76db2be298ac4e3e6ed736661f28932cb9d5ddeb7516494ea\",\"quote\":\"In favorable circumstances, ctenophores can eat ten times their own weight in a day.\"}],\"reason\":\"Sağlanan kesit, uygun koşullarda bir günde yiyebilecekleri miktarı doğrudan belirtir.\"}", "type": "agent_message"}, "type": "item.completed"}
+{"type": "turn.completed", "usage": {"cache_write_input_tokens": 0, "cached_input_tokens": 0, "input_tokens": 13947, "output_tokens": 169, "reasoning_output_tokens": 34}}

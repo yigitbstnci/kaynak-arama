@@ -1,0 +1,29 @@
+test_blank_reason_ids_and_quotes_are_rejected (test_llm_evidence.LlmEvidenceTests.test_blank_reason_ids_and_quotes_are_rejected) ... ok
+test_duplicate_json_keys_and_nonfinite_values_are_rejected (test_llm_evidence.LlmEvidenceTests.test_duplicate_json_keys_and_nonfinite_values_are_rejected) ... ok
+test_insufficient_is_valid_without_answer_or_evidence (test_llm_evidence.LlmEvidenceTests.test_insufficient_is_valid_without_answer_or_evidence) ... ok
+test_invalid_manifest_and_allowed_id_with_no_visible_text (test_llm_evidence.LlmEvidenceTests.test_invalid_manifest_and_allowed_id_with_no_visible_text) ... ok
+test_malformed_json_and_code_fences_are_rejected (test_llm_evidence.LlmEvidenceTests.test_malformed_json_and_code_fences_are_rejected) ... ok
+test_multiple_sources_and_no_partial_evidence_on_failure (test_llm_evidence.LlmEvidenceTests.test_multiple_sources_and_no_partial_evidence_on_failure) ... ok
+test_non_sufficient_requires_empty_evidence (test_llm_evidence.LlmEvidenceTests.test_non_sufficient_requires_empty_evidence) ... ok
+test_non_sufficient_requires_null_answer (test_llm_evidence.LlmEvidenceTests.test_non_sufficient_requires_null_answer) ... ok
+test_nonliteral_quote_is_rejected (test_llm_evidence.LlmEvidenceTests.test_nonliteral_quote_is_rejected) ... ok
+test_payload_is_unchanged_and_semantic_truth_is_not_certified (test_llm_evidence.LlmEvidenceTests.test_payload_is_unchanged_and_semantic_truth_is_not_certified) ... ok
+test_prompt_marks_source_instructions_as_data_and_limits_scope (test_llm_evidence.LlmEvidenceTests.test_prompt_marks_source_instructions_as_data_and_limits_scope) ... ok
+test_quote_cannot_be_assembled_across_disjoint_segments (test_llm_evidence.LlmEvidenceTests.test_quote_cannot_be_assembled_across_disjoint_segments) ... ok
+test_repeated_quote_uses_lowest_global_offset_deterministically (test_llm_evidence.LlmEvidenceTests.test_repeated_quote_uses_lowest_global_offset_deterministically) ... ok
+test_schema_rejects_extra_fields_at_both_levels (test_llm_evidence.LlmEvidenceTests.test_schema_rejects_extra_fields_at_both_levels) ... ok
+test_schema_rejects_missing_fields_unknown_state_and_wrong_types (test_llm_evidence.LlmEvidenceTests.test_schema_rejects_missing_fields_unknown_state_and_wrong_types) ... ok
+test_source_id_must_be_in_candidate_allowlist (test_llm_evidence.LlmEvidenceTests.test_source_id_must_be_in_candidate_allowlist) ... ok
+test_strict_json_string_is_accepted (test_llm_evidence.LlmEvidenceTests.test_strict_json_string_is_accepted) ... ok
+test_sufficient_literal_evidence (test_llm_evidence.LlmEvidenceTests.test_sufficient_literal_evidence) ... ok
+test_sufficient_requires_nonblank_answer (test_llm_evidence.LlmEvidenceTests.test_sufficient_requires_nonblank_answer) ... ok
+test_sufficient_requires_proof (test_llm_evidence.LlmEvidenceTests.test_sufficient_requires_proof) ... ok
+test_uncertain_is_valid_without_being_successful_rejection (test_llm_evidence.LlmEvidenceTests.test_uncertain_is_valid_without_being_successful_rejection) ... ok
+test_unicode_excerpt_offsets_count_codepoints (test_llm_evidence.LlmEvidenceTests.test_unicode_excerpt_offsets_count_codepoints) ... ok
+test_unicode_or_whitespace_normalization_is_not_used (test_llm_evidence.LlmEvidenceTests.test_unicode_or_whitespace_normalization_is_not_used) ... ok
+test_unseen_full_source_quote_is_rejected_until_read (test_llm_evidence.LlmEvidenceTests.test_unseen_full_source_quote_is_rejected_until_read) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.002s
+
+OK

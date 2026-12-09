@@ -1,0 +1,38 @@
+{
+  "status": "passed_for_experiment_delivery_not_product_adoption",
+  "reported_at_utc": "2026-12-09T15:06:28.387649+00:00",
+  "implementation_review": "Coordinator independently reviewed specialist-authored prompt/schema/validator/private harness;158fulltests+12offlineharness tests passed",
+  "result_review": "Specialist independently recomputed coordinator-authored counts, export and report; no model/network/Git/file changes",
+  "semantic_review": "Coordinator inspected11sufficientanswer/citation pairs against questions and visible sources; not blind independent human review",
+  "raw_attempts": 35,
+  "completed": 29,
+  "timeout": 6,
+  "new_question_panel": {
+    "n": 24,
+    "sufficient": 6,
+    "insufficient": 5,
+    "uncertain": 7,
+    "timeout": 6
+  },
+  "read_calls": 77,
+  "successful_reads": 67,
+  "INDEX_BUSY": 10,
+  "quote_checks": 11,
+  "quote_checks_main24": 6,
+  "export_catalog_records": 254,
+  "protected_strings_verified": 1973,
+  "float_bits_verified": 398,
+  "valid_matched_cost_pairs": [
+    1,
+    3,
+    4,
+    5
+  ],
+  "fixed_findings": [
+    "Clarified11quotesreferentireexperiment,6refermain24",
+    "JSONobjectkeycanonicalizationdisclosed;array/row/resultorderpreserved",
+    "Timeoutmechanicalauditisunavailable,nullnotfailedquote",
+    "SHAmetadataambiguitypositions14/17explicitlyqualified"
+  ],
+  "production_recommendation": "Do not merge this prototype into main; completion/reading reliability and host overhead remain limitations"
+}

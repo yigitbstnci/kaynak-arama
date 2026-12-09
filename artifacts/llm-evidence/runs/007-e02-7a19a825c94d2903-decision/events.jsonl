@@ -1,0 +1,3 @@
+{"thread_id": "01a259c7-f306-7383-8a1b-025374c8c7ed", "type": "thread.started"}
+{"item": {"id": "item_0", "message": "Under-development features enabled: skip_host_skill_discovery. Under-development features are incomplete and may behave unpredictably. To suppress this warning, set `suppress_unstable_features_warning = true` in <HOME>/.codex/config.toml.", "type": "error"}, "type": "item.completed"}
+{"type": "turn.started"}

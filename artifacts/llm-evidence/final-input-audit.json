@@ -1,0 +1,9 @@
+{
+  "status": "passed",
+  "source_head": "dedc7d7cff2ff1356ebd62776efdbc109a4aab09",
+  "freeze_sha256": "f7389bd054ed22b6251a3fbfc0f29d86d33c2d20402e2c03b10fab00136be8be",
+  "bound_files": 542,
+  "native_attempts": 35,
+  "repeated_attempts": 0,
+  "note": "Post-trial source/model/public corpus/import/environment integrity verified; no new model call"
+}

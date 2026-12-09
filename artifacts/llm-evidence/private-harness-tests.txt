@@ -1,0 +1,17 @@
+test_answer_only_keeps_native_body_and_adapts_explicitly (__main__.HarnessTests.test_answer_only_keeps_native_body_and_adapts_explicitly) ... ok
+test_changed_fixture_blocks_request_and_pending_response (__main__.HarnessTests.test_changed_fixture_blocks_request_and_pending_response) ... ok
+test_completed_failed_and_partial_attempts_never_retry (__main__.HarnessTests.test_completed_failed_and_partial_attempts_never_retry) ... ok
+test_event_usage_missing_is_unavailable_and_reported_is_preserved (__main__.HarnessTests.test_event_usage_missing_is_unavailable_and_reported_is_preserved) ... ok
+test_frozen_file_mutation_aborts_before_native_launch (__main__.HarnessTests.test_frozen_file_mutation_aborts_before_native_launch) ... ok
+test_mock_native_process_completion_and_timeout_are_recorded_once (__main__.HarnessTests.test_mock_native_process_completion_and_timeout_are_recorded_once) ... ok
+test_native_args_and_environment_are_narrow (__main__.HarnessTests.test_native_args_and_environment_are_narrow) ... ok
+test_native_handshake_methods_are_forwardable (__main__.HarnessTests.test_native_handshake_methods_are_forwardable) ... ok
+test_plan_is_exactly_35_and_payload_rejects_gold (__main__.HarnessTests.test_plan_is_exactly_35_and_payload_rejects_gold) ... ok
+test_proxy_stdio_preserves_allowed_bytes_and_blocks_search (__main__.HarnessTests.test_proxy_stdio_preserves_allowed_bytes_and_blocks_search) ... ok
+test_response_current_hash_and_content_must_agree (__main__.HarnessTests.test_response_current_hash_and_content_must_agree) ... ok
+test_scope_and_five_attempt_budget (__main__.HarnessTests.test_scope_and_five_attempt_budget) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 0.104s
+
+OK
