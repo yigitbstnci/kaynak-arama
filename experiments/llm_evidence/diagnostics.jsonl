@@ -1,0 +1,3 @@
+{"answerable": false, "kind": "absent_entity", "language": "tr", "panel": "diagnostic", "query_id": "control-yigit", "relevant_source_ids": [], "text": "yigit bostancı kimdir"}
+{"answerable": true, "expected_answer": "İngiltere Kilisesi rahibi", "kind": "answerable", "language": "tr", "panel": "diagnostic", "query_id": "control-wesley", "relevant_source_ids": ["2aad534c75e94a17770b9409181f216ad65d49559f2c302dd21353f03c1af6f9", "fc0461af3bd21ed61c2a88236444b39a659d2ad9ff9b77c14bc71004210a2cf2"], "text": "John Wesley kimdir?"}
+{"answerable": false, "kind": "near_topic_missing_attribute", "language": "tr", "panel": "diagnostic", "query_id": "control-phone", "relevant_source_ids": [], "text": "John Wesley'nin kaynaklarda verilen kişisel telefon numarası nedir?"}
