@@ -1,6 +1,6 @@
 # E03-L — ücretsiz yerel karar deneyi
 
-Kullanıcı API yerine yerel model istedi. Aktif deney `codex/decision-model-experiment`
+Kullanıcı API yerine yerel model istedi. [Gerçek sonuçlar](LOCAL_RESULTS.md). Aktif deney `codex/decision-model-experiment`
 dalında, [LOCAL_PROTOCOL.md](LOCAL_PROTOCOL.md) kapsamındadır. Main/E01/E02 değişmez.
 Önceki OpenAI API adapter taslağı kullanılmadan korunur; gerçek API çağrısı yoktur.
 API anahtarı veya harcama bütçesi gerekmiyor. Sorgu/metin inference sırasında

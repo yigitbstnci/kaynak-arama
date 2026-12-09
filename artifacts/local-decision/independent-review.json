@@ -1,0 +1,42 @@
+{
+  "status": "passed_for_experiment_delivery_not_production_adoption",
+  "reported_utc": "2026-12-09T21:41:50.631651+00:00",
+  "roles": "Coordinator independently reviewed specialist-authored decoder/runner; specialist independently audited coordinator-authored data/export/report",
+  "model": "deepset/xlm-roberta-base-squad2",
+  "revision": "a5fab9908c8d856e8c583fd41ba6d92444e46477",
+  "model_api_billing": 0,
+  "actual_scores": 214,
+  "decoded_windows": 1124,
+  "source_contexts": 1070,
+  "frozen_files": 27,
+  "catalog_records": 20,
+  "float_bits_verified": 7515,
+  "semantic_review_entries": 108,
+  "full_regression_tests": 159,
+  "local_tests": 20,
+  "primary_snippet": {
+    "TP": 8,
+    "FN": 1,
+    "TN": 17,
+    "FP": 1
+  },
+  "primary_fulltext": {
+    "TP": 9,
+    "FN": 0,
+    "TN": 16,
+    "FP": 2
+  },
+  "secondary_both": {
+    "TP": 9,
+    "FN": 0,
+    "TN": 14,
+    "FP": 4
+  },
+  "scope_notes": [
+    "No schema/API/model/gold tuning from27testresults",
+    "All positive spans minimalcontextsupported,notpolishedanswers",
+    "Full token logits not stored; exact decoder via frozen code and15unitcases",
+    "Known-source/synthetic27,notblind/personalarchive",
+    "No main/E01/E02 merge or production adoption"
+  ]
+}
