@@ -40,3 +40,71 @@ yeni kör veya kişisel arşiv testi değildir. Çıktılar gerçek model koşus
 önce hazırlanmış kod/ayar/veri/model freeze'i ile bağlanır. Model download,
 CPU/RAM/disk maliyeti ile API ücreti birbirinden ayrılır; ücretsiz API faturası
 CPU/elektrik/diskin sıfır maliyetli olduğu iddiası değildir.
+
+## Çoklu kaynak çıktısı — E03 dalına özel
+
+Kullanıcının yeni isteğiyle eklenen bu katman, E5'in getirdiği en fazla beş
+farklı adayı birlikte döndürür. `results` sırası E5 sırasıdır. Her öğe tam
+`path`, arşive göre `relative_path`, kaynak hash'i, gerçek `quotes` alıntıları
+ve kaynak başına `qa` değerlendirmesi içerir. QA eşiğinin altında kalan
+adaylar da korunur: tek başına cevap vermeyen bir kaynak diğerini tamamlayabilir.
+İlişkilendirme, çelişki değerlendirmesi ve nihai cevap host LLM'ye aittir.
+
+`best_answer`, mevcut E03 skorlayıcısının seçtiği **tek en iyi cevap adayını**
+ayrı gösterir: metin, kaynak kimliği, tam/göreli yol, Unicode başlangıç/bitiş
+ofseti ve QA skoru. Mevcut `margin > 0` kuralı geçilmezse bu alan `null` olur;
+`results` yine korunur. Bu cevap adayı ve kaynak başına QA kararı semantik
+doğruluk garantisi değildir. `decision` yalnız adayları ayrı ayrı değerlendiren
+E03 kararıdır; kaynakların birlikte yeterliliği veya bütün arşivde yokluk değildir.
+
+Alıntılar `snapshot_id` ve `content_sha256` ile **indeksteki metne** bağlıdır.
+`quotes` ilk E5 kesitini korur; QA parçası bunun dışındaysa en fazla 600
+karakterlik ek bağlam da verir (cevap parçası daha uzunsa tamamı korunur).
+Her alıntıda `text`, `start`, `end`, `kind` bulunur. Ofsetler Python Unicode
+kod noktalarıdır; satır sonları değiştirilmez. İndeks işlem sırasında değişirse
+`SNAPSHOT_CHANGED` hatası döner; farklı sürümlerin kanıtları karıştırılmaz.
+Güncel dosya için `read_source` kullanılabilir; `changed`/`missing` dikkate alınır.
+Dosya yolları yalnız çıktı metaverisidir; QA modeline soru ve kaynak metni gider.
+QA dosyaları ilk yüklemede mevcut model edinme manifestinin boyut/SHA değerleriyle doğrulanır.
+
+E03 worktree kökünden JSON CLI:
+
+```sh
+PYTHONPATH="$PWD/src:$PWD" .runtime/qa-venv/bin/python -B -m experiments.decision_model.multi_source \
+  --index "/arsiv-indeksi" --query "Sorunuz" --model-dir "/yerel-e5-base" \
+  --qa-model-dir .models/xlmr-qa-a5fab9908c8d856e8c583fd41ba6d92444e46477
+```
+
+Host LLM için ayrı, isteğe bağlı MCP girişi:
+
+```sh
+PYTHONPATH="$PWD/src:$PWD" .runtime/qa-venv/bin/python -B -m experiments.decision_model.multi_source_mcp \
+  --index "/arsiv-indeksi" --model-dir "/yerel-e5-base" \
+  --qa-model-dir .models/xlmr-qa-a5fab9908c8d856e8c583fd41ba6d92444e46477
+```
+
+Bu MCP girişi `search_sources` ve mevcut modelsiz `read_source` araçlarını
+sunar; `search_sources` yeni `e03-multi-source-1` şemasını ilan eder.
+Aynı oturumda modeller tembel yüklenir ve yeniden kullanılır; istekler seri
+işlenir. **Deneysel oturum iki modeli süreç bitene kadar tutar; ürünün 300
+saniye boşta kapanan işçi politikası bu girişe taşınmadı.** Mevcut ürün
+CLI/MCP girişleri, `src/`, ürün şemaları ve main değiştirilmedi.
+
+Eski `local.py`, `run_local.py`, freeze, protokol ve deney sonuçları korunur.
+Yeni çıktı doğrulaması eski deneyin tekrarı veya yeni kalite başarısı sayılmaz.
+Kontrollü modellerle çoklu kaynak, null cevap, path/alıntı-ofset eşleşmesi,
+snapshot değişimi, gerçek stdio araç çıktısı ve hata taşıması testleri:
+
+```sh
+PYTHONPATH="$PWD/src:$PWD" .runtime/qa-venv/bin/python -B -m unittest discover \
+  -s tests -p test_local_multi_source.py -v
+```
+
+Bu değişikliğin doğrulaması: 14 yeni test ve tüm paketle 173/173 test geçti;
+yazardan bağımsız incelemede kabulü engelleyen bulgu bulunmadı. Mevcut dört
+belgeli public demo indeksinin ayrı kopyasında, gerçek pinned E5 + QA ile CLI
+ve MCP aynı dört kaynağı/yolu/alıntıyı ve ayrı `best_answer: "rahibi"` sonucunu
+üretti (`John Wesley kimdir?`). Alıntı-ofset/hash eşleşmeleri doğrulandı.
+Bu, yeni çıktı ve taşıma kontrolüdür; yeni bir kalite deneyi veya kişisel
+arşiv doğrulaması değildir. Ham doğrulama kayıtları bu sohbetin OS temp çalışma
+dizinindedir; önceki bilimsel deney kayıtları değiştirilmedi.
