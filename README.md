@@ -1,18 +1,23 @@
 # Kaynak Arama
 
-Türkçe ve İngilizce `.md/.txt` arşivlerinde ilgili kaynakları bulur. **E03 sürümü**
+Türkçe ve İngilizce `.md/.txt` arşivlerinde ilgili kaynakları bulur. **E03 tabanlı 0.4.0 sürümü**
 birden fazla dosyayı tam yol ve gerçek alıntılarıyla döndürür; seçtiği en iyi
 cevap adayını `best_answer` alanında ayrıca gösterir. Kaynaklar arasındaki
 bağlantıyı ve nihai cevabı kullandığınız LLM oluşturur.
+
+Başlık/bölüm bağlamını arama temsiline ekler. Host LLM ilk sonucu yeterli
+bulursa durur; eksik ilişki için doğrulanmış kısa bir ara bilgiyle en fazla
+bir ikinci arama yapabilir. Dosya hash güncelliği ile bildirilen bilgi
+geçerliliği ayrı alanlarda döner. [Akış, metadata ve indeks geçişi](docs/BAGLAMLI_ARAMA.md).
 
 ## Hızlı başlangıç
 
 Python **3.12 veya 3.13** kurulu olmalı. [Python indir](https://www.python.org/downloads/).
 Kurulum hedefleri macOS 14+ Apple Silicon, Windows x64 ve Linux x64'tür.
-Bu deponun `codex/decision-model-experiment` dalını indirin veya klonlayın:
+Bu deponun `codex/context-retrieval-improvements` dalını indirin veya klonlayın:
 
 ```sh
-git clone --branch codex/decision-model-experiment https://github.com/yigitbstnci/kaynak-arama.git
+git clone --branch codex/context-retrieval-improvements https://github.com/yigitbstnci/kaynak-arama.git
 cd kaynak-arama
 ```
 
@@ -48,6 +53,7 @@ Windows'ta `python3` yerine `py -3.13` kullanılabilir.
 python3 kurulum.py --archive "/metin-arsivinizin/tam/yolu" --yes --reconfigure
 python3 calistir.py --json doctor
 python3 calistir.py --json search "Sorunuz"
+python3 calistir.py --json start-search "Sorunuz" --as-of 2026-12-12
 python3 calistir.py update
 python3 calistir.py --json agent-config
 python3 calistir.py agent-config --format codex
@@ -70,6 +76,11 @@ Hata durumunda [sorun giderme](docs/KOLAY_KURULUM.md) rehberini ve
 - `best_answer`: E03'ün seçtiği kısa cevap adayı ve kaynağı; eşik geçilmezse `null`.
 - Alıntılar indeks snapshot'ına aittir. `read_source`, güncel dosyanın
   `current/changed/missing` durumunu verir. Puanlar doğruluk yüzdesi değildir.
+- `validity`, isteğe bağlı tarih/yerine-geçme beyanını seçilen `as_of` tarihinde
+  açıklar; tarih yoksa unknown. Dosyanın current olması bilginin geçerli
+  olduğunu kanıtlamaz. Gelecekteki plan bugün geçerli karar değildir.
+- Oturumda `answer_query`, son başarılı `best_answer` adayının sorusudur;
+  `trace.steps` her hopu, `evidence_sources` ayrı gözlemleri korur.
 
 E03 QA yanlış kabul/ret verebilir. Nihai cevap kaynaklarla doğrulanmalıdır;
 yalnız getirilen kaynaklarda destek olmaması bütün arşivde yokluk değildir.
@@ -78,8 +89,8 @@ boşta kapanan işçi politikası E03 girişine taşınmamıştır.
 
 ## Sürümler ve geliştirme geçmişi
 
-`main`, E01, E02 ve E03 ayrı dallarda korunur. Bu dal **0.3.0 E03 kurulum ve
-dağıtım paketi** içindir; main'deki kabul edilmiş 0.2.0 aynı kalır.
+`main`, E01, E02 ve E03 ayrı dallarda korunur. Bu dal **0.4.0 bağlam ve arama
+akışı** içindir; E03 0.3.0 tabanı ve main'deki kabul edilmiş 0.2.0 aynı kalır.
 [Sürüm ve sunum haritası](docs/SURUMLER_VE_GECMIS.md) dört aşamayı, raporları
 ve eski deney kayıtlarını gösterir. [E03 deney raporu](experiments/decision_model/LOCAL_RESULTS.md)
 önceki ölçümlerin kapsam ve sınırlarını korur; yeni paket bu sonuçların yeni

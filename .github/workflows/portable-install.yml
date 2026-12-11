@@ -2,7 +2,7 @@ name: E03 portable installation
 on:
   workflow_dispatch:
   push:
-    branches: [codex/decision-model-experiment]
+    branches: [codex/context-retrieval-improvements]
     paths:
       - '.github/workflows/portable-install.yml'
       - 'kurulum.py'
@@ -13,6 +13,7 @@ on:
       - 'src/**'
       - 'tests/**'
       - 'tools/onboarding_smoke.py'
+      - 'tools/context_integrity_smoke.py'
 permissions:
   contents: read
 jobs:
@@ -60,6 +61,8 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Remove-Item Env:PYTHONPATH
           & $InstalledPython -B tools/onboarding_smoke.py --config .kaynak-arama/config.json --output .kaynak-arama/validation/installed-smoke.json --timeout-seconds 600
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $InstalledPython -B tools/context_integrity_smoke.py --config .kaynak-arama/config.json --output .kaynak-arama/validation/context-integrity.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v7
         if: always()

@@ -15,7 +15,8 @@ import time
 from kaynak_arama import service
 from kaynak_arama.errors import SourceSearchError
 from kaynak_arama.index import read_snapshot
-from kaynak_arama.sources import source_path
+from kaynak_arama.sources import source_path, read_bytes, sha256
+from kaynak_arama.source_metadata import METADATA_FILE, as_of_date, validity_catalog
 
 from .qa import LocalAnswerability, LocalDecisionError, decide
 
@@ -72,7 +73,7 @@ def _context(span, document, limit=600):
     return {"text": document["text"][start:end], "start": start, "end": end}
 
 
-def format_response(retrieval, snapshot, raw, *, threshold=0):
+def format_response(retrieval, snapshot, raw, *, threshold=0, as_of=None):
     """Keep every retrieved candidate, including QA rejections, for the host LLM.
 
     Quotes describe the indexed snapshot, not necessarily the current file.
@@ -80,13 +81,26 @@ def format_response(retrieval, snapshot, raw, *, threshold=0):
     """
     if snapshot["state"]["snapshot_id"] != retrieval["snapshot_id"]:
         raise SourceSearchError("SNAPSHOT_CHANGED", "Index changed during E03 search; retry the query.", retryable=True)
-    response = {"schema_version": "e03-multi-source-1", "status": retrieval["status"],
+    reference = as_of_date(as_of)
+    root = snapshot["state"]["archive_root"]
+    try:
+        current_sidecar = sha256(read_bytes(root, METADATA_FILE))
+    except FileNotFoundError:
+        current_sidecar = None
+    indexed_sidecar = snapshot["state"]["metadata_state"]["sidecar_sha256"]
+    metadata_state = {"status": "current" if current_sidecar == indexed_sidecar else "changed",
+                      "indexed_sidecar_sha256": indexed_sidecar, "current_sidecar_sha256": current_sidecar}
+    validity = validity_catalog(snapshot["documents"], reference)
+    response = {"schema_version": "e03-context-1", "status": retrieval["status"],
                 "query": retrieval["query"], "snapshot_id": retrieval["snapshot_id"],
+                "as_of": reference, "index_metadata": metadata_state,
                 "decision": "insufficient_evidence", "threshold": threshold,
                 "best_answer": None, "results": [],
                 "evidence_scope": "retrieved_sources_individually",
                 "semantic_evidence_verified": False,
                 "warnings": deepcopy(retrieval["warnings"])}
+    if metadata_state["status"] == "changed":
+        response["warnings"].append("Declared metadata sidecar changed after indexing; run update before relying on current metadata. Validity describes the indexed declarations.")
     if not retrieval["results"]:
         return response
     candidates = retrieval["results"]
@@ -119,11 +133,24 @@ def format_response(retrieval, snapshot, raw, *, threshold=0):
         if not quote["start"] <= span["start"] < span["end"] <= quote["end"]:
             quotes.append({"kind": "qa_context", **_context(span, document)})
         source_decision = decide({"status": "scored", "score": source["margin"], "best_span": span}, threshold=threshold)
+        context = next((chunk["context"] for chunk in snapshot["chunks"]
+                        if chunk["source_id"] == item["source_id"] and chunk["start"] == item["start"]),
+                       {"document_title": None, "heading_path": [], "embedding_context": "", "prefix_truncated": False})
+        try:
+            current_hash = sha256(read_bytes(root, item["relative_path"]))
+            source_status = "current" if current_hash == item["content_sha256"] else "changed"
+        except FileNotFoundError:
+            current_hash, source_status = None, "missing"
         response["results"].append({
             "source_id": item["source_id"], "path": item["path"],
             "relative_path": item["relative_path"], "content_sha256": item["content_sha256"],
             "rank": item["rank"], "retrieval_score": item["score"],
-            "match_status": item["match_status"], "quotes": quotes, "qa": source_decision})
+            "match_status": item["match_status"], "quotes": quotes, "qa": source_decision,
+            "context": deepcopy(context), "metadata": deepcopy(document["metadata"]),
+            "metadata_source": deepcopy(document["metadata_source"]), "validity": deepcopy(validity[item["source_id"]]),
+            "source_status": source_status, "current_sha256": current_hash})
+        if source_status != "current":
+            response["warnings"].append(f"Source {item['relative_path']} is {source_status}; search evidence and validity belong to the indexed version.")
     winner = min(scored, key=lambda item: (-item["margin"], item["best_span"]["source_id"],
                                          item["best_span"]["start"], item["best_span"]["end"], item["window_index"]))
     if winner["best_span"] != raw["best_span"] or winner["margin"] != raw["score"]:
@@ -133,6 +160,9 @@ def format_response(retrieval, snapshot, raw, *, threshold=0):
         response["best_answer"] = {**deepcopy(decision["best_span"]),
                                    "path": source["path"], "relative_path": source["relative_path"],
                                    "score": decision["score"], "semantic_evidence_verified": False}
+        selected = next(item for item in response["results"] if item["source_id"] == source["source_id"])
+        response["best_answer"].update(validity=deepcopy(selected["validity"]),
+                                        source_status=selected["source_status"], content_sha256=selected["content_sha256"])
     return response
 
 
@@ -146,9 +176,10 @@ class E03Search:
         self.encoder = encoder
         self.scorer = scorer if scorer is not None else _PinnedQA(qa_model_dir)
 
-    def search(self, query):
+    def search(self, query, *, as_of=None):
         if not isinstance(query, str) or not query.strip():
             raise SourceSearchError("INVALID_QUERY", "Query must be a non-empty string.")
+        reference = as_of_date(as_of)
         if self.encoder is None:
             from kaynak_arama.encoder import get_encoder
             self.encoder = get_encoder(self.model_dir)
@@ -168,7 +199,7 @@ class E03Search:
         logger.info("QA değerlendirmesi başladı")
         raw = self.scorer.score(query, contexts) if contexts else None
         logger.info("QA değerlendirmesi tamamlandı (%.3f s)", time.perf_counter() - started)
-        return format_response(retrieval, snapshot, raw, threshold=self.threshold)
+        return format_response(retrieval, snapshot, raw, threshold=self.threshold, as_of=reference)
 
 
 def error_response(error):

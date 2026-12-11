@@ -1,14 +1,14 @@
 # AI ajan için kurulum ve yönlendirme
 
-Bu rehber, E03'ün çoklu kaynak + ayrı `best_answer` çıktısını yeni bir bilgisayarda
+Bu rehber, E03 tabanlı 0.4.0 bağlamlı arama ve ayrı `best_answer` çıktısını yeni bir bilgisayarda
 kurmak içindir. Özel API anahtarı gerekmez; arama ve QA modeli yerelde çalışır.
 Model dosyaları ilk kurulumda Hugging Face'ten indirilir. Kaynak metinleri modele
 yerelde verilir; host LLM'nin nerede çalıştığı kendi sağlayıcısına bağlıdır.
 
 ## 1. Doğru checkout ve Python
 
-Kullanıcının verdiği depoda çalış. Bu teslim `codex/decision-model-experiment`
-dalındadır; `main`, E01 ve E02 tarihsel sürümlerdir, onları birleştirme.
+Kullanıcının verdiği depoda çalış. Bu teslim `codex/context-retrieval-improvements`
+dalındadır; `main`, E01, E02 ve E03 teslimlerini koru, onları birleştirme.
 Mevcut değişiklikleri koru. Python 3.12/3.13 gerekir:
 
 ```sh
@@ -58,6 +58,13 @@ kullan; gerekiyorsa mevcut modelleri `--e5-model-dir` ve `--qa-model-dir` ile
 göster. Eski indeks ve önceki config korunur. Aynı arşivin dosya değişiklikleri
 için `calistir.py update` yeterlidir.
 
+Bu dal eski biçim 1 indeksini otomatik değiştirmez. Kendi yeni kurulumunda
+`INDEX_INCOMPATIBLE` varsa `calistir.py index` ile açık yeniden indeksle;
+eski E03 indeksini hedef gösterme. Metadata, tarihsel `as_of` ve sınırlı ikinci
+arama için [akış kılavuzunu](docs/BAGLAMLI_ARAMA.md) oku. Host önce
+`start_search` kullanır, yeterliyse `finish_search` ile durur; eksikse kanıtlı
+ara varlıkla yalnız bir `continue_search` çağırır.
+
 ## 4. Host bağlantısı ve skill
 
 ```sh
@@ -87,10 +94,18 @@ için `tool_timeout_sec = 600.0` içerir; bu bir hız garantisi değildir.
 [Resmi MCP rehberi](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
 ve [skill keşfi](https://learn.chatgpt.com/docs/build-skills) ayrıntıları açıklar.
 
-Bağlantıdan sonra araç keşfinde `search_sources` ve `read_source` göründüğünü
-doğrula; bir gerçek arama ve dönen kimlikle okuma yap. Yalnız config üretimini
+Bağlantıdan sonra araç keşfinde `search_sources`, `read_source`, `start_search`,
+`continue_search`, `finish_search`, `get_search_session`, `list_search_sessions`
+göründüğünü doğrula. Gerçek bir start_search, dönen kimlikle modelsiz okuma ve
+yeterliyse finish_search yap. Yalnız config üretimini
 bağlantı başarısı diye raporlama. Yeni bir oturumda `$kaynak-arama` ile skill
 çağrılabilir; host'a göre otomatik keşif veya yeniden yükleme gerekebilir.
+
+Eski skill kuruluysa içeriği inceleyip `install-skill --project ... --replace`
+ile güncelle. Eski skill'in `e03-multi-source-1` beklentisi bu dalın
+`e03-context-1` çıktısına uygun değildir. Timeout'ta yeni arama açmadan
+list_search_sessions ile kaydı bul. Yerel günlük config yanında
+`search-sessions/sessions.sqlite3` içindedir; özel sorgu/alıntı içerebilir.
 
 ## Kurulum bittiğinde bildirilecekler
 

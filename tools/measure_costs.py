@@ -196,6 +196,8 @@ def snapshot_bytes(snapshot):
     state = snapshot["state"]
     docs = sum(len(doc[key].encode("utf-8")) for doc in snapshot["documents"]
                for key in ("source_id", "relative_path", "text", "content_sha256"))
+    docs += sum(len(q.canonical({key: doc[key] for key in ("metadata", "metadata_source", "body_start")}))
+                for doc in snapshot["documents"])
     vectors = sum(len(key.encode()) + state["encoder_spec"]["dimension"] * 4 for key in state["vector_hashes"])
     return len(q.canonical(state)) + docs + vectors
 
@@ -258,16 +260,16 @@ def measure(name, call, encoder=None, *, writes=None, query_id=None):
 def fresh_snapshot(root, encoder, settings):
     from kaynak_arama import index, sources
     root = sources.archive_root(root)
-    documents, _ = sources.scan_sources(root, Path(root).parent / "excluded-index")
+    documents, _, metadata_state = sources.scan_sources(root, Path(root).parent / "excluded-index", include_metadata_state=True)
     spec = index.encoder_spec(encoder)
-    representation = q.digest(q.canonical(spec))
+    representation = index.representation_identity(spec)
     chunks = index._chunks(documents, settings, representation)
-    texts = {row["vector_key"]: row["text"] for row in chunks}
+    texts = {row["vector_key"]: row["embedding_text"] for row in chunks}
     values = index.encode_vectors(encoder, list(texts.values()), "document")
     vectors = {key: value.tobytes() for key, value in zip(texts, values)}
     hashes = {key: q.digest(value) for key, value in sorted(vectors.items())}
-    manifest = index._snapshot_manifest(root, documents, chunks, settings, spec, hashes)
-    state = {key: manifest[key] for key in ("format_version", "schema_version", "scan_policy",
+    manifest = index._snapshot_manifest(root, documents, chunks, settings, spec, hashes, metadata_state)
+    state = {key: manifest[key] for key in ("format_version", "schema_version", "scan_policy", "context_policy", "metadata_policy", "metadata_state",
                                             "archive_root", "settings", "encoder_spec", "vector_hashes")}
     state.update(representation_id=representation, snapshot_id=q.digest(q.canonical(manifest)))
     return {"state": state, "documents": documents, "chunks": chunks, "vectors": vectors}

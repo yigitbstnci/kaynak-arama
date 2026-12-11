@@ -144,7 +144,7 @@ class CoreCostTests(unittest.TestCase):
         # Independent oracle from raw SQLite columns, including the writer's extra state probe.
         with contextlib.closing(sqlite3.connect(self.saved / "index.sqlite3")) as connection:
             state = connection.execute("SELECT value FROM metadata WHERE key='state'").fetchone()[0]
-            documents = connection.execute("SELECT source_id,relative_path,text,content_sha256 FROM documents").fetchall()
+            documents = connection.execute("SELECT source_id,relative_path,text,content_sha256,metadata_json FROM documents").fetchall()
             vectors = connection.execute("SELECT key,value FROM vectors").fetchall()
         expected = len(state.encode()) + sum(len(cell.encode()) if isinstance(cell, str) else len(cell)
                                             for row in documents + vectors for cell in row)

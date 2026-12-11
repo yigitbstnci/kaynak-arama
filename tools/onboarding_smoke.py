@@ -135,7 +135,7 @@ def main():
                     async with ClientSession(read, write, read_timeout_seconds=args.timeout_seconds) as client:
                         initialization = await client.initialize()
                         tools = {tool.name: tool for tool in (await client.list_tools()).tools}
-                        assert set(tools) == {"search_sources", "read_source"}
+                        assert set(tools) == {"search_sources", "read_source", "start_search", "continue_search", "finish_search", "get_search_session", "list_search_sessions"}
                         before = await tracked_call(client, "read_source", {"source_id": best["source_id"]},
                                                     "mcp_read_before_seconds", report, save)
                         assert not before.is_error and before.structured_content["status"] == "current"
@@ -152,6 +152,57 @@ def main():
                         after = await tracked_call(client, "read_source", {"source_id": best["source_id"]},
                                                    "mcp_read_after_seconds", report, save)
                         assert after.structured_content == before.structured_content
+                        sufficient = await tracked_call(client, "start_search", {"query": query}, "mcp_sufficient_start_seconds", report, save)
+                        assert not sufficient.is_error
+                        first = sufficient.structured_content
+                        finished = await tracked_call(client, "finish_search", {"session_id": first["session"]["id"],
+                            "decision": "sufficient", "reason": "John Wesley kaynakta İngiltere Kilisesi rahibi olarak tanımlanıyor.",
+                            "source_ids": [s["source_id"] for s in first["results"] if "John Wesley" in " ".join(q["text"] for q in s["quotes"])]},
+                            "mcp_sufficient_finish_seconds", report, save)
+                        assert not finished.is_error
+                        assert finished.structured_content["session"]["search_count"] == 1
+                        assert finished.structured_content["session"]["stop_reason"] == "host_satisfied"
+                        # Genuine missing relation in this fixed public demo:
+                        # Wesley's church is given; its country count is not.
+                        missing = await tracked_call(client, "start_search", {
+                            "query": "John Wesley'nin rahibi olduğu kilisenin kaç ülkede cemaati var?"},
+                            "mcp_missing_start_seconds", report, save)
+                        assert not missing.is_error
+                        first = missing.structured_content
+                        candidate = next(s for s in first["results"] if s["relative_path"].endswith("-tr.md")
+                            and any("İngiltere Kilisesi" in q["text"] for q in s["quotes"]))
+                        literal = await tracked_call(client, "read_source", {"source_id": candidate["source_id"], "session_id": first["session"]["id"]},
+                            "mcp_bridge_read_seconds", report, save)
+                        assert not literal.is_error and literal.structured_content["status"] == "current"
+                        entity = "İngiltere Kilisesi"
+                        offset = literal.structured_content["text"].index(entity)
+                        bridge = {"entity": entity, "missing_information": "cemaatinin bulunduğu ülke sayısı",
+                            "reason": "Kaynak John Wesley'yi İngiltere Kilisesi rahibi olarak tanımlıyor; ülke sayısı bu kaynaklarda yok.",
+                            "source_id": candidate["source_id"], "content_sha256": candidate["content_sha256"],
+                            "quote": {"text": entity, "start": offset, "end": offset + len(entity)}}
+                        continued = await tracked_call(client, "continue_search", {"session_id": first["session"]["id"], "bridge": bridge},
+                            "mcp_missing_continue_seconds", report, save)
+                        assert not continued.is_error
+                        second = continued.structured_content
+                        Draft202012Validator(tools["continue_search"].output_schema).validate(second)
+                        assert second["session"]["search_count"] == 2
+                        assert second["session"]["stop_reason"] == "repeated_sources"
+                        assert second["answer_query"] == entity + " " + bridge["missing_information"]
+                        final = await tracked_call(client, "finish_search", {"session_id": first["session"]["id"],
+                            "decision": "insufficient", "reason": "İki arama aynı dört kaynağı getirdi; kilisenin ülke sayısı bu metinlerde yok."},
+                            "mcp_missing_finish_seconds", report, save)
+                        assert not final.is_error
+                        history = await tracked_call(client, "get_search_session", {"session_id": first["session"]["id"]},
+                            "mcp_history_seconds", report, save)
+                        assert history.structured_content == final.structured_content
+                        recent = await tracked_call(client, "list_search_sessions", {}, "mcp_recent_seconds", report, save)
+                        assert not recent.is_error and first["session"]["id"] in {s["id"] for s in recent.structured_content["sessions"]}
+                        for source in second["evidence_sources"]:
+                            text = Path(source["path"]).read_bytes().decode("utf-8")
+                            assert all(text[q["start"]:q["end"]] == q["text"] for q in source["quotes"])
+                        report["bounded_workflow"] = {"sufficient_search_count": 1, "missing_search_count": 2,
+                            "missing_stop_reason": second["session"]["stop_reason"], "bridge_query": second["answer_query"],
+                            "assessment": final.structured_content["trace"]["assessment"], "all_quotes_literal": True}
                         report["mcp"] = {"server": initialization.server_info.model_dump(),
                                          "cli_equal": True, "warm_equal": True,
                                          "read_before_and_after_search": True, "tool_names": sorted(tools)}

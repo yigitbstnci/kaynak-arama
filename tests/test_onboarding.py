@@ -42,7 +42,13 @@ class PortableSetupTests(unittest.TestCase):
     def test_packaged_e03_preserves_existing_output_without_experiment_import(self):
         packaged = E03Search(self.index, "unused", encoder=self.encoder, scorer=FixtureQA()).search("Tarih?")
         previous = LegacyE03Search(self.index, "unused", encoder=self.encoder, scorer=FixtureQA()).search("Tarih?")
-        self.assertEqual(packaged, previous)
+        # New contextual/temporal annotations leave the E03 decisions and
+        # literal provenance unchanged. The historical experiment stays intact.
+        for key in ("query", "snapshot_id", "decision", "threshold", "warnings", "evidence_scope", "semantic_evidence_verified"):
+            self.assertEqual(packaged[key], previous[key])
+        self.assertEqual({key: packaged["best_answer"][key] for key in previous["best_answer"]}, previous["best_answer"])
+        self.assertEqual([{key: row[key] for key in old} for row, old in zip(packaged["results"], previous["results"])], previous["results"])
+        self.assertEqual(len(packaged["results"]), len(previous["results"]))
         self.assertEqual(packaged["best_answer"]["text"], "2010")
 
     def test_model_manifests_are_packaged_with_both_pinned_revisions(self):

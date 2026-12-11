@@ -17,6 +17,7 @@ from kaynak_arama.errors import SourceSearchError
 from kaynak_arama.index import read_snapshot
 from .qa import LocalDecisionError
 from .search import E03Search
+from .sessions import SearchSessions
 
 
 class SetupError(ValueError):
@@ -171,10 +172,16 @@ def _emit(body, as_json):
     if as_json:
         print(json.dumps(body, ensure_ascii=False, allow_nan=False))
     elif "results" in body:
+        if "session" in body:
+            session = body["session"]
+            print(f"Oturum: {session['id']} | Arama: {session['search_count']}/{session['max_searches']} | Durum: {session['status']} | Durma: {session['stop_reason']}")
+            print("QA adayının sorgusu: " + str(body["answer_query"]))
         best = body.get("best_answer")
         print("En iyi cevap adayı: " + (best["text"] if best else "E03 tek başına yeterli cevap seçmedi."))
         for row in body["results"]:
             print(f"\n{row['rank']}. {row['path']}")
+            if "validity" in row:
+                print(f"  Dosya: {row['source_status']} | Bildirilen geçerlilik: {row['validity']['status']} ({row['validity']['as_of']})")
             for quote in row["quotes"]:
                 print("  " + quote["text"])
     else:
@@ -203,8 +210,27 @@ def main(argv=None):
     commands.add_parser("update", help="Seçili arşivin değişikliklerini indekse işle.")
     search = commands.add_parser("search", help="Birden fazla kaynağı ve E03 en iyi cevap adayını getir.")
     search.add_argument("query")
+    search.add_argument("--as-of", help="Geçerlilik değerlendirmesi için YYYY-MM-DD; varsayılan bugün.")
+    bounded = commands.add_parser("start-search", help="Host değerlendirmesiyle en fazla iki aramalı oturum başlat.")
+    bounded.add_argument("query")
+    bounded.add_argument("--as-of")
+    bounded.add_argument("--max-searches", type=int, choices=[1, 2], default=2)
+    follow = commands.add_parser("continue-search", help="Kanıtlı ara bilgi + eksik ilişkiyle tek hedefli arama yap.")
+    follow.add_argument("session_id")
+    follow.add_argument("--bridge-file", required=True, help="entity, missing_information, reason, source_id, content_sha256, quote içeren JSON.")
+    finish = commands.add_parser("finish-search", help="Host değerlendirmesini kaydet ve oturumu bitir.")
+    finish.add_argument("session_id")
+    finish.add_argument("--decision", required=True, choices=["sufficient", "insufficient", "uncertain"])
+    finish.add_argument("--reason", required=True)
+    finish.add_argument("--answer")
+    finish.add_argument("--source-id", action="append", default=[])
+    history = commands.add_parser("search-session", help="Oturum kanıt günlüğünü modelsiz oku.")
+    history.add_argument("session_id")
+    recent = commands.add_parser("search-sessions", help="Timeout sonrası oturum kimliklerini modelsiz bul.")
+    recent.add_argument("--limit", type=int, default=20)
     read = commands.add_parser("read-source", help="Kimliği verilen kaynağın güncel metnini oku.")
     read.add_argument("source_id")
+    read.add_argument("--session", dest="session_id", help="Okumayı bu oturumun görülen kanıtına ekle.")
     commands.add_parser("mcp", help="Aynı çıktıyı yerel stdio MCP araçlarıyla sun.")
     connection = commands.add_parser("agent-config", help="Host'a eklenebilecek hazır MCP yapılandırmasını yaz.")
     connection.add_argument("--format", choices=["json", "codex"], default="json")
@@ -237,17 +263,31 @@ def main(argv=None):
             if args.command == "mcp":
                 import anyio
                 from .mcp import serve
-                anyio.run(serve, E03Search(config["index_dir"], config["qa_model_dir"], model_dir=config["e5_model_dir"]))
+                anyio.run(serve, E03Search(config["index_dir"], config["qa_model_dir"], model_dir=config["e5_model_dir"]), path.parent / "search-sessions")
                 return 0
             if args.command == "search":
-                body = E03Search(config["index_dir"], config["qa_model_dir"], model_dir=config["e5_model_dir"]).search(args.query)
-            elif args.command == "read-source":
-                body = service.read_source(config["index_dir"], args.source_id)
+                body = E03Search(config["index_dir"], config["qa_model_dir"], model_dir=config["e5_model_dir"]).search(args.query, as_of=args.as_of)
+            elif args.command in ("start-search", "continue-search", "finish-search", "search-session", "search-sessions", "read-source"):
+                engine = E03Search(config["index_dir"], config["qa_model_dir"], model_dir=config["e5_model_dir"])
+                sessions = SearchSessions(engine, path.parent / "search-sessions")
+                if args.command == "start-search":
+                    body = sessions.start(args.query, as_of=args.as_of, max_searches=args.max_searches)
+                elif args.command == "continue-search":
+                    bridge = json.loads(Path(args.bridge_file).read_text(encoding="utf-8"))
+                    body = sessions.continue_search(args.session_id, bridge)
+                elif args.command == "finish-search":
+                    body = sessions.finish(args.session_id, decision=args.decision, reason=args.reason, answer=args.answer, source_ids=args.source_id)
+                elif args.command == "search-session":
+                    body = sessions.get(args.session_id)
+                elif args.command == "search-sessions":
+                    body = sessions.list(args.limit)
+                else:
+                    body = sessions.read_source(args.source_id, args.session_id)
             else:
                 operation = service.update_index if args.command == "update" else service.build_index
                 body = operation(config["archive_root"], config["index_dir"], model_dir=config["e5_model_dir"])
         _emit(body, args.json)
-        return 0 if body.get("status") != "setup_required" else 2
+        return 3 if body.get("status") == "error" else 2 if body.get("status") == "setup_required" else 0
     except (SetupError, PreparationError, SourceSearchError, LocalDecisionError, OSError, ValueError) as error:
         body = {"status": "error", "error": {"code": getattr(error, "code", "SETUP_ERROR"), "message": str(error)}}
         if args.command == "mcp":
