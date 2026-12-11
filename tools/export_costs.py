@@ -61,6 +61,8 @@ def aliases_for(pairs):
 def replace_paths(value, aliases):
     for original, label in aliases:
         value = value.replace(original, label)
+    if value.startswith(tuple(label + "\\" for _, label in aliases)):
+        value = value.replace("\\", "/")
     return value
 
 

@@ -268,16 +268,15 @@ class EligibilityTests(unittest.TestCase):
             base = Path(temporary)
             original = base / "original"
             original.mkdir()
-            connection = sqlite3.connect(original / "index.sqlite3")
-            self.addCleanup(connection.close)
-            connection.execute("PRAGMA journal_mode=WAL")
-            connection.execute("CREATE TABLE probe (value TEXT)")
-            connection.execute("INSERT INTO probe VALUES ('committed-in-WAL')")
-            connection.commit()
-            copied = base / "copied"
-            quality.backup_index(original, copied)
-            with sqlite3.connect(copied / "index.sqlite3") as result:
-                self.assertEqual(result.execute("SELECT value FROM probe").fetchall(), [("committed-in-WAL",)])
+            with contextlib.closing(sqlite3.connect(original / "index.sqlite3")) as connection:
+                connection.execute("PRAGMA journal_mode=WAL")
+                connection.execute("CREATE TABLE probe (value TEXT)")
+                connection.execute("INSERT INTO probe VALUES ('committed-in-WAL')")
+                connection.commit()
+                copied = base / "copied"
+                quality.backup_index(original, copied)
+                with contextlib.closing(sqlite3.connect(copied / "index.sqlite3")) as result:
+                    self.assertEqual(result.execute("SELECT value FROM probe").fetchall(), [("committed-in-WAL",)])
 
     def test_wrong_removal_labels_and_duplicate_query_text_fail(self):
         catalog = catalog480()

@@ -42,6 +42,10 @@ def redact(value, aliases):
     if isinstance(value, str):
         for original, label in aliases:
             value = value.replace(original, label)
+        # Reading-copy paths use POSIX separators on every host. Evidence text
+        # above is deliberately excluded, and unrelated strings are untouched.
+        if value.startswith(("<PROJECT>\\", "<MODEL_DIR>\\")):
+            value = value.replace("\\", "/")
     return value
 
 

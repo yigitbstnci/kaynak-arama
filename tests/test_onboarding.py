@@ -65,12 +65,12 @@ class PortableSetupTests(unittest.TestCase):
         first = app.install_skill(project, self.config)
         target = Path(first["skill"])
         self.assertTrue(target.is_relative_to(project / ".agents/skills"))
-        self.assertIn(str(self.config), target.read_text())
+        self.assertIn(str(self.config), target.read_text(encoding="utf-8"))
         self.assertEqual(app.install_skill(project, self.config)["status"], "already_installed")
         target.write_text("User-owned skill\n")
         with self.assertRaises(app.SetupError):
             app.install_skill(project, self.config)
-        self.assertEqual(target.read_text(), "User-owned skill\n")
+        self.assertEqual(target.read_text(encoding="utf-8"), "User-owned skill\n")
         self.assertEqual(app.install_skill(project, self.config, replace=True)["status"], "installed")
 
     def test_setup_reconfiguration_keeps_old_index_and_backs_up_configuration(self):
@@ -92,7 +92,7 @@ class PortableSetupTests(unittest.TestCase):
         self.assertNotEqual(app.load_config(self.config)["index_dir"], old["index_dir"])
         self.assertTrue(Path(old["index_dir"]).is_dir())
         backups = list((self.config.parent / "previous-configs").glob("*.json"))
-        self.assertTrue(any(json.loads(p.read_text()) == old for p in backups))
+        self.assertTrue(any(json.loads(p.read_text(encoding="utf-8")) == old for p in backups))
         self.assertEqual(first["status"], second["status"])
         self.assertEqual(app.load_config(self.config)["e5_model_dir"], old["e5_model_dir"])
         self.assertEqual(app.load_config(self.config)["qa_model_dir"], old["qa_model_dir"])
@@ -106,7 +106,7 @@ class PortableSetupTests(unittest.TestCase):
         target.write_text("Personal modification")
         with self.assertRaises(app.SetupError):
             app.setup(self.config, demo=True)
-        self.assertEqual(target.read_text(), "Personal modification")
+        self.assertEqual(target.read_text(encoding="utf-8"), "Personal modification")
 
     def test_missing_config_doctor_is_actionable_and_does_not_load_models(self):
         with patch.object(app, "E03Search", side_effect=AssertionError("Model must not load")):
@@ -144,7 +144,7 @@ class PortableSetupTests(unittest.TestCase):
         skill.symlink_to(protected)
         with self.assertRaises(app.SetupError):
             app.install_skill(project, self.config, replace=True)
-        self.assertEqual(protected.read_text(), "Keep this user file")
+        self.assertEqual(protected.read_text(encoding="utf-8"), "Keep this user file")
 
     def test_cli_status_codes_and_config_errors_are_not_answers(self):
         buffer = io.StringIO()
