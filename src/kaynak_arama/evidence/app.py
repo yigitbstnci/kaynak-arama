@@ -5,6 +5,7 @@ import argparse
 import hashlib
 from importlib import metadata, resources
 import json
+import logging
 import os
 from pathlib import Path
 import sys
@@ -135,6 +136,14 @@ def agent_config(path):
     return {"mcpServers": {"kaynak-arama": server}}
 
 
+def codex_config(path):
+    server = agent_config(path)["mcpServers"]["kaynak-arama"]
+    return ("[mcp_servers.kaynak-arama]\n"
+            + "command = " + json.dumps(server["command"], ensure_ascii=False) + "\n"
+            + "args = " + json.dumps(server["args"], ensure_ascii=False) + "\n"
+            + "tool_timeout_sec = 600.0\n")
+
+
 def install_skill(project, path, *, replace=False):
     project = Path(project).expanduser().resolve()
     if not project.is_dir():
@@ -179,6 +188,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Kaynak Arama: kurulum, kontrol, arama ve ajan bağlantısı.")
     parser.add_argument("--config", help="Yerel config.json; varsayılan .kaynak-arama/config.json.")
     parser.add_argument("--json", action="store_true", help="Makine tarafından okunabilir JSON çıktı.")
+    parser.add_argument("--diagnostics", action="store_true", help="Aşama sürelerini stderr'e yaz.")
     commands = parser.add_subparsers(dest="command", required=True)
     start = commands.add_parser("setup", help="Modelleri hazırla ve arşivi indeksle.")
     start.add_argument("--archive")
@@ -196,11 +206,15 @@ def main(argv=None):
     read = commands.add_parser("read-source", help="Kimliği verilen kaynağın güncel metnini oku.")
     read.add_argument("source_id")
     commands.add_parser("mcp", help="Aynı çıktıyı yerel stdio MCP araçlarıyla sun.")
-    commands.add_parser("agent-config", help="Host'a eklenebilecek MCP JSON yapılandırmasını yaz.")
+    connection = commands.add_parser("agent-config", help="Host'a eklenebilecek hazır MCP yapılandırmasını yaz.")
+    connection.add_argument("--format", choices=["json", "codex"], default="json")
     skill = commands.add_parser("install-skill", help="Kullanım skill'ini seçilen projeye kur.")
     skill.add_argument("--project", required=True)
     skill.add_argument("--replace", action="store_true")
     args = parser.parse_args(argv)
+    if args.diagnostics:
+        logging.basicConfig(stream=sys.stderr, level=logging.INFO,
+                            format="%(asctime)s %(name)s: %(message)s")
     path = config_path(args.config)
     try:
         if args.command == "setup":
@@ -209,6 +223,11 @@ def main(argv=None):
         elif args.command == "doctor":
             body = doctor(path, verify_models=args.verify_models)
         elif args.command == "agent-config":
+            if args.format == "codex":
+                if args.json:
+                    raise SetupError("Codex TOML çıktısı için --json kullanmayın.")
+                print(codex_config(path), end="")
+                return 0
             body = agent_config(path)
         elif args.command == "install-skill":
             load_config(path)

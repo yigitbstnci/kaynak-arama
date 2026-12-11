@@ -12,6 +12,9 @@ araçları bul. Arşivin yerini veya belirli bir kişinin kayıtlı olduğunu va
 ## Bağlantı ve ilk kontrol
 
 - MCP `search_sources` ve `read_source` görünüyorsa bu araçları kullan.
+  Birden fazla sürüm bağlıysa E03 açıklamasını taşıyan bağlantıyı seç.
+  E03 arama yanıtı `schema_version: e03-multi-source-1` içerir; main'in eski
+  yanıtını E03 çıktısı gibi sunma. Uygun bağlantı yoksa aşağıdaki CLI yolunu kullan.
 - MCP yoksa kurulu CLI ile aynı çıktı alınabilir. Projeye kurulmuş kopyanın
   sonunda kurulum konumu verilir. Bu kaynak şablonda henüz yoksa depo içinde `AGENT_KURULUM.md` ve
   `calistir.py` dosyalarını bul. `calistir.py --json doctor` sonucunu kontrol et.

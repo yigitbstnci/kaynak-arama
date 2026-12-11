@@ -6,9 +6,11 @@ from copy import deepcopy
 import hashlib
 from importlib.resources import files
 import json
+import logging
 import math
 from pathlib import Path
 import sys
+import time
 
 from kaynak_arama import service
 from kaynak_arama.errors import SourceSearchError
@@ -17,10 +19,15 @@ from kaynak_arama.sources import source_path
 
 from .qa import LocalAnswerability, LocalDecisionError, decide
 
+logger = logging.getLogger(__name__)
+
 
 class _PinnedQA(LocalAnswerability):
     def load(self):
+        cold = self.metadata is None
         if self.metadata is None:
+            started = time.perf_counter()
+            logger.info("QA dosya doğrulaması başladı")
             manifest = json.loads(files("kaynak_arama.evidence").joinpath("qa_model_spec.json").read_text(encoding="utf-8"))
             for item in manifest["files"]:
                 path = self.model_dir / item["name"]
@@ -35,7 +42,11 @@ class _PinnedQA(LocalAnswerability):
                         raise LocalDecisionError("MODEL_LOAD_FAILED", "Pinned E03 QA file checksum mismatch.")
                 except OSError as error:
                     raise LocalDecisionError("MODEL_NOT_FOUND", "Pinned E03 QA file cannot be read.") from error
-        return super().load()
+            logger.info("QA dosyaları doğrulandı (%.3f s); model yükleniyor", time.perf_counter() - started)
+        result = super().load()
+        if cold:
+            logger.info("QA modeli hazır (doğrulama + yükleme %.3f s)", time.perf_counter() - started)
+        return result
 
 
 def _invalid(message):
@@ -141,7 +152,10 @@ class E03Search:
         if self.encoder is None:
             from kaynak_arama.encoder import get_encoder
             self.encoder = get_encoder(self.model_dir)
+        started = time.perf_counter()
+        logger.info("E5 araması başladı")
         retrieval = service.search_sources(self.index_dir, query, encoder=self.encoder)
+        logger.info("E5 araması tamamlandı (%.3f s), %s aday", time.perf_counter() - started, len(retrieval["results"]))
         snapshot = read_snapshot(self.index_dir)
         if snapshot["state"]["snapshot_id"] != retrieval["snapshot_id"]:
             raise SourceSearchError("SNAPSHOT_CHANGED", "Index changed during E03 search; retry the query.", retryable=True)
@@ -150,7 +164,10 @@ class E03Search:
         # are joined after scoring and never become model input features.
         contexts = [{"source_id": item["source_id"], "text": documents[item["source_id"]]["text"], "start": 0}
                     for item in retrieval["results"]]
+        started = time.perf_counter()
+        logger.info("QA değerlendirmesi başladı")
         raw = self.scorer.score(query, contexts) if contexts else None
+        logger.info("QA değerlendirmesi tamamlandı (%.3f s)", time.perf_counter() - started)
         return format_response(retrieval, snapshot, raw, threshold=self.threshold)
 
 

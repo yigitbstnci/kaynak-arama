@@ -73,16 +73,18 @@ klasörüne kopyalar. Mevcut farklı skill'in üzerine izinsiz yazmaz.
 Dağıtılan kaynak [SKILL.md](src/kaynak_arama/agent_skill/SKILL.md) dosyasıdır.
 Skill kurulumu, host'ta MCP bağlantısının kurulmuş olduğu anlamına gelmez.
 
-Codex CLI'de JSON çıktısındaki `command` ve `args` ile şu kayıt kullanılabilir:
+Codex için doğrudan TOML çıktısı alınabilir:
 
-```text
-codex mcp add kaynak-arama -- <command> <args içindeki her öğe ayrı argüman>
+```sh
+python3 calistir.py agent-config --format codex
 ```
 
-Bu komut host ayarına kayıt ekler; kullanıcının istediği proje/scope için
-uygula. Otomatik global kayıt yapma. Proje bazında dosya kullanılıyorsa Codex'in
-güncel MCP rehberine göre `[mcp_servers.kaynak-arama]` bloğunda `command` ve
-`args` tanımlanabilir. [Resmi MCP rehberi](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
+Üretilen `[mcp_servers.kaynak-arama]` bloğunu, mevcut ayarları koruyarak
+kullanıcının seçtiği projenin `.codex/config.toml` dosyasına UTF-8 olarak ekle.
+Bu proje kapsamı Codex'te güvenilen projeler içindir. Üretici dosya yazmaz;
+global `~/.codex/config.toml` otomatik değiştirilmez. Blok, ilk model yüklemesi
+için `tool_timeout_sec = 600.0` içerir; bu bir hız garantisi değildir.
+[Resmi MCP rehberi](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
 ve [skill keşfi](https://learn.chatgpt.com/docs/build-skills) ayrıntıları açıklar.
 
 Bağlantıdan sonra araç keşfinde `search_sources` ve `read_source` göründüğünü

@@ -8,6 +8,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import tomllib
 import unittest
 from unittest.mock import patch
 
@@ -58,6 +59,15 @@ class PortableSetupTests(unittest.TestCase):
             result = app.agent_config(self.config)["mcpServers"]["kaynak-arama"]
         self.assertEqual(result["command"], python)
         self.assertEqual(result["args"], ["-B", "-m", "kaynak_arama.evidence.app", "--config", str(self.config), "mcp"])
+
+    def test_codex_toml_keeps_windows_unicode_paths_and_observation_budget(self):
+        server = {"command": r"C:\Users\Kişi\venv space\Scripts\python.exe",
+                  "args": ["-B", "-m", "kaynak_arama.evidence.app", "--config", r"C:\Proje\config.json", "mcp"]}
+        with patch.object(app, "agent_config", return_value={"mcpServers": {"kaynak-arama": server}}):
+            parsed = tomllib.loads(app.codex_config(self.config))["mcp_servers"]["kaynak-arama"]
+        self.assertEqual(parsed["command"], server["command"])
+        self.assertEqual(parsed["args"], server["args"])
+        self.assertEqual(parsed["tool_timeout_sec"], 600.0)
 
     def test_skill_is_project_scoped_idempotent_and_preserves_existing_changes(self):
         project = self.base / "agent project"

@@ -26,6 +26,11 @@ python3 calistir.py --json doctor
 python3 calistir.py --json doctor --verify-models
 ```
 
+İlk aramada uzun bekleme varsa `calistir.py --diagnostics --json search "Sorunuz"`
+ile E5/QA aşamalarını stderr'de izleyebilirsiniz; JSON cevabı stdout'ta kalır.
+MCP aynı oturumda modelleri yeniden kullanır. CI'nin soğuk başlatma gözlem
+sınırı ayarlanabilirdir; bu süre bir ürün gecikme garantisi değildir.
+
 İlk komut bağımlılıkları, konumları, model dosya boyutlarını ve indeksi kontrol
 eder; model yüklemez. İkinci komut ek olarak iki modelin dosya SHA256 değerlerini
 doğrular. İlk kontrolün `sha256_verified: false` alanı hash doğrulaması yapıldığı

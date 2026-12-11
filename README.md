@@ -50,6 +50,7 @@ python3 calistir.py --json doctor
 python3 calistir.py --json search "Sorunuz"
 python3 calistir.py update
 python3 calistir.py --json agent-config
+python3 calistir.py agent-config --format codex
 python3 calistir.py install-skill --project "/ajan-projeniz"
 ```
 

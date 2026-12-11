@@ -59,7 +59,7 @@ jobs:
           & $InstalledPython -B -m unittest discover -s tests -q
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Remove-Item Env:PYTHONPATH
-          & $InstalledPython -B tools/onboarding_smoke.py --config .kaynak-arama/config.json --output .kaynak-arama/validation/installed-smoke.json
+          & $InstalledPython -B tools/onboarding_smoke.py --config .kaynak-arama/config.json --output .kaynak-arama/validation/installed-smoke.json --timeout-seconds 600
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v7
         if: always()
