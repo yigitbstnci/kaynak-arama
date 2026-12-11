@@ -1,0 +1,242 @@
+"""Portable E03 user commands and project-scoped agent setup."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+from importlib import metadata, resources
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+
+from kaynak_arama import __version__, service
+from kaynak_arama.assets import PreparationError, _load_spec, _manifest_path, prepare_model
+from kaynak_arama.errors import SourceSearchError
+from kaynak_arama.index import read_snapshot
+from .qa import LocalDecisionError
+from .search import E03Search
+
+
+class SetupError(ValueError):
+    pass
+
+
+def config_path(value=None):
+    return Path(value or os.environ.get("KAYNAK_ARAMA_CONFIG") or Path.cwd() / ".kaynak-arama" / "config.json").expanduser().resolve()
+
+
+def load_config(path):
+    try:
+        config = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise SetupError("Kurulum dosyası okunamadı. Önce kurulum.py çalıştırın veya --config ile doğru yolu verin. Dosya bozuksa silmeden config.eski.json olarak yeniden adlandırıp aynı kurulum komutunu tekrarlayın.") from error
+    if not isinstance(config, dict):
+        raise SetupError("Kurulum dosyası bir JSON nesnesi olmalı. Dosyayı silmeden config.eski.json olarak yeniden adlandırıp aynı kurulum komutunu tekrarlayın.")
+    required = ("archive_root", "index_dir", "e5_model_dir", "qa_model_dir")
+    if config.get("schema_version") != 1 or any(not isinstance(config.get(key), str) or not Path(config[key]).is_absolute() for key in required):
+        raise SetupError("Kurulum dosyasının sürümü veya mutlak yolları geçersiz. Dosyayı silmeden config.eski.json olarak yeniden adlandırıp aynı kurulum komutunu tekrarlayın.")
+    return config
+
+
+def save_config(path, config):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False) as stream:
+        temporary = Path(stream.name)
+        json.dump(config, stream, ensure_ascii=False, indent=2)
+        stream.write("\n")
+    try:
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def setup(path, *, archive=None, demo=False, download=False, e5_model_dir=None, qa_model_dir=None, reconfigure=False):
+    path = config_path(path)
+    data = path.parent
+    previous = load_config(path) if path.exists() else None
+    if demo:
+        if archive:
+            raise SetupError("--demo ve --archive birlikte kullanılamaz.")
+        archive = data / "demo"
+        archive.mkdir(parents=True, exist_ok=True)
+        for source in resources.files("kaynak_arama").joinpath("examples").iterdir():
+            if source.is_file():
+                target = archive / source.name
+                payload = source.read_bytes()
+                if target.exists() and target.read_bytes() != payload:
+                    raise SetupError(f"Değiştirilmiş demo dosyası korunuyor: {target}")
+                target.write_bytes(payload)
+    elif archive is None:
+        if path.exists():
+            archive = load_config(path)["archive_root"]
+        else:
+            raise SetupError("--archive ile metin arşivini seçin veya --demo kullanın.")
+    from kaynak_arama.sources import archive_root
+    root = archive_root(archive)
+    if previous is not None and not reconfigure and previous["archive_root"] != str(root):
+        raise SetupError("Mevcut arşiv farklı. Değiştirmek için setup --reconfigure kullanın; eski indeks korunur.")
+    models = {}
+    for model, requested in (("e5", e5_model_dir), ("qa", qa_model_dir)):
+        spec = _load_spec(_manifest_path(model))
+        existing = previous.get(f"{model}_model_dir") if previous is not None else None
+        destination = Path(requested or existing).expanduser().resolve() if requested or existing else data / "models" / f"{model}-{spec['revision']}"
+        # Reuse is limited to an explicit directory; old environments are never referenced.
+        models[model] = prepare_model(destination, download=download, model=model)
+    index = data / "indexes" / hashlib.sha256(str(root).encode()).hexdigest()[:16]
+    config = {"schema_version": 1, "product_version": __version__, "mode": "e03",
+              "archive_root": str(root), "index_dir": str(index),
+              "e5_model_dir": models["e5"]["model_dir"], "qa_model_dir": models["qa"]["model_dir"]}
+    built = service.build_index(root, index, model_dir=config["e5_model_dir"])
+    if path.exists():
+        old = load_config(path)
+        if old != config:
+            backup = data / "previous-configs" / f"{hashlib.sha256(json.dumps(old, sort_keys=True).encode()).hexdigest()[:16]}.json"
+            save_config(backup, old)
+    save_config(path, config)
+    return {"status": "ready", "config": str(path), "archive_root": str(root), "index": built,
+            "models": models, "model_loaded": "E5 for indexing; QA remains lazy"}
+
+
+def doctor(path, *, verify_models=False):
+    checks = []
+    for name in ("kaynak-arama", "mcp", "torch", "transformers", "sentencepiece", "protobuf"):
+        try:
+            checks.append({"name": name, "status": "ok", "version": metadata.version(name)})
+        except metadata.PackageNotFoundError:
+            checks.append({"name": name, "status": "missing"})
+    try:
+        config = load_config(path)
+        checks.append({"name": "archive", "status": "ok" if Path(config["archive_root"]).is_dir() else "missing"})
+        for model in ("e5", "qa"):
+            directory = Path(config[f"{model}_model_dir"])
+            spec = _load_spec(_manifest_path(model))
+            present = all((directory / item["repository_path"]).is_file() and
+                          (directory / item["repository_path"]).stat().st_size == item["bytes"] for item in spec["files"])
+            if verify_models:
+                prepare_model(directory, model=model)
+            checks.append({"name": model, "status": "ok" if present else "missing", "sha256_verified": bool(verify_models)})
+        snapshot = read_snapshot(config["index_dir"])
+        if snapshot["state"]["archive_root"] != config["archive_root"]:
+            raise SetupError("İndeks farklı bir arşive bağlı; setup komutunu yeniden çalıştırın.")
+        checks.append({"name": "index", "status": "ok", "documents": len(snapshot["documents"])})
+    except (SetupError, PreparationError, SourceSearchError, OSError) as error:
+        checks.append({"name": "configuration", "status": "missing", "message": str(error)})
+    return {"status": "ready" if all(item["status"] == "ok" for item in checks) else "setup_required",
+            "config": str(path), "checks": checks, "model_loaded": False}
+
+
+def agent_config(path):
+    load_config(path)
+    args = ["-B", "-m", "kaynak_arama.evidence.app", "--config", str(config_path(path)), "mcp"]
+    # A venv executable symlink must not resolve to the base Python executable.
+    server = {"command": str(Path(sys.executable).absolute()), "args": args}
+    return {"mcpServers": {"kaynak-arama": server}}
+
+
+def install_skill(project, path, *, replace=False):
+    project = Path(project).expanduser().resolve()
+    if not project.is_dir():
+        raise SetupError("Skill hedefi mevcut bir proje klasörü olmalı.")
+    target = project / ".agents" / "skills" / "kaynak-arama"
+    current = project
+    for part in (".agents", "skills", "kaynak-arama", "SKILL.md"):
+        current = current / part
+        if current.is_symlink() or bool(getattr(current, "is_junction", lambda: False)()):
+            raise SetupError(f"Skill hedefindeki bağlantı korunuyor; doğrudan proje içi bir hedef seçin: {current}")
+    source = resources.files("kaynak_arama").joinpath("agent_skill", "SKILL.md").read_text(encoding="utf-8")
+    source += "\n## Bu kurulumun konumu\n\n"
+    source += f"Yerel config: `{config_path(path)}`. CLI Python: `{Path(sys.executable).absolute()}`.\n"
+    if (target / "SKILL.md").exists():
+        if (target / "SKILL.md").read_text(encoding="utf-8") == source:
+            return {"status": "already_installed", "skill": str(target / "SKILL.md")}
+        if not replace:
+            raise SetupError("Mevcut skill korunuyor. İnceledikten sonra --replace ile güncelleyebilirsiniz.")
+    target.mkdir(parents=True, exist_ok=True)
+    (target / "SKILL.md").write_text(source, encoding="utf-8")
+    return {"status": "installed", "skill": str(target / "SKILL.md"), "scope": "project"}
+
+
+def _emit(body, as_json):
+    if as_json:
+        print(json.dumps(body, ensure_ascii=False, allow_nan=False))
+    elif "results" in body:
+        best = body.get("best_answer")
+        print("En iyi cevap adayı: " + (best["text"] if best else "E03 tek başına yeterli cevap seçmedi."))
+        for row in body["results"]:
+            print(f"\n{row['rank']}. {row['path']}")
+            for quote in row["quotes"]:
+                print("  " + quote["text"])
+    else:
+        print(json.dumps(body, ensure_ascii=False, indent=2, allow_nan=False))
+
+
+def main(argv=None):
+    for stream in (sys.stdout, sys.stderr):
+        if callable(getattr(stream, "reconfigure", None)):
+            stream.reconfigure(encoding="utf-8")
+    parser = argparse.ArgumentParser(description="Kaynak Arama: kurulum, kontrol, arama ve ajan bağlantısı.")
+    parser.add_argument("--config", help="Yerel config.json; varsayılan .kaynak-arama/config.json.")
+    parser.add_argument("--json", action="store_true", help="Makine tarafından okunabilir JSON çıktı.")
+    commands = parser.add_subparsers(dest="command", required=True)
+    start = commands.add_parser("setup", help="Modelleri hazırla ve arşivi indeksle.")
+    start.add_argument("--archive")
+    start.add_argument("--demo", action="store_true")
+    start.add_argument("--download-models", action="store_true")
+    start.add_argument("--e5-model-dir")
+    start.add_argument("--qa-model-dir")
+    start.add_argument("--reconfigure", action="store_true")
+    check = commands.add_parser("doctor", help="Kurulumu model yüklemeden kontrol et.")
+    check.add_argument("--verify-models", action="store_true")
+    commands.add_parser("index", help="Seçili arşivin indeksini oluştur.")
+    commands.add_parser("update", help="Seçili arşivin değişikliklerini indekse işle.")
+    search = commands.add_parser("search", help="Birden fazla kaynağı ve E03 en iyi cevap adayını getir.")
+    search.add_argument("query")
+    read = commands.add_parser("read-source", help="Kimliği verilen kaynağın güncel metnini oku.")
+    read.add_argument("source_id")
+    commands.add_parser("mcp", help="Aynı çıktıyı yerel stdio MCP araçlarıyla sun.")
+    commands.add_parser("agent-config", help="Host'a eklenebilecek MCP JSON yapılandırmasını yaz.")
+    skill = commands.add_parser("install-skill", help="Kullanım skill'ini seçilen projeye kur.")
+    skill.add_argument("--project", required=True)
+    skill.add_argument("--replace", action="store_true")
+    args = parser.parse_args(argv)
+    path = config_path(args.config)
+    try:
+        if args.command == "setup":
+            body = setup(path, archive=args.archive, demo=args.demo, download=args.download_models,
+                         e5_model_dir=args.e5_model_dir, qa_model_dir=args.qa_model_dir, reconfigure=args.reconfigure)
+        elif args.command == "doctor":
+            body = doctor(path, verify_models=args.verify_models)
+        elif args.command == "agent-config":
+            body = agent_config(path)
+        elif args.command == "install-skill":
+            load_config(path)
+            body = install_skill(args.project, path, replace=args.replace)
+        else:
+            config = load_config(path)
+            if args.command == "mcp":
+                import anyio
+                from .mcp import serve
+                anyio.run(serve, E03Search(config["index_dir"], config["qa_model_dir"], model_dir=config["e5_model_dir"]))
+                return 0
+            if args.command == "search":
+                body = E03Search(config["index_dir"], config["qa_model_dir"], model_dir=config["e5_model_dir"]).search(args.query)
+            elif args.command == "read-source":
+                body = service.read_source(config["index_dir"], args.source_id)
+            else:
+                operation = service.update_index if args.command == "update" else service.build_index
+                body = operation(config["archive_root"], config["index_dir"], model_dir=config["e5_model_dir"])
+        _emit(body, args.json)
+        return 0 if body.get("status") != "setup_required" else 2
+    except (SetupError, PreparationError, SourceSearchError, LocalDecisionError, OSError, ValueError) as error:
+        body = {"status": "error", "error": {"code": getattr(error, "code", "SETUP_ERROR"), "message": str(error)}}
+        if args.command == "mcp":
+            print(json.dumps(body, ensure_ascii=False), file=sys.stderr)
+        else:
+            _emit(body, args.json)
+        return 3
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

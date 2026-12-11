@@ -1,0 +1,221 @@
+{
+  "scope": "installation and output transport, existing public four-document demo; not quality evaluation",
+  "created_utc": "2026-12-11T06:22:02.864730+00:00",
+  "system": "Darwin",
+  "machine": "arm64",
+  "python": "3.13.2 (main, Feb  4 2025, 14:51:09) [Clang 16.0.0 (clang-1600.0.26.6)]",
+  "product_version": "0.3.0",
+  "installed_package": "<E03_ENV>/lib/python3.13/site-packages/kaynak_arama/__init__.py",
+  "python_executable": "<E03_ENV>/bin/python",
+  "doctor": {
+    "status": "ready",
+    "config": ".kaynak-arama/config.json",
+    "checks": [
+      {
+        "name": "kaynak-arama",
+        "status": "ok",
+        "version": "0.3.0"
+      },
+      {
+        "name": "mcp",
+        "status": "ok",
+        "version": "2.3.0"
+      },
+      {
+        "name": "torch",
+        "status": "ok",
+        "version": "2.15.0"
+      },
+      {
+        "name": "transformers",
+        "status": "ok",
+        "version": "5.25.1"
+      },
+      {
+        "name": "sentencepiece",
+        "status": "ok",
+        "version": "0.2.3"
+      },
+      {
+        "name": "protobuf",
+        "status": "ok",
+        "version": "7.37.0"
+      },
+      {
+        "name": "archive",
+        "status": "ok"
+      },
+      {
+        "name": "e5",
+        "status": "ok",
+        "sha256_verified": true
+      },
+      {
+        "name": "qa",
+        "status": "ok",
+        "sha256_verified": true
+      },
+      {
+        "name": "index",
+        "status": "ok",
+        "documents": 4
+      }
+    ],
+    "model_loaded": false
+  },
+  "cli": {
+    "schema_version": "e03-multi-source-1",
+    "status": "ok",
+    "query": "John Wesley kimdir?",
+    "snapshot_id": "f3ccabf13fa7131cef34243adcd205ac098ffca151ca536cf82114d149d04a0b",
+    "decision": "sufficient_evidence",
+    "threshold": 0,
+    "best_answer": {
+      "source_id": "7cc1e4b447127039f0fd7c920bc4a91c24f8feb0f1ffb47d50b63d35c5623bbb",
+      "text": "rahibi",
+      "start": 205,
+      "end": 211,
+      "path": "<DEMO_ARCHIVE>/xquad-paragraph-c29105085870907c7e80-tr.md",
+      "relative_path": "xquad-paragraph-c29105085870907c7e80-tr.md",
+      "score": 4.137148380279541,
+      "semantic_evidence_verified": false
+    },
+    "results": [
+      {
+        "source_id": "7cc1e4b447127039f0fd7c920bc4a91c24f8feb0f1ffb47d50b63d35c5623bbb",
+        "path": "<DEMO_ARCHIVE>/xquad-paragraph-c29105085870907c7e80-tr.md",
+        "relative_path": "xquad-paragraph-c29105085870907c7e80-tr.md",
+        "content_sha256": "fd9c60d64aa4020bf67f1bf01ec4b3603ea78c918af5e0a806ebd9f472a4c610",
+        "rank": 1,
+        "retrieval_score": 0.7861660718917847,
+        "match_status": "uncalibrated",
+        "quotes": [
+          {
+            "kind": "retrieval",
+            "text": "İlk Metodist din adamlarına, Amerika Birleşik Devletleri'ndeki Metodistleri İngiltere Kilisesi'nden ve onun kutsallıklarından izole eden Amerikan Devrimi'nin neden olduğu kriz nedeniyle İngiltere Kilisesi rahibi John Wesley tarafından papaz unvanı verildi. Bugün din adamları sınıfı, piskoposlar tarafından büyükler ve papaz yardımcıları olarak atanmış ve çeşitli bakanlıklarda görevlendirilmiş kadın ve erkekleri içeriyor. Birleşik Metodist Kilisesi'ndeki yaşlılar seyahat eder ve piskoposlarının yetki ve",
+            "start": 0,
+            "end": 506
+          }
+        ],
+        "qa": {
+          "status": "sufficient_evidence",
+          "score": 4.137148380279541,
+          "threshold": 0,
+          "best_span": {
+            "source_id": "7cc1e4b447127039f0fd7c920bc4a91c24f8feb0f1ffb47d50b63d35c5623bbb",
+            "text": "rahibi",
+            "start": 205,
+            "end": 211
+          },
+          "reason_code": "span_above_null_threshold",
+          "semantic_evidence_verified": false
+        }
+      },
+      {
+        "source_id": "93b0462b73cc1503fe56abb6b3da8c794ff633cd0c9fdefcf96b3f62525a786d",
+        "path": "<DEMO_ARCHIVE>/xquad-paragraph-c29105085870907c7e80-en.md",
+        "relative_path": "xquad-paragraph-c29105085870907c7e80-en.md",
+        "content_sha256": "29a04178b924e7ff42ca1b79b9d29ff41a3ca43160f31c3e38dd1bc549fcc4ee",
+        "rank": 2,
+        "retrieval_score": 0.7476210594177246,
+        "match_status": "uncalibrated",
+        "quotes": [
+          {
+            "kind": "retrieval",
+            "text": "The first Methodist clergy were ordained by John Wesley, a priest of the Church of England, because of the crisis caused by the American Revolution which isolated the Methodists in the States from the Church of England and its sacraments. Today, the clergy includes men and women who are ordained by bishops as elders and deacons and are appointed to",
+            "start": 0,
+            "end": 350
+          }
+        ],
+        "qa": {
+          "status": "sufficient_evidence",
+          "score": 3.594224691390991,
+          "threshold": 0,
+          "best_span": {
+            "source_id": "93b0462b73cc1503fe56abb6b3da8c794ff633cd0c9fdefcf96b3f62525a786d",
+            "text": "a priest of the Church of England",
+            "start": 57,
+            "end": 90
+          },
+          "reason_code": "span_above_null_threshold",
+          "semantic_evidence_verified": false
+        }
+      },
+      {
+        "source_id": "28c6e252f896229cb8f91fa12375d954557289e98c9cd2f92b6afa88dfcd2a97",
+        "path": "<DEMO_ARCHIVE>/xquad-paragraph-00af272d86fb00fb542d-tr.md",
+        "relative_path": "xquad-paragraph-00af272d86fb00fb542d-tr.md",
+        "content_sha256": "a12dca8baaf59e9f7bd484786e6e6af158153b8ef600c16b9aa362719c432460",
+        "rank": 3,
+        "retrieval_score": 0.6673568487167358,
+        "match_status": "uncalibrated",
+        "quotes": [
+          {
+            "kind": "retrieval",
+            "text": "2005'ten 2014'e kadar, Los Angeles'ta iki Major League Soccer takımı vardı: LA Galaxy ve Chivas USA. Her iki takım da maçlarını StubHub Center'da oynardı ve yerel rakiplerdi. Ancak Chivas, 2014 MLS sezonunun ardından uzaklaştırıldı ve ikinci bir MLS takımının 2018'de dönmesi programlandı.",
+            "start": 0,
+            "end": 289
+          }
+        ],
+        "qa": {
+          "status": "insufficient_evidence",
+          "score": -9.356592416763306,
+          "threshold": 0,
+          "best_span": null,
+          "reason_code": "span_not_above_null_threshold",
+          "semantic_evidence_verified": false
+        }
+      },
+      {
+        "source_id": "1b9b08eaee588ac00b7e3da3fc70c2949a9f7ce1f4c9529df96ad06a46662efe",
+        "path": "<DEMO_ARCHIVE>/xquad-paragraph-00af272d86fb00fb542d-en.md",
+        "relative_path": "xquad-paragraph-00af272d86fb00fb542d-en.md",
+        "content_sha256": "d86f44bc0ec0cc86aca6290df7bfaf64c51f4f3738490dc3f04c950e8c5b6370",
+        "rank": 4,
+        "retrieval_score": 0.6346904039382935,
+        "match_status": "uncalibrated",
+        "quotes": [
+          {
+            "kind": "retrieval",
+            "text": "From 2005 to 2014, there were two Major League Soccer teams in Los Angeles — the LA Galaxy and Chivas USA — that both played at the StubHub Center and were local rivals. However, Chivas were suspended following the 2014 MLS season, with a second MLS team scheduled to return in 2018.",
+            "start": 0,
+            "end": 283
+          }
+        ],
+        "qa": {
+          "status": "insufficient_evidence",
+          "score": -14.945918083190918,
+          "threshold": 0,
+          "best_span": null,
+          "reason_code": "span_not_above_null_threshold",
+          "semantic_evidence_verified": false
+        }
+      }
+    ],
+    "evidence_scope": "retrieved_sources_individually",
+    "semantic_evidence_verified": false,
+    "warnings": [
+      "Query embedding token limit: 512 (including the encoder prefix and special tokens).",
+      "Match status is uncalibrated; scores are not correctness probabilities."
+    ]
+  },
+  "all_quotes_literal": true,
+  "mcp": {
+    "server": {
+      "name": "kaynak-arama-e03",
+      "title": null,
+      "version": "0.3.0",
+      "description": null,
+      "website_url": null,
+      "icons": null
+    },
+    "cli_equal": true,
+    "read_before_and_after_search": true,
+    "tool_names": [
+      "read_source",
+      "search_sources"
+    ]
+  },
+  "skill_install": "passed; project scoped and idempotent",
+  "status": "passed"
+}

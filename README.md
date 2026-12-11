@@ -1,44 +1,95 @@
 # Kaynak Arama
 
-Türkçe ve İngilizce yerel metin arşivlerinde ilgili kaynak dosyalarını bulan,
-ajan ve LLM sağlayıcısından bağımsız yerel bir araçtır.
+Türkçe ve İngilizce `.md/.txt` arşivlerinde ilgili kaynakları bulur. **E03 sürümü**
+birden fazla dosyayı tam yol ve gerçek alıntılarıyla döndürür; seçtiği en iyi
+cevap adayını `best_answer` alanında ayrıca gösterir. Kaynaklar arasındaki
+bağlantıyı ve nihai cevabı kullandığınız LLM oluşturur.
 
-İlk sürüm E5-base/CPU, kalıcı indeks, kullanıcı tarafından başlatılan güncelleme,
-CLI ve yerel MCP araçlarını kapsar. Kaynakları bulur; nihai cevabı kaynakları
-okuyan LLM üretir. Mac ARM64 ve Windows x64 temiz kurulumları gerçek çalıştırmayla doğrulandı.
+## Hızlı başlangıç
 
-**Durum:** 0.2.0 için K01–K22 teknik kabulü bağımsız incelemeden geçti.
-[134 davranış testi](artifacts/iteration-3/unit-tests.json), gerçek E5
-[MCP/300 saniye işçi ömrü](docs/DOGRULAMA_MCP.md),
-[temiz Mac/Windows kurulumları](docs/PLATFORM_DOGRULAMA.md),
-[480 dosyada 60/60 Hit@5](docs/KALITE_SONUCLARI.md),
-[maliyet araştırması](docs/MALIYET_SONUCLARI.md) ve
-[gerçek ajan arama→okuma demosu](docs/AJAN_DEMOSU.md) kayıtlıdır.
-XQuAD sonucu önceden görülmüş örnek arşivle sınırlıdır.
+Python **3.12 veya 3.13** kurulu olmalı. [Python indir](https://www.python.org/downloads/).
+Kurulum hedefleri macOS 14+ Apple Silicon, Windows x64 ve Linux x64'tür.
+Bu deponun `codex/decision-model-experiment` dalını indirin veya klonlayın:
 
-Başlamak için [kurulum/CLI](docs/KURULUM.md) ve [MCP](docs/MCP.md) rehberini;
-kanıt ve sınırlar için [güncel sonuç tablosunu](docs/NIHAI_SONUCLAR.md) ve
-[mimari açıklamasını](docs/MIMARI_VE_SINIRLAR.md) kullanın.
-Son birleştirme ve inceleme kaydı [PR #14](https://github.com/yigitbstnci/kaynak-arama/pull/14) içindedir.
+```sh
+git clone --branch codex/decision-model-experiment https://github.com/yigitbstnci/kaynak-arama.git
+cd kaynak-arama
+```
 
-Proje bağlamı için [devir dosyalarını](docs/README.md), çalışma kuralları için
-[AGENTS.md](AGENTS.md) dosyasını oku.
+Depo özeldir; GitHub erişiminiz bulunmalıdır. Terminal yerine GitHub'daki
+**Code → Download ZIP** seçeneği de kullanılabilir; önce doğru dalı seçin.
 
-[GitHub deposu](https://github.com/yigitbstnci/kaynak-arama) ·
-[Görevler ve bağımlılıklar](docs/IS_LISTESI.md) ·
-[Agile çalışma yöntemi](docs/CALISMA_YONTEMI.md).
+| Sistem | Kurulum | Sonraki kullanımlar |
+|---|---|---|
+| macOS Apple Silicon | `Kur.command` veya `python3 kurulum.py` | `Calistir.command` veya `python3 calistir.py` |
+| Windows x64 PowerShell | `powershell -ExecutionPolicy Bypass -File .\Kur.ps1` | `powershell -ExecutionPolicy Bypass -File .\Calistir.ps1` |
+| Linux x64 | `python3 kurulum.py` | `python3 calistir.py` |
 
-| Dizin | İçerik |
-|---|---|
-| `docs/` | Yetkili yol haritası, kapsam, sözleşme ve kabul/teslim koşulları. |
-| `schemas/` | `search_sources` ve `read_source` ortak JSON şemaları. |
-| `evaluation/` | Deterministik karışık-arşiv etiketleri; ürün kabul sonucu değildir. |
-| `fixtures/xquad/` | Gerekli kaynak veri, köken ve CC-BY-SA-4.0 atıf/lisans kayıtları. |
-| `tools/` | Model/veri hazırlama, doğrulama, kalite ve maliyet ölçüm/export araçları. |
-| `src/` | Ortak arama çekirdeği, CLI, MCP ve model işçisi. |
-| `tests/` | Çekirdek, CLI ve bağımsız davranış kontrolleri. |
-| `artifacts/` | Çalıştırılmış doğrulamalara ait küçük kanıt kayıtları. |
-| `provenance/` | Eski projeden gelen dosyaların hash'leri ve taşınabilir E5-base referansı. |
+PowerShell seçeneği yalnız o süreç için geçerlidir; kalıcı execution policy
+değişikliği gerekmez. macOS dosya izin vermiyorsa Terminal'de Python komutunu
+kullanın. Kurucu metin arşivinizin konumunu sorar; **Enter ile dört örnek
+kaynakla** başlayabilirsiniz. Paketleri ayrı `.venv-e03` ortamına kurar,
+iki sabit modeli doğrulayarak indirir ve indeksi oluşturur.
+Model dosyaları yaklaşık **2,25 GB**; Python paketleri ve indeks ek alan kullanır.
+İlk kurulum internet ister. Sonraki arama ve QA yereldir; API anahtarı gerekmez.
 
-Model ağırlıkları bu depoya dahil edilmez. Kaynak veri lisansı ürün koduna
+Sorularsız örnek kurulum ve ilk arama:
+
+```sh
+python3 kurulum.py --demo --yes
+python3 calistir.py search "John Wesley kimdir?"
+```
+
+Windows'ta `python3` yerine `py -3.13` kullanılabilir.
+
+## Kendi arşiviniz ve ajan bağlantısı
+
+```sh
+python3 kurulum.py --archive "/metin-arsivinizin/tam/yolu" --yes --reconfigure
+python3 calistir.py --json doctor
+python3 calistir.py --json search "Sorunuz"
+python3 calistir.py update
+python3 calistir.py --json agent-config
+python3 calistir.py install-skill --project "/ajan-projeniz"
+```
+
+`update` dosya değişikliklerini indekse işler. Var olan kurulumdan farklı bir
+arşive geçerken `--reconfigure` ekleyin; eski indeks korunur.
+`agent-config` gerçek yollarla hazır MCP yapılandırması üretir. Kullanım
+skill'i yalnız seçtiğiniz projeye kurulur. Ayrıntılı, adım adım
+[ajan kurulum kılavuzunu](AGENT_KURULUM.md) takip edebilirsiniz.
+Hata durumunda [sorun giderme](docs/KOLAY_KURULUM.md) rehberini ve
+`.kaynak-arama/kurulum.log` dosyasını kullanın.
+
+## Çıktıyı doğru okuyun
+
+- `results`: en fazla beş farklı kaynak; `path`, `relative_path`, alıntılar ve
+  kaynak başına QA değerlendirmesi. Tamamlayıcı adaylar QA eşiğinin altında
+  kalsa da korunur.
+- `best_answer`: E03'ün seçtiği kısa cevap adayı ve kaynağı; eşik geçilmezse `null`.
+- Alıntılar indeks snapshot'ına aittir. `read_source`, güncel dosyanın
+  `current/changed/missing` durumunu verir. Puanlar doğruluk yüzdesi değildir.
+
+E03 QA yanlış kabul/ret verebilir. Nihai cevap kaynaklarla doğrulanmalıdır;
+yalnız getirilen kaynaklarda destek olmaması bütün arşivde yokluk değildir.
+Bu sürümün MCP oturumu modelleri çıkışa kadar tutar; main'deki 300 saniye
+boşta kapanan işçi politikası E03 girişine taşınmamıştır.
+
+## Sürümler ve geliştirme geçmişi
+
+`main`, E01, E02 ve E03 ayrı dallarda korunur. Bu dal **0.3.0 E03 kurulum ve
+dağıtım paketi** içindir; main'deki kabul edilmiş 0.2.0 aynı kalır.
+[Sürüm ve sunum haritası](docs/SURUMLER_VE_GECMIS.md) dört aşamayı, raporları
+ve eski deney kayıtlarını gösterir. [E03 deney raporu](experiments/decision_model/LOCAL_RESULTS.md)
+önceki ölçümlerin kapsam ve sınırlarını korur; yeni paket bu sonuçların yeni
+bir kalite deneyi olduğunu iddia etmez.
+[Yeni kurulum doğrulamaları](docs/TASINABILIR_KURULUM_DOGRULAMA.md) ayrı kayıtlıdır.
+
+Kod ve testler `src/` ve `tests/` altında; önceki belgeler, protokoller ve
+kanıtlar `docs/`, `experiments/`, `artifacts/` alanlarında saklanır. Eski
+[teknik kurulum](docs/KURULUM.md) ve [0.2.0 kabul sonuçları](docs/NIHAI_SONUCLAR.md)
+tarihsel sürüme aittir. Ortak kurallar [AGENTS.md](AGENTS.md) içindedir.
+
+E5-base lisansı MIT, QA modeli CC-BY-4.0, örnek XQuAD verisi CC-BY-SA-4.0'dır;
+paket bu atıf/köken kayıtlarını içerir. Veri/model lisansları ürün koduna
 otomatik uygulanmaz; kullanıcı adına yeni kod lisansı seçilmemiştir.

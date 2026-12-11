@@ -1,0 +1,10 @@
+{
+  "scope": "Portable installation evidence; not an executable experiment freeze",
+  "files": [
+    {
+      "published": "installed-macos-arm64.json",
+      "raw_sha256": "54b43287756b4e8674e0f17ef5b79604aa90d68422dd4c6652b5a4d3f098870d",
+      "published_sha256": "124cde2e89671df61513b0b4d1e57e81dea7b638967ba7471816dfb2a45041bf"
+    }
+  ]
+}

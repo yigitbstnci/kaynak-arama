@@ -1,0 +1,29 @@
+{
+  "dataset": "XQuAD",
+  "license": "CC-BY-SA-4.0",
+  "source_repository": "https://github.com/google-deepmind/xquad",
+  "source_commit": "7d30520c717524000f0d9d2f9c10a069acd9d285",
+  "purpose": "Public four-document installation demo, not an independent quality evaluation",
+  "files": [
+    {
+      "file": "xquad-paragraph-00af272d86fb00fb542d-en.md",
+      "original_relative_path": "en/xquad-paragraph-00af272d86fb00fb542d-en.md",
+      "sha256": "d86f44bc0ec0cc86aca6290df7bfaf64c51f4f3738490dc3f04c950e8c5b6370"
+    },
+    {
+      "file": "xquad-paragraph-c29105085870907c7e80-en.md",
+      "original_relative_path": "en/xquad-paragraph-c29105085870907c7e80-en.md",
+      "sha256": "29a04178b924e7ff42ca1b79b9d29ff41a3ca43160f31c3e38dd1bc549fcc4ee"
+    },
+    {
+      "file": "xquad-paragraph-00af272d86fb00fb542d-tr.md",
+      "original_relative_path": "tr/xquad-paragraph-00af272d86fb00fb542d-tr.md",
+      "sha256": "a12dca8baaf59e9f7bd484786e6e6af158153b8ef600c16b9aa362719c432460"
+    },
+    {
+      "file": "xquad-paragraph-c29105085870907c7e80-tr.md",
+      "original_relative_path": "tr/xquad-paragraph-c29105085870907c7e80-tr.md",
+      "sha256": "fd9c60d64aa4020bf67f1bf01ec4b3603ea78c918af5e0a806ebd9f472a4c610"
+    }
+  ]
+}

@@ -28,6 +28,9 @@ akışı burada agentlara uygulanmaz; insan katkısı veya test sonucu uydurulma
   Mac araştırma sonucu Windows veya yeni ürün kurulumu kanıtı sayılmaz.
 - Özel agent/harness ve skill dosyaları `.codex/` veya `.agents/` altında
   yerelde kalır. Ürün deposuna ekleme. Global Codex ayarı değiştirme.
+  Kullanıcının istediği dağıtılabilir ürün kullanım skill'i bunun ayrı bir
+  ürün çıktısıdır: `src/kaynak_arama/agent_skill/SKILL.md` paketlenir;
+  kişisel `.agents/` ve `.codex/` kurulumları yine Git dışında kalır.
 
 Yerel agent profilleri `.codex/agents/`, görev sınırları `.codex/team/`
 altındadır. Bunlar kendiliğinden çalışan bir servis veya otomasyon değildir.
