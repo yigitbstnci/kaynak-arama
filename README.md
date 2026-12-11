@@ -1,5 +1,9 @@
 # Kaynak Arama
 
+**Kolay kurulum ve çoklu kaynak çıktısı:** [E03 sürümünün hızlı başlangıcını](https://github.com/yigitbstnci/kaynak-arama/blob/codex/decision-model-experiment/README.md) ve [ajan kurulum kılavuzunu](https://github.com/yigitbstnci/kaynak-arama/blob/codex/decision-model-experiment/AGENT_KURULUM.md) kullanın.
+
+Bu `main` dalı kabul edilmiş 0.2.0 temel sürümünü korur.
+
 Türkçe ve İngilizce yerel metin arşivlerinde ilgili kaynak dosyalarını bulan,
 ajan ve LLM sağlayıcısından bağımsız yerel bir araçtır.
 
