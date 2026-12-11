@@ -56,8 +56,8 @@ def contextual_chunks(text, *, relative_path, metadata, body_start=0, words=60, 
     markdown = relative_path.casefold().endswith(".md")
     first_title, sections = _sections(text, body_start) if markdown else (None, [(body_start, len(text), [])])
     title = metadata.get("title") or first_title
-    if not sections and text.strip():
-        sections = [(0, len(text), [])]
+    if not sections and text[body_start:].strip():
+        sections = [(body_start, len(text), [])]
     result = []
     for section_start, section_end, path in sections:
         raw = text[section_start:section_end]

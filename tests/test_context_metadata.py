@@ -78,6 +78,18 @@ class ContextMetadataTests(unittest.TestCase):
             self.assertTrue(chunks)
             self.assertTrue(all(c["context"]["document_title"] is None and c["context"]["heading_path"] == [] for c in chunks))
 
+    def test_metadata_only_document_keeps_metadata_without_inventing_body_chunks(self):
+        text = "---\ntitle: Yalnız metadata\nvalid_from: 2027-01-01\n---\n"
+        self.assertEqual(self.chunks(text), [])
+        source = self.archive / "note.md"
+        source.write_bytes(text.encode("utf-8"))
+        result = service.build_index(self.archive, self.index, encoder=self.encoder)
+        self.assertEqual(result["documents"], 1)
+        self.assertEqual(result["chunks"], 0)
+        snapshot = read_snapshot(self.index)
+        self.assertEqual(snapshot["documents"][0]["metadata"]["valid_from"], "2027-01-01")
+        self.assertEqual(service.read_source(self.index, snapshot["documents"][0]["source_id"])["text"], text)
+
     def test_heading_only_change_invalidates_later_body_vectors(self):
         source = self.archive / "note.md"
         source.write_text("# Before\n" + "word " * 150, encoding="utf-8")
