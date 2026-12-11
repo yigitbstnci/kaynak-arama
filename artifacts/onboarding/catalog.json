@@ -10,6 +10,12 @@
       "published": "installed-macos-arm64-diagnostics.json",
       "raw_sha256": "597da673129f52e7ae1f379eb3ac0e63f2161eee97a86c704fd96c1e3f9d2903",
       "published_sha256": "22efcf26932804277b44a19623192690487b2f72e00a2052434f73c7d66c548b"
+    },
+    {
+      "published": "ci-summary.json",
+      "raw_sha256": "e644de03223fb80a139a742e620be19499098bc0a1a73e301b88bf10d073706f",
+      "published_sha256": "e644de03223fb80a139a742e620be19499098bc0a1a73e301b88bf10d073706f",
+      "source": "Summary derived from GitHub Actions status and decoded job logs; raw log text digests are recorded per job."
     }
   ],
   "runtime_files_sha256": {

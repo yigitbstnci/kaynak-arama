@@ -1,0 +1,351 @@
+{
+  "run_id": 48800270681,
+  "run_url": "https://github.com/yigitbstnci/kaynak-arama/actions/runs/48800270681",
+  "implementation_commit": "3d1c8faa0c3c6c1c90bd890a5f011558ed4e371c",
+  "scope": "Fresh project-local installation and output/transport verification; not independent QA quality or a latency guarantee.",
+  "observation_timeout_seconds": 600,
+  "jobs": [
+    {
+      "job_id": 150036117605,
+      "name": "installed-e03 (windows-latest, 3.13)",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v7",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/cache@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run the documented installer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check installed package, tests and real E03 CLI/MCP",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v7",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/cache@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v7",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "tests": "Ran 191 tests in 120.832s",
+      "smoke": {
+        "status": "passed",
+        "output": ".kaynak-arama\\validation\\installed-smoke.json",
+        "sources": 4,
+        "best_answer": "rahibi",
+        "cli_mcp_equal": true,
+        "timings": {
+          "preflight_seconds": 4.492195700000025,
+          "cli_process_seconds": 17.762976600000002,
+          "mcp_read_before_seconds": 0.02206890000002204,
+          "mcp_first_search_seconds": 21.796024799999998,
+          "mcp_warm_search_seconds": 2.728048000000001,
+          "mcp_read_after_seconds": 0.008276299999977255
+        }
+      },
+      "decoded_log_text_sha256": "70ea295cbd95b9293d73ae1c7d1f12d3680b8fe5e3d6b8b8e30535329e15b6e2"
+    },
+    {
+      "job_id": 150036118207,
+      "name": "installed-e03 (ubuntu-latest, 3.13)",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v7",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/cache@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run the documented installer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check installed package, tests and real E03 CLI/MCP",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v7",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/cache@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v7",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "tests": "Ran 191 tests in 50.917s",
+      "smoke": {
+        "status": "passed",
+        "output": ".kaynak-arama/validation/installed-smoke.json",
+        "sources": 4,
+        "best_answer": "rahibi",
+        "cli_mcp_equal": true,
+        "timings": {
+          "preflight_seconds": 2.822848559000022,
+          "cli_process_seconds": 11.539044047999994,
+          "mcp_read_before_seconds": 0.016072604000015644,
+          "mcp_first_search_seconds": 10.444938664999995,
+          "mcp_warm_search_seconds": 2.4202666580000027,
+          "mcp_read_after_seconds": 0.0037957699999822125
+        }
+      },
+      "decoded_log_text_sha256": "1b37a67ff46e1dcba0abbf995d2c15cafc9e2f64afaeb951775d3572e36882d2"
+    },
+    {
+      "job_id": 150036118321,
+      "name": "installed-e03 (ubuntu-latest, 3.12)",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v7",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/cache@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run the documented installer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check installed package, tests and real E03 CLI/MCP",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v7",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/cache@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v7",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "tests": "Ran 191 tests in 44.008s",
+      "smoke": {
+        "status": "passed",
+        "output": ".kaynak-arama/validation/installed-smoke.json",
+        "sources": 4,
+        "best_answer": "rahibi",
+        "cli_mcp_equal": true,
+        "timings": {
+          "preflight_seconds": 2.3193802870000013,
+          "cli_process_seconds": 10.374786088999997,
+          "mcp_read_before_seconds": 0.011041382999991356,
+          "mcp_first_search_seconds": 9.236507554999974,
+          "mcp_warm_search_seconds": 2.111869633999987,
+          "mcp_read_after_seconds": 0.003270646999993687
+        }
+      },
+      "decoded_log_text_sha256": "aaf70b905ab42d08dd704332931599382d51f62f193f524b4416f3c18a5c243c"
+    },
+    {
+      "job_id": 150036118563,
+      "name": "installed-e03 (windows-latest, 3.12)",
+      "status": "completed",
+      "conclusion": "success",
+      "steps": [
+        {
+          "name": "Set up job",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/setup-python@v7",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/cache@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run the documented installer",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Check installed package, tests and real E03 CLI/MCP",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Run actions/upload-artifact@v7",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/cache@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/setup-python@v7",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Post Run actions/checkout@v4",
+          "status": "completed",
+          "conclusion": "success"
+        },
+        {
+          "name": "Complete job",
+          "status": "completed",
+          "conclusion": "success"
+        }
+      ],
+      "tests": "Ran 191 tests in 133.357s",
+      "smoke": {
+        "status": "passed",
+        "output": ".kaynak-arama\\validation\\installed-smoke.json",
+        "sources": 4,
+        "best_answer": "rahibi",
+        "cli_mcp_equal": true,
+        "timings": {
+          "preflight_seconds": 3.2140280000000985,
+          "cli_process_seconds": 17.347237500000006,
+          "mcp_read_before_seconds": 0.015475000000037653,
+          "mcp_first_search_seconds": 21.681094700000017,
+          "mcp_warm_search_seconds": 3.0798385000000508,
+          "mcp_read_after_seconds": 0.007615600000008271
+        }
+      },
+      "decoded_log_text_sha256": "6b8d64ea873f7c9754e97937062f7fe7044c5759fc82467a935352ee7cee94e8"
+    }
+  ],
+  "artifacts": [
+    {
+      "id": 16530715736,
+      "name": "e03-installation-windows-latest-py3.12",
+      "digest": "sha256:bd78c915b615476e7e96d4fffa82e2210e740405f8fc41e7c0868081748e9e82"
+    },
+    {
+      "id": 16530091661,
+      "name": "e03-installation-ubuntu-latest-py3.12",
+      "digest": "sha256:bce084fb1aef2fc12b7abef00df5b383e802992c9b739d2d02eeab73e5815d67"
+    },
+    {
+      "id": 16529809731,
+      "name": "e03-installation-windows-latest-py3.13",
+      "digest": "sha256:b1194c9443bbaddcd63dec3547efdb63deb7b1015e8b6af81f96f82aaf3efabf"
+    },
+    {
+      "id": 16528608794,
+      "name": "e03-installation-ubuntu-latest-py3.13",
+      "digest": "sha256:6989935e96ae43373d1eb9d387ad0bd9957a2710b5df19ddfdc63f288d32edd8"
+    }
+  ]
+}
