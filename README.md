@@ -96,6 +96,8 @@ ve eski deney kayıtlarını gösterir. [E03 deney raporu](experiments/decision_
 önceki ölçümlerin kapsam ve sınırlarını korur; yeni paket bu sonuçların yeni
 bir kalite deneyi olduğunu iddia etmez.
 [Yeni kurulum doğrulamaları](docs/TASINABILIR_KURULUM_DOGRULAMA.md) ayrı kayıtlıdır.
+[0.4.0 doğrulama kaydı](docs/BAGLAMLI_ARAMA_DOGRULAMA.md) bağlam, sınırlı
+ikinci arama, tarih metadata'sı ve yeni platform kontrollerini içerir.
 
 Kod ve testler `src/` ve `tests/` altında; önceki belgeler, protokoller ve
 kanıtlar `docs/`, `experiments/`, `artifacts/` alanlarında saklanır. Eski

@@ -1,0 +1,384 @@
+{
+  "scope": "implementation, regression, data integrity, host/CLI/MCP flow; not quality benchmark or A/B",
+  "branch": "codex/context-retrieval-improvements",
+  "base_commit": "d384bc13939a09ed117f8f0b5dace23f59539cf2",
+  "code_commit": "946a5d0dc7394f33f596643451e644f74e45d671",
+  "version": "0.4.0",
+  "native_environment": {
+    "system": "Darwin",
+    "machine": "arm64",
+    "python": "3.13.2 (main, Feb  4 2025, 14:51:09) [Clang 16.0.0 (clang-1600.0.26.6)]"
+  },
+  "unit_tests": {
+    "passed": 231,
+    "log": ".kaynak-arama/validation/local-regression/regression-final-231.log"
+  },
+  "installed_package_matches_checkout": true,
+  "source_hashes": {
+    "chunking.py": "9c010cc1e967cc58576fbac124de49edddb6ccfcac6ed70e2b0ac2e96f2cf273",
+    "source_metadata.py": "58ac37ca83472c0f5dd0e28ddf4a3b3119983f5109baac7d97f5b600cad42ae9",
+    "index.py": "9ba88ac50c7233272c023e3bc8e1e84f782f438897dfe5cf7549c7fba00d3b44",
+    "sources.py": "3c45946c0bf282db1578c6e8f42ceca516ce0ff38cd593ab846188771507e024",
+    "evidence/search.py": "717b70e13422da544dea1409c3ced05fdd0176aa025f1c5379fbe469fdab0b11",
+    "evidence/sessions.py": "2d3128af314db863abe7b915324c42fba3bbdb12f0b5181c250e0de217d4b715",
+    "evidence/contracts.py": "db918c94a9757a67b76066743a91741658f0ae308556db1a63cc69a230cc0612",
+    "evidence/mcp.py": "e0d735cf6be1d62a30e416cd170755c4e17b338dbb88c95005146fe4b82838d0",
+    "evidence/app.py": "e5250c0f5c8dcf5982cfa0677b14ac302778f95210fb7746039527cda353d924",
+    "agent_skill/SKILL.md": "1c8c9b366c12bc06d6c534192df7dbf2fc1bed43edb61a3f5afdcf7ae4312a59"
+  },
+  "native_cli_mcp": {
+    "status": "passed",
+    "tools": [
+      "continue_search",
+      "finish_search",
+      "get_search_session",
+      "list_search_sessions",
+      "read_source",
+      "search_sources",
+      "start_search"
+    ],
+    "cli_equal": true,
+    "workflow": {
+      "sufficient_search_count": 1,
+      "missing_search_count": 2,
+      "missing_stop_reason": "repeated_sources",
+      "bridge_query": "İngiltere Kilisesi cemaatinin bulunduğu ülke sayısı",
+      "assessment": {
+        "decision": "insufficient",
+        "reason": "İki arama aynı dört kaynağı getirdi; kilisenin ülke sayısı bu metinlerde yok.",
+        "answer": null,
+        "source_ids": [],
+        "host_supplied": true,
+        "semantic_evidence_verified": false
+      },
+      "all_quotes_literal": true
+    }
+  },
+  "native_integrity": {
+    "status": "passed",
+    "current_validity": {
+      "old.md": "active",
+      "future.md": "future",
+      "unknown.txt": "unknown"
+    },
+    "later_validity": {
+      "old.md": "superseded",
+      "future.md": "active",
+      "unknown.txt": "unknown"
+    },
+    "quotes_literal": true,
+    "heading_invalidated_vectors": true,
+    "metadata_only_reused_vectors": true
+  },
+  "live_host_cli": {
+    "decisions_supplied_after_reading_tool_outputs": true,
+    "missing": {
+      "query": "Chivas USA uzaklaştırıldıktan sonra Los Angeles'a ikinci MLS takımının dönmesi hangi yıla planlanmıştı ve takımın adı neydi?",
+      "search_count": 2,
+      "stop_reason": "repeated_sources",
+      "bridge_query": "Los Angeles 2018 ikinci MLS takımının adı",
+      "assessment": {
+        "decision": "insufficient",
+        "reason": "Yıl kanıtlandı; takım adı için ikinci sorgu aynı kaynakları döndürdü. Chivas adayının bağlamı sorulan takıma uymuyor.",
+        "answer": "Kaynaklara göre ikinci MLS takımının dönüşü 2018 için planlanmıştı. Gelecek takımın adı getirilen kaynaklarda belirtilmiyor. İkinci sorgudaki Chivas adayı uzaklaştırılan takımı anlatıyor; gelecek takımın adını doğrulamıyor.",
+        "source_ids": [
+          "28c6e252f896229cb8f91fa12375d954557289e98c9cd2f92b6afa88dfcd2a97"
+        ],
+        "host_supplied": true,
+        "semantic_evidence_verified": false
+      }
+    },
+    "sufficient": {
+      "query": "Chivas USA hangi sezonun ardından uzaklaştırıldı?",
+      "search_count": 1,
+      "stop_reason": "host_satisfied",
+      "assessment": {
+        "decision": "sufficient",
+        "reason": "Türkçe ve İngilizce alıntılar uzaklaştırmayı 2014 MLS sezonunun ardından diye belirtiyor; ek arama gerekmiyor.",
+        "answer": "Kaynağa göre Chivas USA, 2014 MLS sezonunun ardından uzaklaştırıldı.",
+        "source_ids": [
+          "28c6e252f896229cb8f91fa12375d954557289e98c9cd2f92b6afa88dfcd2a97"
+        ],
+        "host_supplied": true,
+        "semantic_evidence_verified": false
+      }
+    },
+    "third_attempt": "SESSION_FINISHED"
+  },
+  "independent_review": {
+    "mode": "read-only specialist separate from author; code, contracts, skill and guides; pure fixtures, no quality models",
+    "findings_resolved": 6,
+    "remaining_required_code_findings": 0
+  },
+  "preservation": {
+    "protected_refs": {
+      "main": true,
+      "codex/insufficient-evidence-experiment": true,
+      "codex/llm-evidence-experiment": true,
+      "codex/decision-model-experiment": true
+    },
+    "unchanged_report_files": 541,
+    "unchanged_corpus_files": 484,
+    "hub_links_checked": 28,
+    "issues": [],
+    "preserved_commits": {
+      "main": "3fae995355457d0d5eb203b9184bb1f4b90776f6",
+      "codex/insufficient-evidence-experiment": "75a1a26c69755f3191e823314fbfe2a8b33611d5",
+      "codex/llm-evidence-experiment": "ec7ac0c4af5498553f5dd400e98af01eacc48685",
+      "codex/decision-model-experiment": "d384bc13939a09ed117f8f0b5dace23f59539cf2"
+    }
+  },
+  "local_raw_records": [
+    {
+      "file": ".kaynak-arama/validation/completion-audit.json",
+      "sha256": "9638492469570023da2bb7f296f550fd66989ff9134f79f216d48f07a424fa58"
+    },
+    {
+      "file": ".kaynak-arama/validation/context-native-integrity-final.json",
+      "sha256": "5fd390e231a85a34dd6f0b2ef88531573b5b0cdd979b75eadb14031621604b20"
+    },
+    {
+      "file": ".kaynak-arama/validation/context-native-integrity.json",
+      "sha256": "cbd95980583492d639ba8f14ebc1f68deabce413eca9209cdb76aec4f9dc81cd"
+    },
+    {
+      "file": ".kaynak-arama/validation/context-native-smoke-final.json",
+      "sha256": "9b2fb9765221e56060ab84b2ac85800f00781e7c29b1e8eb1b7ae3e31c1ec870"
+    },
+    {
+      "file": ".kaynak-arama/validation/context-native-smoke.json",
+      "sha256": "63e1359732c23c31061676ce40bd3d4c44a6b93a0ce082ed9ac1abed05f3b860"
+    },
+    {
+      "file": ".kaynak-arama/validation/installed-source-identity.json",
+      "sha256": "388d93e9c51a675c7fae76efbc44116f2366d4aca7cbefb9d4b6c04d6023bae1"
+    },
+    {
+      "file": ".kaynak-arama/validation/live-host-bridge.json",
+      "sha256": "1a1cbee9829e4e3fdb327469dd4767cee9ee80e26337e1e6ba000449625e6578"
+    },
+    {
+      "file": ".kaynak-arama/validation/live-host-final.json",
+      "sha256": "4cbc992af12bc9ea8a998cd18cba410c5c1ced79081fe34a0aecc377c8004c90"
+    },
+    {
+      "file": ".kaynak-arama/validation/live-host-step1.json",
+      "sha256": "b6dc5a63e7c497c01c5dc22758d725196cf2c28104ea951aef25f8efde1d3d4c"
+    },
+    {
+      "file": ".kaynak-arama/validation/live-host-step2.json",
+      "sha256": "31ea2fd7d6eab9d77b67024dbb9e1908664d6fd70ecdd0a92018cd8e2e8cbfa7"
+    },
+    {
+      "file": ".kaynak-arama/validation/live-host-sufficient-final.json",
+      "sha256": "6812bfbc452533ef233ce59a025f214c616d8693eeedcd81d0e2776e1bb392d6"
+    },
+    {
+      "file": ".kaynak-arama/validation/live-host-sufficient-step1.json",
+      "sha256": "b1e31d74b634aa10699b68403db4d895ceb6705ec9ded6851fa51b37913f16f2"
+    },
+    {
+      "file": ".kaynak-arama/validation/live-host-third-attempt.json",
+      "sha256": "2000f7327237208bcfa8dc04cba49d5079f5b79a56405eb2bae71df840a9d0e5"
+    },
+    {
+      "file": ".kaynak-arama/validation/raw-log-manifest.json",
+      "sha256": "0dc034e7be7a68521b6e2e93b8c9e33cde1c74feeca1be92c26c7e82d143369b"
+    }
+  ],
+  "quality_benchmarks_run": false,
+  "quality_ab_run": false,
+  "model_or_threshold_selected": false,
+  "ci": {
+    "run_id": 48895567426,
+    "url": "https://github.com/yigitbstnci/kaynak-arama/actions/runs/48895567426",
+    "code_commit": "946a5d0dc7394f33f596643451e644f74e45d671",
+    "status": "passed",
+    "matrix": [
+      {
+        "platform": "ubuntu-py312",
+        "unit_tests_passed": 231,
+        "installation": "passed",
+        "cli_mcp": "passed",
+        "context_integrity": "passed",
+        "workflow": {
+          "sufficient_search_count": 1,
+          "missing_search_count": 2,
+          "missing_stop_reason": "repeated_sources",
+          "bridge_query": "İngiltere Kilisesi cemaatinin bulunduğu ülke sayısı",
+          "assessment": {
+            "decision": "insufficient",
+            "reason": "İki arama aynı dört kaynağı getirdi; kilisenin ülke sayısı bu metinlerde yok.",
+            "answer": null,
+            "source_ids": [],
+            "host_supplied": true,
+            "semantic_evidence_verified": false
+          },
+          "all_quotes_literal": true
+        },
+        "python": "3.12.16 (main, Oct 26 2026, 02:48:44) [GCC 15.2.0]",
+        "artifact_sha256": "2a3d94d9e1b273ef20a5f754ff3123ab40290d787c229a067f77dc22170c9eae"
+      },
+      {
+        "platform": "ubuntu-py313",
+        "unit_tests_passed": 231,
+        "installation": "passed",
+        "cli_mcp": "passed",
+        "context_integrity": "passed",
+        "workflow": {
+          "sufficient_search_count": 1,
+          "missing_search_count": 2,
+          "missing_stop_reason": "repeated_sources",
+          "bridge_query": "İngiltere Kilisesi cemaatinin bulunduğu ülke sayısı",
+          "assessment": {
+            "decision": "insufficient",
+            "reason": "İki arama aynı dört kaynağı getirdi; kilisenin ülke sayısı bu metinlerde yok.",
+            "answer": null,
+            "source_ids": [],
+            "host_supplied": true,
+            "semantic_evidence_verified": false
+          },
+          "all_quotes_literal": true
+        },
+        "python": "3.13.18 (main, Oct 26 2026, 14:19:33) [GCC 15.2.0]",
+        "artifact_sha256": "60715aff1f2f6f62e16ebaf1bca9b00eaec0344358953a95ba23362b8c35a56d"
+      },
+      {
+        "platform": "windows-py312",
+        "unit_tests_passed": 231,
+        "installation": "passed",
+        "cli_mcp": "passed",
+        "context_integrity": "passed",
+        "workflow": {
+          "sufficient_search_count": 1,
+          "missing_search_count": 2,
+          "missing_stop_reason": "repeated_sources",
+          "bridge_query": "İngiltere Kilisesi cemaatinin bulunduğu ülke sayısı",
+          "assessment": {
+            "decision": "insufficient",
+            "reason": "İki arama aynı dört kaynağı getirdi; kilisenin ülke sayısı bu metinlerde yok.",
+            "answer": null,
+            "source_ids": [],
+            "host_supplied": true,
+            "semantic_evidence_verified": false
+          },
+          "all_quotes_literal": true
+        },
+        "python": "3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]",
+        "artifact_sha256": "dc7e547f33f313ab71682172cceec0601d36b80aa1744a48624cb2037a083d10"
+      },
+      {
+        "platform": "windows-py313",
+        "unit_tests_passed": 231,
+        "installation": "passed",
+        "cli_mcp": "passed",
+        "context_integrity": "passed",
+        "workflow": {
+          "sufficient_search_count": 1,
+          "missing_search_count": 2,
+          "missing_stop_reason": "repeated_sources",
+          "bridge_query": "İngiltere Kilisesi cemaatinin bulunduğu ülke sayısı",
+          "assessment": {
+            "decision": "insufficient",
+            "reason": "İki arama aynı dört kaynağı getirdi; kilisenin ülke sayısı bu metinlerde yok.",
+            "answer": null,
+            "source_ids": [],
+            "host_supplied": true,
+            "semantic_evidence_verified": false
+          },
+          "all_quotes_literal": true
+        },
+        "python": "3.13.17 (tags/v3.13.17:64e080d, Oct 21 2026, 14:08:53) [MSC v.1944 64 bit (AMD64)]",
+        "artifact_sha256": "ac0f4b1021a8b37169dae2e6e1b4ec6eae7c7983166e8d81df94535b3758c95e"
+      }
+    ],
+    "preserved_files": [
+      {
+        "file": ".kaynak-arama/validation/ci-48895567426/ubuntu-py312/artifact.zip",
+        "sha256": "2a3d94d9e1b273ef20a5f754ff3123ab40290d787c229a067f77dc22170c9eae"
+      },
+      {
+        "file": ".kaynak-arama/validation/ci-48895567426/ubuntu-py312/kurulum.log",
+        "sha256": "576a36eedcdd97738a26c7e36915c0e1839021182d2b5f52452314754de12299"
+      },
+      {
+        "file": ".kaynak-arama/validation/ci-48895567426/ubuntu-py312/validation/context-integrity.json",
+        "sha256": "b3006b19a666b487f00d6408f89662e9775a5db07f427799aca3b68a9f1d4834"
+      },
+      {
+        "file": ".kaynak-arama/validation/ci-48895567426/ubuntu-py312/validation/installed-smoke.json",
+        "sha256": "08af566fa1b3d33fbe899e183f08a449cde01a04fceaaaacfb1d140fc422c1ca"
+      },
+      {
+        "file": ".kaynak-arama/validation/ci-48895567426/ubuntu-py312-job.log",
+        "sha256": "3924322b00d78a6795a28cc5563f3227400b63cc887887201a1b6dbaa2d27769"
+      },
+      {
+        "file": ".kaynak-arama/validation/ci-48895567426/ubuntu-py313/artifact.zip",
+        "sha256": "60715aff1f2f6f62e16ebaf1bca9b00eaec0344358953a95ba23362b8c35a56d"
+      },
+      {
+        "file": ".kaynak-arama/validation/ci-48895567426/ubuntu-py313/kurulum.log",
+        "sha256": "b800cade1a8b55ad1c7572271cd1264649897198c3ea4064e04bd4d666bd60d8"
+      },
+      {
+        "file": ".kaynak-arama/validation/ci-48895567426/ubuntu-py313/validation/context-integrity.json",
+        "sha256": "39d135c844b79840275ea144d8f134e0aecf11872de0f4999b3434f442264c22"
+      },
+      {
+        "file": ".kaynak-arama/validation/ci-48895567426/ubuntu-py313/validation/installed-smoke.json",
+        "sha256": "c6983ed72a1c806da7d41994e9ed52b78dfae97fb95a91773bd1485fb9ebd2d3"
+      },
+      {
+        "file": ".kaynak-arama/validation/ci-48895567426/ubuntu-py313-job.log",
+        "sha256": "5c5b752955bfc009d7943dcd853b87a1081d1c957d3b8a407bd8904abf9414fb"
+      },
+      {
+        "file": ".kaynak-arama/validation/ci-48895567426/windows-py312/artifact.zip",
+        "sha256": "dc7e547f33f313ab71682172cceec0601d36b80aa1744a48624cb2037a083d10"
+      },
+      {
+        "file": ".kaynak-arama/validation/ci-48895567426/windows-py312/kurulum.log",
+        "sha256": "ab098dfac4eb213dfc29ca25649ec03ecf410d4e30efc7520561dd046efa76c1"
+      },
+      {
+        "file": ".kaynak-arama/validation/ci-48895567426/windows-py312/validation/context-integrity.json",
+        "sha256": "bce42e86b31c2bba1b183012df278e69694fa025d76610c1ebb3280c09ea91fe"
+      },
+      {
+        "file": ".kaynak-arama/validation/ci-48895567426/windows-py312/validation/installed-smoke.json",
+        "sha256": "b801fdef650ebcabbf4acfd1a183fc889f9156726af75a22c58467c9a0ff18de"
+      },
+      {
+        "file": ".kaynak-arama/validation/ci-48895567426/windows-py312-job.log",
+        "sha256": "85b21cdc9dd4b9b9c267a996dc330fbf9e46bc5dc8fb1fa390460ef2f10ef5ba"
+      },
+      {
+        "file": ".kaynak-arama/validation/ci-48895567426/windows-py313/artifact.zip",
+        "sha256": "ac0f4b1021a8b37169dae2e6e1b4ec6eae7c7983166e8d81df94535b3758c95e"
+      },
+      {
+        "file": ".kaynak-arama/validation/ci-48895567426/windows-py313/kurulum.log",
+        "sha256": "d2c0cd3166dce306ea9e4b06ad39d4f20a393c2f62fad0c785caa843e4e546b1"
+      },
+      {
+        "file": ".kaynak-arama/validation/ci-48895567426/windows-py313/validation/context-integrity.json",
+        "sha256": "4c4aebea3d2f74cfd5ece1fcffadda3418cfc6c35e6229fd3c21385139251686"
+      },
+      {
+        "file": ".kaynak-arama/validation/ci-48895567426/windows-py313/validation/installed-smoke.json",
+        "sha256": "b38887c88fc266cb9eb7fb5763494d05e36e9ded2011761a530867ede561a300"
+      },
+      {
+        "file": ".kaynak-arama/validation/ci-48895567426/windows-py313-job.log",
+        "sha256": "658eefbe38124d3526f77e22442b3421453417020c83287f6ea82f6458454b17"
+      }
+    ]
+  },
+  "completion_audit": {
+    "status": "passed",
+    "code_commit": "946a5d0dc7394f33f596643451e644f74e45d671",
+    "file": ".kaynak-arama/validation/completion-audit.json",
+    "sha256": "9638492469570023da2bb7f296f550fd66989ff9134f79f216d48f07a424fa58"
+  }
+}
