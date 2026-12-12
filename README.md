@@ -1,109 +1,66 @@
 # Kaynak Arama
 
-Türkçe ve İngilizce `.md/.txt` arşivlerinde ilgili kaynakları bulur. **E03 tabanlı 0.4.0 sürümü**
-birden fazla dosyayı tam yol ve gerçek alıntılarıyla döndürür; seçtiği en iyi
-cevap adayını `best_answer` alanında ayrıca gösterir. Kaynaklar arasındaki
-bağlantıyı ve nihai cevabı kullandığınız LLM oluşturur.
+Türkçe bir soru sorduğunuzda yanıt İngilizce bir notta kalmış olabilir. Kaynak Arama, seçtiğiniz klasördeki Markdown ve düz metin dosyalarını anlam benzerliğine göre arar. Her sonuçta dosyanın yolunu ve soruyla ilgili bölümü gösterir. Böylece bir bilgiyi hangi belgeden aldığınızı kontrol edebilirsiniz.
 
-Başlık/bölüm bağlamını arama temsiline ekler. Host LLM ilk sonucu yeterli
-bulursa durur; eksik ilişki için doğrulanmış kısa bir ara bilgiyle en fazla
-bir ikinci arama yapabilir. Dosya hash güncelliği ile bildirilen bilgi
-geçerliliği ayrı alanlarda döner. [Akış, metadata ve indeks geçişi](docs/BAGLAMLI_ARAMA.md).
+Örnek arşivde **“Chivas USA hangi sezonun ardından uzaklaştırıldı?”** diye sorduğumuzda program **2014 MLS** ifadesini seçti. Türkçe kaynaktaki cümleyi de yanıtın yanında gösterdi.
 
-## Hızlı başlangıç
+> Ancak Chivas, 2014 MLS sezonunun ardından uzaklaştırıldı ve ikinci bir MLS takımının 2018'de dönmesi programlandı.
 
-Python **3.12 veya 3.13** kurulu olmalı. [Python indir](https://www.python.org/downloads/).
-Kurulum hedefleri macOS 14+ Apple Silicon, Windows x64 ve Linux x64'tür.
-Bu deponun `codex/context-retrieval-improvements` dalını indirin veya klonlayın:
+Aynı cümlede iki yıl geçiyor. Alıntıyı görebilmek, 2014’ün uzaklaştırma sezonunu, 2018’in ise başka bir takımın planlanan dönüşünü anlattığını ayırt etmeyi sağlıyor.
 
-```sh
-git clone --branch codex/context-retrieval-improvements https://github.com/yigitbstnci/kaynak-arama.git
-cd kaynak-arama
-```
+[Örneğin Türkçe kaynağı](src/kaynak_arama/examples/xquad-paragraph-00af272d86fb00fb542d-tr.md) · [İngilizce kaynağı](src/kaynak_arama/examples/xquad-paragraph-00af272d86fb00fb542d-en.md)
 
-Depo özeldir; GitHub erişiminiz bulunmalıdır. Terminal yerine GitHub'daki
-**Code → Download ZIP** seçeneği de kullanılabilir; önce doğru dalı seçin.
+## İlk arama
 
-| Sistem | Kurulum | Sonraki kullanımlar |
-|---|---|---|
-| macOS Apple Silicon | `Kur.command` veya `python3 kurulum.py` | `Calistir.command` veya `python3 calistir.py` |
-| Windows x64 PowerShell | `powershell -ExecutionPolicy Bypass -File .\Kur.ps1` | `powershell -ExecutionPolicy Bypass -File .\Calistir.ps1` |
-| Linux x64 | `python3 kurulum.py` | `python3 calistir.py` |
+Python 3.12 veya 3.13 gerekir. ZIP’i bir klasöre çıkarın ve terminali `kurulum.py` dosyasının bulunduğu klasörde açın. İlk kurulumda paketleri ve iki modeli indirmek için internet bağlantısı gerekir. Model dosyaları yaklaşık 2,25 GB yer tutar. Python paketleri ve arama indeksi için ek alan gerekir.
 
-PowerShell seçeneği yalnız o süreç için geçerlidir; kalıcı execution policy
-değişikliği gerekmez. macOS dosya izin vermiyorsa Terminal'de Python komutunu
-kullanın. Kurucu metin arşivinizin konumunu sorar; **Enter ile dört örnek
-kaynakla** başlayabilirsiniz. Paketleri ayrı `.venv-e03` ortamına kurar,
-iki sabit modeli doğrulayarak indirir ve indeksi oluşturur.
-Model dosyaları yaklaşık **2,25 GB**; Python paketleri ve indeks ek alan kullanır.
-İlk kurulum internet ister. Sonraki arama ve QA yereldir; API anahtarı gerekmez.
-
-Sorularsız örnek kurulum ve ilk arama:
+**macOS veya Linux**
 
 ```sh
 python3 kurulum.py --demo --yes
-python3 calistir.py search "John Wesley kimdir?"
+python3 calistir.py search "Chivas USA hangi sezonun ardından uzaklaştırıldı?"
 ```
 
-Windows'ta `python3` yerine `py -3.13` kullanılabilir.
+**Windows PowerShell**
 
-## Kendi arşiviniz ve ajan bağlantısı
+```powershell
+py -3.13 kurulum.py --demo --yes
+py -3.13 calistir.py search "Chivas USA hangi sezonun ardından uzaklaştırıldı?"
+```
+
+Windows’ta Python 3.12 kuruluysa `py -3.12` kullanın. Kurulum örnek arşivdeki dört dosyayı indeksler. Daha sonra yalnızca ikinci komutu çalıştırmanız yeterli. Arama ve metinden yanıt seçimi bilgisayarınızda çalışır. API anahtarı gerekmez.
+
+## Kendi dosyalarınızda arama
+
+Örneklerden kendi arşivinize geçmek için ilk komutta notlarınızın bulunduğu klasörü belirtin. Program alt klasörlerdeki UTF-8 kodlu `.md` ve `.txt` dosyalarını da okur. Kaynak dosyalarınızı değiştirmez.
 
 ```sh
-python3 kurulum.py --archive "/metin-arsivinizin/tam/yolu" --yes --reconfigure
-python3 calistir.py --json doctor
-python3 calistir.py --json search "Sorunuz"
-python3 calistir.py --json start-search "Sorunuz" --as-of 2026-12-12
-python3 calistir.py update
-python3 calistir.py --json agent-config
-python3 calistir.py agent-config --format codex
-python3 calistir.py install-skill --project "/ajan-projeniz"
+python3 calistir.py setup --archive "/notlarimin/tam/yolu" --reconfigure
+python3 calistir.py search "Veritabanı seçimini neden değiştirdik?"
 ```
 
-`update` dosya değişikliklerini indekse işler. Var olan kurulumdan farklı bir
-arşive geçerken `--reconfigure` ekleyin; eski indeks korunur.
-`agent-config` gerçek yollarla hazır MCP yapılandırması üretir. Kullanım
-skill'i yalnız seçtiğiniz projeye kurulur. Ayrıntılı, adım adım
-[ajan kurulum kılavuzunu](AGENT_KURULUM.md) takip edebilirsiniz.
-Hata durumunda [sorun giderme](docs/KOLAY_KURULUM.md) rehberini ve
-`.kaynak-arama/kurulum.log` dosyasını kullanın.
+Program arşivi indekslerken oluşturduğu vektörleri sonraki aramalarda yeniden kullanır. Dosya eklediğinizde, sildiğinizde veya bir notu düzenlediğinizde indeksi güncelleyin.
 
-## Çıktıyı doğru okuyun
+```sh
+python3 calistir.py update
+```
 
-- `results`: en fazla beş farklı kaynak; `path`, `relative_path`, alıntılar ve
-  kaynak başına QA değerlendirmesi. Tamamlayıcı adaylar QA eşiğinin altında
-  kalsa da korunur.
-- `best_answer`: E03'ün seçtiği kısa cevap adayı ve kaynağı; eşik geçilmezse `null`.
-- Alıntılar indeks snapshot'ına aittir. `read_source`, güncel dosyanın
-  `current/changed/missing` durumunu verir. Puanlar doğruluk yüzdesi değildir.
-- `validity`, isteğe bağlı tarih/yerine-geçme beyanını seçilen `as_of` tarihinde
-  açıklar; tarih yoksa unknown. Dosyanın current olması bilginin geçerli
-  olduğunu kanıtlamaz. Gelecekteki plan bugün geçerli karar değildir.
-- Oturumda `answer_query`, son başarılı `best_answer` adayının sorusudur;
-  `trace.steps` her hopu, `evidence_sources` ayrı gözlemleri korur.
+## Sonuçları okuma
 
-E03 QA yanlış kabul/ret verebilir. Nihai cevap kaynaklarla doğrulanmalıdır;
-yalnız getirilen kaynaklarda destek olmaması bütün arşivde yokluk değildir.
-Bu sürümün MCP oturumu modelleri çıkışa kadar tutar; main'deki 300 saniye
-boşta kapanan işçi politikası E03 girişine taşınmamıştır.
+Program en fazla beş farklı dosya gösterir. Bir dosyanın üst sırada yer alması, sorunun yanıtını içerdiği anlamına gelmez. Model kısa bir yanıt seçemediğinde de ilgili alıntıları inceleyebilirsiniz.
 
-## Sürümler ve geliştirme geçmişi
+Bir notun değişip değişmediğini dosya içeriğinden, bir kararın hangi tarihte geçerli olduğunu ise belgede belirtilen tarihlerden kontrol ederiz. Geçerlilik bilgisi yoksa durum `unknown` görünür. Belirli bir gün için arama yaparken `--as-of` kullanabilirsiniz.
 
-`main`, E01, E02 ve E03 ayrı dallarda korunur. Bu dal **0.4.0 bağlam ve arama
-akışı** içindir; E03 0.3.0 tabanı ve main'deki kabul edilmiş 0.2.0 aynı kalır.
-[Sürüm ve sunum haritası](docs/SURUMLER_VE_GECMIS.md) dört aşamayı, raporları
-ve eski deney kayıtlarını gösterir. [E03 deney raporu](experiments/decision_model/LOCAL_RESULTS.md)
-önceki ölçümlerin kapsam ve sınırlarını korur; yeni paket bu sonuçların yeni
-bir kalite deneyi olduğunu iddia etmez.
-[Yeni kurulum doğrulamaları](docs/TASINABILIR_KURULUM_DOGRULAMA.md) ayrı kayıtlıdır.
-[0.4.0 doğrulama kaydı](docs/BAGLAMLI_ARAMA_DOGRULAMA.md) bağlam, sınırlı
-ikinci arama, tarih metadata'sı ve yeni platform kontrollerini içerir.
+```sh
+python3 calistir.py --json search "Hangi veritabanını kullanıyorduk?" --as-of 2026-12-01
+```
 
-Kod ve testler `src/` ve `tests/` altında; önceki belgeler, protokoller ve
-kanıtlar `docs/`, `experiments/`, `artifacts/` alanlarında saklanır. Eski
-[teknik kurulum](docs/KURULUM.md) ve [0.2.0 kabul sonuçları](docs/NIHAI_SONUCLAR.md)
-tarihsel sürüme aittir. Ortak kurallar [AGENTS.md](AGENTS.md) içindedir.
+JSON çıktısında `results` dosyaları ve alıntıları, `best_answer` ise modelin seçtiği metni ve kaynağını içerir. Tarih seçimi arşivde tuttuğunuz belgeleri o güne göre değerlendirir. Silinmiş dosyaların eski hâllerini geri getirmez.
 
-E5-base lisansı MIT, QA modeli CC-BY-4.0, örnek XQuAD verisi CC-BY-SA-4.0'dır;
-paket bu atıf/köken kayıtlarını içerir. Veri/model lisansları ürün koduna
-otomatik uygulanmaz; kullanıcı adına yeni kod lisansı seçilmemiştir.
+## Yöntem ve kullanım
+
+[Proje raporu](docs/PROJE.md) aramanın nasıl çalıştığını, denediğimiz yöntemleri ve sonuçların sınırlarını anlatıyor. [Kullanım kılavuzunda](docs/KULLANIM.md) tarih bilgisi ekleme, dosya okuma ve kurulum sorunlarını çözme örnekleri var.
+
+Bir dil modeliyle çalışıyorsanız [MCP bağlantı kılavuzunu](AGENT_KURULUM.md) kullanabilirsiniz. Model, ilk aramada eksik kalan bir ayrıntı için kaynakta geçen bir ifadeyle ikinci bir arama yapabilir. Yukarıdaki `search` komutu tek arama yapar.
+
+**Sürüm 0.4.0** · BİL 4129 Doğal Dil İşlemeye Giriş · [Modeller ve örnek verinin kaynakları](docs/PROJE.md#kaynaklar)
