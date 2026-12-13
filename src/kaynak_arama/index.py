@@ -9,16 +9,22 @@ import sqlite3
 from urllib.parse import quote
 
 from .errors import SourceSearchError
-from .sources import archive_root, chunk_text, is_link, scan_sources, sha256
+from .sources import archive_root, is_link, scan_sources, sha256
+from .chunking import CONTEXT_POLICY, contextual_chunks
+from .source_metadata import METADATA_POLICY, normalize_metadata, validate_relationships
 
-FORMAT_VERSION = 1
+FORMAT_VERSION = 2
 DEFAULT_SETTINGS = {"chunk_words": 60, "chunk_overlap": 12,
                     "excerpt_chars": 600, "weak_threshold": None}
-SCAN_POLICY = {"version": 1, "extensions": [".md", ".txt"],
+SCAN_POLICY = {"version": 2, "extensions": [".md", ".txt"],
                "extension_case_sensitive": False, "exclude_hidden": True,
                "exclude_links_and_junctions": True,
                "exclude_configured_index_tree": True, "encoding": "utf-8",
                "newline_normalization": False}
+
+
+def representation_identity(spec):
+    return sha256(canonical({"encoder_spec": spec, "context_policy": CONTEXT_POLICY}))
 
 
 def canonical(value):
@@ -88,17 +94,20 @@ def _sqlite_error(exc, *, writing=False):
 def _chunks(documents, settings, representation_id):
     chunks = []
     for doc in documents:
-        for position, chunk in enumerate(chunk_text(doc["text"], settings["chunk_words"], settings["chunk_overlap"])):
-            key = sha256(canonical({"representation_id": representation_id, "text": chunk["text"]}))
+        values = contextual_chunks(doc["text"], relative_path=doc["relative_path"], metadata=doc["metadata"],
+                                   body_start=doc["body_start"], words=settings["chunk_words"], overlap=settings["chunk_overlap"])
+        for position, chunk in enumerate(values):
+            key = sha256(canonical({"representation_id": representation_id, "embedding_text": chunk["embedding_text"]}))
             chunks.append({**chunk, "source_id": doc["source_id"], "position": position, "vector_key": key})
     return chunks
 
 
-def _snapshot_manifest(root, documents, chunks, settings, spec, vector_hashes):
+def _snapshot_manifest(root, documents, chunks, settings, spec, vector_hashes, metadata_state):
     return {"format_version": FORMAT_VERSION, "schema_version": "1.0",
-            "scan_policy": SCAN_POLICY, "archive_root": str(root), "settings": settings,
+            "scan_policy": SCAN_POLICY, "context_policy": CONTEXT_POLICY, "metadata_policy": METADATA_POLICY,
+            "metadata_state": metadata_state, "archive_root": str(root), "settings": settings,
             "encoder_spec": spec, "documents": [
-                {name: doc[name] for name in ("source_id", "relative_path", "content_sha256")}
+                {name: doc[name] for name in ("source_id", "relative_path", "content_sha256", "metadata", "metadata_source", "body_start")}
                 for doc in documents], "chunks": [
                 {name: chunk[name] for name in ("source_id", "position", "start", "end", "vector_key")}
                 for chunk in chunks], "vector_hashes": vector_hashes}
@@ -111,26 +120,38 @@ def _load_connection(connection, *, with_vectors=False):
     try:
         state = json.loads(row[0])
         if state["format_version"] != FORMAT_VERSION:
-            raise SourceSearchError("INDEX_INCOMPATIBLE", "Index format requires rebuilding.")
+            raise SourceSearchError("INDEX_INCOMPATIBLE", "Index format requires an explicit rebuild for heading context and metadata; run index/setup. Original sources are unchanged.")
         if state.get("schema_version") != "1.0" or state.get("scan_policy") != SCAN_POLICY:
             raise SourceSearchError("INDEX_INCOMPATIBLE", "Saved schema or scan policy requires rebuilding.")
+        if state.get("context_policy") != CONTEXT_POLICY or state.get("metadata_policy") != METADATA_POLICY:
+            raise SourceSearchError("INDEX_INCOMPATIBLE", "Context or metadata policy changed; rebuild the index.")
         if settings_dict(state["settings"]) != state["settings"]:
             raise SourceSearchError("INDEX_INCOMPATIBLE", "Saved index settings require rebuilding.")
-        documents = [{"source_id": row[0], "relative_path": row[1], "text": row[2], "content_sha256": row[3]}
-                     for row in connection.execute(
-                         "SELECT source_id,relative_path,text,content_sha256 FROM documents ORDER BY relative_path")]
+        documents = []
+        for row in connection.execute("SELECT source_id,relative_path,text,content_sha256,metadata_json FROM documents ORDER BY relative_path"):
+            document = {"source_id": row[0], "relative_path": row[1], "text": row[2], "content_sha256": row[3]}
+            metadata = json.loads(row[4])
+            if not isinstance(metadata, dict) or set(metadata) != {"metadata", "metadata_source", "body_start"}:
+                raise SourceSearchError("INDEX_CORRUPT", "Saved metadata fields are invalid.")
+            document.update(metadata)
+            documents.append(document)
         # Python's Unicode order is the public ordering; do not depend on a DB collation.
         documents.sort(key=lambda doc: doc["relative_path"])
         for doc in documents:
             if (doc["source_id"] != sha256(doc["relative_path"].encode("utf-8"))
                     or doc["content_sha256"] != sha256(doc["text"].encode("utf-8"))):
                 raise SourceSearchError("INDEX_CORRUPT", "Saved source identity or content checksum mismatch.")
-        expected_representation = sha256(canonical(state["encoder_spec"]))
+            if (normalize_metadata(doc["metadata"]) != doc["metadata"]
+                    or type(doc["body_start"]) is not int or not 0 <= doc["body_start"] <= len(doc["text"])
+                    or not isinstance(doc["metadata_source"], dict)):
+                raise SourceSearchError("INDEX_CORRUPT", "Saved source metadata is invalid.")
+        validate_relationships(documents)
+        expected_representation = representation_identity(state["encoder_spec"])
         if state["representation_id"] != expected_representation:
             raise SourceSearchError("INDEX_CORRUPT", "Saved representation identity mismatch.")
         chunks = _chunks(documents, state["settings"], state["representation_id"])
         manifest = _snapshot_manifest(state["archive_root"], documents, chunks,
-                                      state["settings"], state["encoder_spec"], state["vector_hashes"])
+                                      state["settings"], state["encoder_spec"], state["vector_hashes"], state["metadata_state"])
         if state["snapshot_id"] != sha256(canonical(manifest)):
             raise SourceSearchError("INDEX_CORRUPT", "Saved snapshot checksum mismatch.")
         # Integrity checking uses only stdlib byte operations. The model-free
@@ -198,7 +219,7 @@ def _create_tables(connection, *, replace=False):
         for table in ("vectors", "documents", "metadata"):
             connection.execute(f"DROP TABLE IF EXISTS {table}")
     connection.execute("CREATE TABLE IF NOT EXISTS metadata (key TEXT PRIMARY KEY,value TEXT NOT NULL)")
-    connection.execute("CREATE TABLE IF NOT EXISTS documents (source_id TEXT PRIMARY KEY,relative_path TEXT UNIQUE NOT NULL,text TEXT NOT NULL,content_sha256 TEXT NOT NULL)")
+    connection.execute("CREATE TABLE IF NOT EXISTS documents (source_id TEXT PRIMARY KEY,relative_path TEXT UNIQUE NOT NULL,text TEXT NOT NULL,content_sha256 TEXT NOT NULL,metadata_json TEXT NOT NULL)")
     connection.execute("CREATE TABLE IF NOT EXISTS vectors (key TEXT PRIMARY KEY,value BLOB NOT NULL)")
 
 
@@ -206,7 +227,7 @@ def write_index(root, index_dir, encoder, *, settings=None, update=False):
     root = archive_root(root)
     path = database_path(index_dir, create=True)
     spec = encoder_spec(encoder)
-    representation_id = sha256(canonical(spec))
+    representation_id = representation_identity(spec)
     connection = None
     try:
         connection = sqlite3.connect(str(path), timeout=0, isolation_level=None)
@@ -235,9 +256,9 @@ def write_index(root, index_dir, encoder, *, settings=None, update=False):
             settings = old["state"]["settings"]
         else:
             settings = settings_dict(settings)
-        documents, excluded = scan_sources(root, path.parent)
+        documents, excluded, metadata_state = scan_sources(root, path.parent, include_metadata_state=True)
         chunks = _chunks(documents, settings, representation_id)
-        unique_texts = {chunk["vector_key"]: chunk["text"] for chunk in chunks}
+        unique_texts = {chunk["vector_key"]: chunk["embedding_text"] for chunk in chunks}
         cache = old["vectors"] if (old and old["state"]["representation_id"] == representation_id) else {}
         missing = [key for key in unique_texts if key not in cache]
         vectors = {key: cache[key] for key in unique_texts if key in cache}
@@ -247,15 +268,17 @@ def write_index(root, index_dir, encoder, *, settings=None, update=False):
             vectors.update({key: row.tobytes() for key, row in zip(missing, encoded)})
             truncated = int(getattr(encoder, "last_truncated", 0))
         hashes = {key: sha256(payload) for key, payload in sorted(vectors.items())}
-        manifest = _snapshot_manifest(root, documents, chunks, settings, spec, hashes)
+        manifest = _snapshot_manifest(root, documents, chunks, settings, spec, hashes, metadata_state)
         snapshot_id = sha256(canonical(manifest))
         state = {"format_version": FORMAT_VERSION, "schema_version": "1.0", "scan_policy": SCAN_POLICY,
+                 "context_policy": CONTEXT_POLICY, "metadata_policy": METADATA_POLICY, "metadata_state": metadata_state,
                  "archive_root": str(root), "settings": settings,
                  "encoder_spec": spec, "representation_id": representation_id,
                  "snapshot_id": snapshot_id, "vector_hashes": hashes}
         connection.execute("DELETE FROM documents")
-        connection.executemany("INSERT INTO documents VALUES(?,?,?,?)", [
-            (doc["source_id"], doc["relative_path"], doc["text"], doc["content_sha256"]) for doc in documents])
+        connection.executemany("INSERT INTO documents VALUES(?,?,?,?,?)", [
+            (doc["source_id"], doc["relative_path"], doc["text"], doc["content_sha256"],
+             canonical({name: doc[name] for name in ("metadata", "metadata_source", "body_start")}).decode("utf-8")) for doc in documents])
         connection.execute("DELETE FROM vectors")
         connection.executemany("INSERT INTO vectors VALUES(?,?)", list(vectors.items()))
         connection.execute("INSERT OR REPLACE INTO metadata VALUES('state',?)", (canonical(state).decode("utf-8"),))
@@ -264,6 +287,7 @@ def write_index(root, index_dir, encoder, *, settings=None, update=False):
                    "documents": len(documents), "chunks": len(chunks), "encoded_chunks": len(missing),
                    "reused_chunks": len(unique_texts) - len(missing), "excluded": excluded,
                    "truncated_texts": truncated}
+        summary["metadata_unmatched_paths"] = metadata_state["unmatched_paths"]
         if update:
             previous = {doc["source_id"]: doc for doc in old["documents"]}
             current = {doc["source_id"]: doc for doc in documents}

@@ -133,7 +133,7 @@ raise SystemExit(cli.main(sys.argv[1:]))
 """
         completed = subprocess.run([sys.executable, "-B", "-c", code, *arguments],
                                    env=child_environment(), capture_output=True,
-                                   text=True, timeout=30)
+                                   encoding="utf-8", timeout=30)
         return completed.returncode, json.loads(completed.stdout)
 
     def test_real_sdk_stdio_schemas_search_read_errors_and_cli_equivalence(self):

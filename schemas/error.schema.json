@@ -39,7 +39,8 @@
             "MODEL_LOAD_FAILED",
             "UPDATE_FAILED",
             "INVALID_ARGUMENTS",
-            "INTERNAL_ERROR"
+            "INTERNAL_ERROR",
+            "INVALID_METADATA"
           ]
         },
         "message": {

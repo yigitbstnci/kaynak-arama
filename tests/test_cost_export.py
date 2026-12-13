@@ -83,8 +83,8 @@ class CostExportTests(unittest.TestCase):
             self.assertEqual(record["raw_bytes"], len(raw))
             self.assertEqual(record["export_sha256"], exporter.sha256(public))
             self.assertEqual(record["export_bytes"], len(public))
-        before = [json.loads(line) for line in (self.raw / "48/rows.jsonl").read_text().splitlines()]
-        after = [json.loads(line) for line in (self.target / "run/48/rows.jsonl").read_text().splitlines()]
+        before = [json.loads(line) for line in (self.raw / "48/rows.jsonl").read_text(encoding="utf-8").splitlines()]
+        after = [json.loads(line) for line in (self.target / "run/48/rows.jsonl").read_text(encoding="utf-8").splitlines()]
         self.assertEqual([row["stage"] for row in before], [row["stage"] for row in after])
         self.assertEqual(after[0]["result"]["query"], before[0]["result"]["query"])
         self.assertEqual(after[0]["result"]["results"][0]["excerpt"], before[0]["result"]["results"][0]["excerpt"])
@@ -93,12 +93,12 @@ class CostExportTests(unittest.TestCase):
         self.assertEqual(after[0]["result"]["negative_zero"].hex(), (-0.0).hex())
         self.assertEqual(after[0]["result"]["results"][0]["path"], "<PROJECT>/source.md")
         self.assertEqual(after[0]["uri"], "<MODEL_DIR>/model.safetensors")
-        self.assertNotIn(str(self.project), (self.target / "run/48.stderr").read_text())
+        self.assertNotIn(str(self.project), (self.target / "run/48.stderr").read_text(encoding="utf-8"))
         portable_summary = json.loads((self.target / "run/summary.json").read_bytes())
         freeze_record = next(row for row in catalog["records"] if row["export_relative_path"] == "freeze.json")
         self.assertEqual(portable_summary["freeze"]["sha256"], freeze_record["raw_sha256"])
         self.assertNotEqual(freeze_record["raw_sha256"], freeze_record["export_sha256"])
-        self.assertIn("ORIGINAL RAW", (self.target / "README.md").read_text())
+        self.assertIn("ORIGINAL RAW", (self.target / "README.md").read_text(encoding="utf-8"))
         with self.assertRaisesRegex(ValueError, "never overwrite"):
             exporter.export_costs(self.raw, self.freeze, self.target, self.project)
 

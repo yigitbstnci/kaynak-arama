@@ -1,0 +1,26 @@
+XQuAD EN/TR source-retrieval adaptation
+
+Source: google-deepmind/xquad, commit 7d30520c717524000f0d9d2f9c10a069acd9d285.
+https://github.com/google-deepmind/xquad
+Authors: Mikel Artetxe, Sebastian Ruder and Dani Yogatama.
+Reference: On the Cross-lingual Transferability of Monolingual Representations (2019; ACL 2020).
+https://arxiv.org/abs/1910.11856
+Underlying SQuAD v1.1: Pranav Rajpurkar, Jian Zhang, Konstantin Lopyrev and Percy Liang (2016); Wikipedia passages and human QA annotations.
+https://rajpurkar.github.io/SQuAD-explorer/
+
+License: Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
+https://creativecommons.org/licenses/by-sa/4.0/
+The complete upstream legal text is retained at raw/xquad/CC-BY-SA4.0.txt and its identical LICENSE alias.
+Retain attribution, source links, license and transformation notice when sharing this adaptation.
+
+Changes in this adaptation: original contexts copied without rewriting into paragraph Markdown files;
+original English and professionally translated Turkish questions paired with their annotated source paragraphs;
+article-group deterministic splitting; target-language filtering; controlled article-removal negatives.
+Controlled negative labels are synthetic ablation labels attached to real questions. They are not naturally unanswerable QA.
+The separate 20-query paraphrase probe is AI reviewer reformulation, not newly human-labelled queries.
+The answer-span screen does not establish semantic absence. No claim of personal-memory validity,
+exhaustive relevance judgments or absence from model training data is made.
+This adapted data is distributed under CC BY-SA 4.0.
+
+Serialization correction: corpus file bytes are preserved. documents.text includes the exact UTF-8 file contents,
+including the existing terminal LF. Original source annotations and every query/probe artifact are unchanged.

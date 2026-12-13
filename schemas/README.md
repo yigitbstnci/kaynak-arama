@@ -14,3 +14,12 @@ Farklı kaynak kimlikleri, kesintisiz sıra, sonlu skor, hash–kaynak eşitliğ
 adayların düşük puanda gizlenmemesi ayrıca işlevsel kontrol gerektirir.
 Şemadan geçmek ürün kabulünden geçmek değildir. `path` örneğindeki
 `/example/archive/` açıklayıcıdır; gerçek makinede doğrulanmış yol değildir.
+
+E03 tabanlı 0.4.0 sözleşmeleri [e03/tools.json](e03/tools.json) içindedir:
+`e03-context-1`, `e03-search-session-1`, oturum listesi ve yedi aracın giriş/çıkış
+şemaları. Çalışan sunucu bunları `evidence/contracts.py` üzerinden üretir;
+testler dışa aktarılan kopyayla eşitliğini denetler. Paket ortak `$defs` kullanır;
+örneğin köke `$ref: "#/outputs/start_search"` eklenerek o araç doğrulanabilir.
+Sunucu araç başına kendi başına çözümlenen şemayı sunar. Üstteki beş 1.0 şeması
+klasik arama/okuma sözleşmesi olarak korunur. Yeni alanların anlamları için
+[bağlamlı arama kılavuzu](../docs/BAGLAMLI_ARAMA.md) esas alınır.

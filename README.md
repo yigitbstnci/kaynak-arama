@@ -1,48 +1,66 @@
 # Kaynak Arama
 
-**Kolay kurulum ve çoklu kaynak çıktısı:** [E03 sürümünün hızlı başlangıcını](https://github.com/yigitbstnci/kaynak-arama/blob/codex/decision-model-experiment/README.md) ve [ajan kurulum kılavuzunu](https://github.com/yigitbstnci/kaynak-arama/blob/codex/decision-model-experiment/AGENT_KURULUM.md) kullanın.
+Türkçe bir soru sorduğunuzda yanıt İngilizce bir notta kalmış olabilir. Kaynak Arama, seçtiğiniz klasördeki Markdown ve düz metin dosyalarını anlam benzerliğine göre arar. Her sonuçta dosyanın yolunu ve soruyla ilgili bölümü gösterir. Böylece bir bilgiyi hangi belgeden aldığınızı kontrol edebilirsiniz.
 
-Bu `main` dalı kabul edilmiş 0.2.0 temel sürümünü korur.
+Örnek arşivde **“Chivas USA hangi sezonun ardından uzaklaştırıldı?”** diye sorduğumuzda program **2014 MLS** ifadesini seçti. Türkçe kaynaktaki cümleyi de yanıtın yanında gösterdi.
 
-Türkçe ve İngilizce yerel metin arşivlerinde ilgili kaynak dosyalarını bulan,
-ajan ve LLM sağlayıcısından bağımsız yerel bir araçtır.
+> Ancak Chivas, 2014 MLS sezonunun ardından uzaklaştırıldı ve ikinci bir MLS takımının 2018'de dönmesi programlandı.
 
-İlk sürüm E5-base/CPU, kalıcı indeks, kullanıcı tarafından başlatılan güncelleme,
-CLI ve yerel MCP araçlarını kapsar. Kaynakları bulur; nihai cevabı kaynakları
-okuyan LLM üretir. Mac ARM64 ve Windows x64 temiz kurulumları gerçek çalıştırmayla doğrulandı.
+Aynı cümlede iki yıl geçiyor. Alıntıyı görebilmek, 2014’ün uzaklaştırma sezonunu, 2018’in ise başka bir takımın planlanan dönüşünü anlattığını ayırt etmeyi sağlıyor.
 
-**Durum:** 0.2.0 için K01–K22 teknik kabulü bağımsız incelemeden geçti.
-[134 davranış testi](artifacts/iteration-3/unit-tests.json), gerçek E5
-[MCP/300 saniye işçi ömrü](docs/DOGRULAMA_MCP.md),
-[temiz Mac/Windows kurulumları](docs/PLATFORM_DOGRULAMA.md),
-[480 dosyada 60/60 Hit@5](docs/KALITE_SONUCLARI.md),
-[maliyet araştırması](docs/MALIYET_SONUCLARI.md) ve
-[gerçek ajan arama→okuma demosu](docs/AJAN_DEMOSU.md) kayıtlıdır.
-XQuAD sonucu önceden görülmüş örnek arşivle sınırlıdır.
+[Örneğin Türkçe kaynağı](src/kaynak_arama/examples/xquad-paragraph-00af272d86fb00fb542d-tr.md) · [İngilizce kaynağı](src/kaynak_arama/examples/xquad-paragraph-00af272d86fb00fb542d-en.md)
 
-Başlamak için [kurulum/CLI](docs/KURULUM.md) ve [MCP](docs/MCP.md) rehberini;
-kanıt ve sınırlar için [güncel sonuç tablosunu](docs/NIHAI_SONUCLAR.md) ve
-[mimari açıklamasını](docs/MIMARI_VE_SINIRLAR.md) kullanın.
-Son birleştirme ve inceleme kaydı [PR #14](https://github.com/yigitbstnci/kaynak-arama/pull/14) içindedir.
+## İlk arama
 
-Proje bağlamı için [devir dosyalarını](docs/README.md), çalışma kuralları için
-[AGENTS.md](AGENTS.md) dosyasını oku.
+Python 3.12 veya 3.13 gerekir. ZIP’i bir klasöre çıkarın ve terminali `kurulum.py` dosyasının bulunduğu klasörde açın. İlk kurulumda paketleri ve iki modeli indirmek için internet bağlantısı gerekir. Model dosyaları yaklaşık 2,25 GB yer tutar. Python paketleri ve arama indeksi için ek alan gerekir.
 
-[GitHub deposu](https://github.com/yigitbstnci/kaynak-arama) ·
-[Görevler ve bağımlılıklar](docs/IS_LISTESI.md) ·
-[Agile çalışma yöntemi](docs/CALISMA_YONTEMI.md).
+**macOS veya Linux**
 
-| Dizin | İçerik |
-|---|---|
-| `docs/` | Yetkili yol haritası, kapsam, sözleşme ve kabul/teslim koşulları. |
-| `schemas/` | `search_sources` ve `read_source` ortak JSON şemaları. |
-| `evaluation/` | Deterministik karışık-arşiv etiketleri; ürün kabul sonucu değildir. |
-| `fixtures/xquad/` | Gerekli kaynak veri, köken ve CC-BY-SA-4.0 atıf/lisans kayıtları. |
-| `tools/` | Model/veri hazırlama, doğrulama, kalite ve maliyet ölçüm/export araçları. |
-| `src/` | Ortak arama çekirdeği, CLI, MCP ve model işçisi. |
-| `tests/` | Çekirdek, CLI ve bağımsız davranış kontrolleri. |
-| `artifacts/` | Çalıştırılmış doğrulamalara ait küçük kanıt kayıtları. |
-| `provenance/` | Eski projeden gelen dosyaların hash'leri ve taşınabilir E5-base referansı. |
+```sh
+python3 kurulum.py --demo --yes
+python3 calistir.py search "Chivas USA hangi sezonun ardından uzaklaştırıldı?"
+```
 
-Model ağırlıkları bu depoya dahil edilmez. Kaynak veri lisansı ürün koduna
-otomatik uygulanmaz; kullanıcı adına yeni kod lisansı seçilmemiştir.
+**Windows PowerShell**
+
+```powershell
+py -3.13 kurulum.py --demo --yes
+py -3.13 calistir.py search "Chivas USA hangi sezonun ardından uzaklaştırıldı?"
+```
+
+Windows’ta Python 3.12 kuruluysa `py -3.12` kullanın. Kurulum örnek arşivdeki dört dosyayı indeksler. Daha sonra yalnızca ikinci komutu çalıştırmanız yeterli. Arama ve metinden yanıt seçimi bilgisayarınızda çalışır. API anahtarı gerekmez.
+
+## Kendi dosyalarınızda arama
+
+Örneklerden kendi arşivinize geçmek için ilk komutta notlarınızın bulunduğu klasörü belirtin. Program alt klasörlerdeki UTF-8 kodlu `.md` ve `.txt` dosyalarını da okur. Kaynak dosyalarınızı değiştirmez.
+
+```sh
+python3 calistir.py setup --archive "/notlarimin/tam/yolu" --reconfigure
+python3 calistir.py search "Veritabanı seçimini neden değiştirdik?"
+```
+
+Program arşivi indekslerken oluşturduğu vektörleri sonraki aramalarda yeniden kullanır. Dosya eklediğinizde, sildiğinizde veya bir notu düzenlediğinizde indeksi güncelleyin.
+
+```sh
+python3 calistir.py update
+```
+
+## Sonuçları okuma
+
+Program en fazla beş farklı dosya gösterir. Bir dosyanın üst sırada yer alması, sorunun yanıtını içerdiği anlamına gelmez. Model kısa bir yanıt seçemediğinde de ilgili alıntıları inceleyebilirsiniz.
+
+Bir notun değişip değişmediğini dosya içeriğinden, bir kararın hangi tarihte geçerli olduğunu ise belgede belirtilen tarihlerden kontrol ederiz. Geçerlilik bilgisi yoksa durum `unknown` görünür. Belirli bir gün için arama yaparken `--as-of` kullanabilirsiniz.
+
+```sh
+python3 calistir.py --json search "Hangi veritabanını kullanıyorduk?" --as-of 2026-12-01
+```
+
+JSON çıktısında `results` dosyaları ve alıntıları, `best_answer` ise modelin seçtiği metni ve kaynağını içerir. Tarih seçimi arşivde tuttuğunuz belgeleri o güne göre değerlendirir. Silinmiş dosyaların eski hâllerini geri getirmez.
+
+## Yöntem ve kullanım
+
+[Proje raporu](docs/PROJE.md) aramanın nasıl çalıştığını, denediğimiz yöntemleri ve sonuçların sınırlarını anlatıyor. [Kullanım kılavuzunda](docs/KULLANIM.md) tarih bilgisi ekleme, dosya okuma ve kurulum sorunlarını çözme örnekleri var.
+
+Bir dil modeliyle çalışıyorsanız [MCP bağlantı kılavuzunu](AGENT_KURULUM.md) kullanabilirsiniz. Model, ilk aramada eksik kalan bir ayrıntı için kaynakta geçen bir ifadeyle ikinci bir arama yapabilir. Yukarıdaki `search` komutu tek arama yapar.
+
+**Sürüm 0.4.0** · BİL 4129 Doğal Dil İşlemeye Giriş · [Modeller ve örnek verinin kaynakları](docs/PROJE.md#kaynaklar)

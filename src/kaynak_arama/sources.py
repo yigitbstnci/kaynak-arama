@@ -8,6 +8,7 @@ import re
 import stat
 
 from .errors import SourceSearchError
+from .source_metadata import METADATA_FILE, document_metadata, parse_sidecar, validate_relationships
 
 
 def sha256(payload):
@@ -75,10 +76,15 @@ def decode_source(payload):
         raise SourceSearchError("SOURCE_UNREADABLE", "Source is not valid UTF-8.") from exc
 
 
-def scan_sources(root, index_dir):
+def scan_sources(root, index_dir, *, include_metadata_state=False):
     root = archive_root(root)
     excluded_root = Path(index_dir).resolve(strict=False)
     documents, excluded = [], []
+    try:
+        sidecar_bytes = read_bytes(root, METADATA_FILE)
+    except FileNotFoundError:
+        sidecar_bytes = None
+    sidecar = parse_sidecar(sidecar_bytes)
 
     def on_error(exc):
         raise SourceSearchError("SOURCE_UNREADABLE", "Archive traversal failed.") from exc
@@ -110,10 +116,17 @@ def scan_sources(root, index_dir):
                 payload = read_bytes(root, relative)
             except FileNotFoundError as exc:
                 raise SourceSearchError("SOURCE_UNREADABLE", "Source vanished during indexing.") from exc
+            text = decode_source(payload)
+            metadata, body_start, origins = document_metadata(text, sidecar.get(relative))
             documents.append({"source_id": sha256(relative.encode("utf-8")),
-                              "relative_path": relative, "text": decode_source(payload),
-                              "content_sha256": sha256(payload)})
-    return sorted(documents, key=lambda d: d["relative_path"]), excluded
+                              "relative_path": relative, "text": text,
+                              "content_sha256": sha256(payload), "metadata": metadata,
+                              "metadata_source": origins, "body_start": body_start})
+    documents.sort(key=lambda d: d["relative_path"])
+    validate_relationships(documents)
+    state = {"sidecar_sha256": sha256(sidecar_bytes) if sidecar_bytes is not None else None,
+             "unmatched_paths": sorted(set(sidecar) - {doc["relative_path"] for doc in documents})}
+    return (documents, excluded, state) if include_metadata_state else (documents, excluded)
 
 
 def chunk_text(text, words=60, overlap=12):

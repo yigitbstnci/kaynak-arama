@@ -4,13 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kaynak-arama"
-version = "0.2.0"
+version = "0.4.0"
 description = "Yerel Türkçe/İngilizce arşivler için modüler kaynak dosyası arama aracı"
 readme = "README.md"
 requires-python = ">=3.12,<3.14"
 dependencies = [
   "mcp==2.3.0",
   "jsonschema==4.23.0",
+  "PyYAML==6.0.4",
   "numpy==2.5.5",
   "torch==2.15.0",
   "transformers==5.25.1",
@@ -22,13 +23,17 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["jsonschema==4.23.0"]
+e03 = ["sentencepiece==0.2.3", "protobuf==7.37.0"]
 
 [project.scripts]
 kaynak-arama = "kaynak_arama.cli:main"
 kaynak-arama-mcp = "kaynak_arama.mcp_server:main"
+kaynak-arama-e03 = "kaynak_arama.evidence.app:main"
+kaynak-arama-e03-mcp = "kaynak_arama.evidence.mcp:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-kaynak_arama = ["model_spec.json", "tool_schemas.json"]
+kaynak_arama = ["model_spec.json", "tool_schemas.json", "agent_skill/SKILL.md", "examples/*"]
+"kaynak_arama.evidence" = ["qa_model_spec.json"]

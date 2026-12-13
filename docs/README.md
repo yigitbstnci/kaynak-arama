@@ -1,4 +1,8 @@
-# Yeni ürünün devir dosyaları
+# Kaynak Arama belgeleri
+
+**Sürüm 0.4.0** için [kurulum ve ilk arama](../README.md), [proje raporu](PROJE.md), [kullanım](KULLANIM.md) ve [MCP bağlantısı](../AGENT_KURULUM.md) ile başlayabilirsiniz. [Teknik ayrıntılar](BAGLAMLI_ARAMA.md) ve [doğrulama sonuçları](BAGLAMLI_ARAMA_DOGRULAMA.md) ayrı belgelerde yer alıyor.
+
+## İlk sürümün planları ve çalışma kayıtları
 
 Bu dizin araştırmadan kurulabilir kaynak arama ürününe geçişin yetkili planını
 ve devir belgelerini tutar. Belgelerin hazır olması, ürünün uygulanmış veya

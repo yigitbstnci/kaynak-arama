@@ -1,0 +1,76 @@
+name: Kurulum ve kullanım testleri
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/portable-install.yml'
+      - 'kurulum.py'
+      - 'calistir.py'
+      - '*.command'
+      - '*.ps1'
+      - 'pyproject.toml'
+      - 'src/**'
+      - 'tests/**'
+      - 'tools/onboarding_smoke.py'
+      - 'tools/context_integrity_smoke.py'
+permissions:
+  contents: read
+jobs:
+  installed-e03:
+    strategy:
+      fail-fast: false
+      max-parallel: 2
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+        python: ['3.12', '3.13']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: x64
+      - uses: actions/cache@v4
+        with:
+          path: .kaynak-arama/models
+          key: e03-e5-d128750-qa-a5fab990-v1
+      - name: Run the documented installer
+        run: |
+          if ($IsWindows -and '${{ matrix.python }}' -eq '3.13') {
+            powershell -ExecutionPolicy Bypass -File ./Kur.ps1 --demo --yes
+          } else {
+            python -B kurulum.py --demo --yes
+          }
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Check installed package, tests and real E03 CLI/MCP
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $InstalledPython = if ($IsWindows) { './.venv-e03/Scripts/python.exe' } else { './.venv-e03/bin/python' }
+          & $InstalledPython -B -m pip check
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:PYTHONPATH = "$PWD/src$([IO.Path]::PathSeparator)$PWD$([IO.Path]::PathSeparator)$PWD/tests"
+          $env:PYTHONDONTWRITEBYTECODE = '1'
+          & $InstalledPython -B -m unittest discover -s tests -q
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Remove-Item Env:PYTHONPATH
+          & $InstalledPython -B tools/onboarding_smoke.py --config .kaynak-arama/config.json --output .kaynak-arama/validation/installed-smoke.json --timeout-seconds 600
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $InstalledPython -B tools/context_integrity_smoke.py --config .kaynak-arama/config.json --output .kaynak-arama/validation/context-integrity.json
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: e03-installation-${{ matrix.os }}-py${{ matrix.python }}
+          path: |
+            .kaynak-arama/kurulum.log
+            .kaynak-arama/validation/
+          include-hidden-files: true
+          if-no-files-found: warn
+          retention-days: 14

@@ -31,8 +31,8 @@ zorunlu kanıtlar tamamlanmadan Issue kapanmaz veya değişiklik `main`'e alınm
 Birleştirme olduysa gerçek uzak durum doğrulanır. Geri bildirim için ayrı Issue
 açılmaz; sonraki kapsam dışı geliştirme ihtiyacı ayrı backlog işi olabilir.
 
-`main` incelenmiş ve birleştirilmiş ürün temelidir. Çalışma dalları `codex/`
-önekini kullanır. Aynı dalda paralel çalışan uzmanlar branch/worktree değiştirmez;
+`main` incelenmiş ve birleştirilmiş ürün temelidir. Sürüm dalları `v0.4.0` gibi sürüm numarasını, deney dalları ise
+`e01-benzerlik-esigi` gibi deney numarasını ve konusunu taşır. Aynı dalda paralel çalışan uzmanlar branch/worktree değiştirmez;
 Git entegrasyonunu koordinatör seri yürütür. Özel agent/skill/harness, model
 ağırlığı, indeks, gizli bilgi veya makineye bağlı cache depoya gönderilmez.
 

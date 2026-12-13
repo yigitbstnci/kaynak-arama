@@ -75,7 +75,7 @@ raise SystemExit(main(sys.argv[1:]))
                     elif state == "missing":
                         source.unlink()
                     result = subprocess.run([sys.executable, "-c", code, "read-source", "--index",
-                        str(index), "--source-id", source_id], capture_output=True, text=True)
+                        str(index), "--source-id", source_id], capture_output=True, encoding="utf-8")
                     self.assertEqual(result.returncode, 0, result.stderr)
                     self.assertEqual(result.stderr, "")
                     payload = json.loads(result.stdout)

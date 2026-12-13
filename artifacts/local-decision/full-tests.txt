@@ -1,0 +1,23 @@
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py:502: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x10b5ae890>
+  _safe_super(NonCallableMock, self).__init__(
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+Traceback (most recent call last):
+  File "<EXPERIMENT>/src/kaynak_arama/worker.py", line 73, in _worker_main
+    result = search_sources(index_dir, message["query"], encoder=encoder)
+  File "<EXPERIMENT>/src/kaynak_arama/service.py", line 60, in search_sources
+    spec = encoder_spec(active_encoder)
+  File "<EXPERIMENT>/src/kaynak_arama/index.py", line 50, in encoder_spec
+    spec = getattr(encoder, "spec", None)
+  File "<EXPERIMENT>/src/kaynak_arama/worker.py", line 47, in spec
+    return getattr(self._get(), "spec", None)
+                   ~~~~~~~~~^^
+  File "<EXPERIMENT>/src/kaynak_arama/worker.py", line 42, in _get
+    self._encoder = self._factory()
+                    ~~~~~~~~~~~~~^^
+  File "<EXPERIMENT>/tests/test_worker.py", line 60, in unexpected_factory
+    raise RuntimeError("Synthetic unexpected factory failure")
+RuntimeError: Synthetic unexpected factory failure
+----------------------------------------------------------------------
+Ran 159 tests in 21.499s
+
+OK
