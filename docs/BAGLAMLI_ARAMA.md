@@ -1,8 +1,6 @@
 # E03 tabanlı bağlamlı arama — 0.4.0
 
-Bu dal `codex/context-retrieval-improvements`, E03 0.3.0 tabanından ayrılır.
-Main/E01/E02/E03 teslimleri ve önceki deney sonuçları korunur. Bu değişikliğin
-kontrolleri kalite benchmarkı, A/B, model veya eşik seçimi değildir.
+0.4.0 sürümünü E03’ün 0.3.0 paketi üzerine geliştirdik. [Önceki sürümler ve deneyler](SURUMLER_VE_GECMIS.md) ayrı dallarda duruyor. Bu sürümdeki kontroller uygulamanın işleyişini ve veri bütünlüğünü kapsıyor.
 
 ## Parçalama ve indeks geçişi
 
@@ -33,7 +31,7 @@ python3 calistir.py index
 python3 calistir.py --json doctor
 ```
 
-Main veya eski E03 indeksini hedef göstermeyin. `index` seçili yeni indeksi
+0.2.0 veya 0.3.0 kurulumunun indeksini hedef göstermeyin. `index` seçili yeni indeksi
 işlem içinde yeniden kurar; hata olursa önceki snapshot korunur. Kaynak metni
 yazmaz. Yeni checkout'ta normal kurulum ayrı yerel indeks oluşturur.
 

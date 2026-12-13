@@ -1,9 +1,6 @@
 # Bağlamlı arama doğrulaması — 0.4.0
 
-Çalışma E03 `d384bc1` tabanından ayrılan
-`codex/context-retrieval-improvements` dalındadır. Uygulama commit'i
-`946a5d0dc7394f33f596643451e644f74e45d671`'dir. Main/E01/E02/E03'e birleştirme
-yapılmadı. Bu kayıt işlev, regresyon ve veri bütünlüğü içindir; kalite
+Bu rapor, 0.4.0 sürümü `main` dalına alınmadan önce E03 `d384bc1` tabanında yapılan kontrolleri kapsar. Test edilen kodun commit kimliği `946a5d0dc7394f33f596643451e644f74e45d671`. Sürümün dalı artık `v0.4.0` adını taşıyor. Bu kayıt işlev, regresyon ve veri bütünlüğü içindir; kalite
 benchmarkı, kalite A/B'si veya model/eşik seçimi yapılmadı.
 
 ## Yerel doğrulama

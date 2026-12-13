@@ -33,8 +33,8 @@ def link(path, target):
 
 def build(course, checkouts, output, corpora):
     course, output = course.resolve(), output.resolve()
-    expected = {"main": "main", "e01": "codex/insufficient-evidence-experiment",
-                "e02": "codex/llm-evidence-experiment", "e03": "codex/decision-model-experiment"}
+    expected = {"main": "main", "e01": "e01-benzerlik-esigi",
+                "e02": "e02-kanit-kontrolu", "e03": "e03-yerel-yanit"}
     for name, checkout in checkouts.items():
         branch = subprocess.check_output(["git", "-C", str(checkout), "branch", "--show-current"], text=True).strip()
         if branch != expected[name]:
@@ -121,9 +121,10 @@ def build(course, checkouts, output, corpora):
                 "corpus_backups": backups, "preserved_reports": report_files,
                 "note": "Links are not backups. Checkouts, freezes, raw/published records and environments were not moved or rewritten."}
     (output / "koruma-manifesti.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    (output / "README.md").write_text("""# Kaynak Arama çalışma alanı
+    if not (output / "README.md").exists():
+        (output / "README.md").write_text("""# Kaynak Arama çalışma alanı
 
-Başlamak için [E03 kurulumunu](e03/README.md) açın. `main/`, `e01/`, `e02/`,
+Başlamak için [güncel sürümün kurulumunu](main/README.md) açın. `main/`, `e01/`, `e02/`,
 `e03/` gerçek checkout'lara giden bağlantılardır; dal ve ortamlar taşınmadı.
 
 - [Raporlar](raporlar/) geliştirme aşamalarının sonuçları ve sunum haritasıdır.
