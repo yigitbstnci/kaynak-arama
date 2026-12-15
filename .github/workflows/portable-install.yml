@@ -40,13 +40,13 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: .kaynak-arama/models
-          key: e03-e5-d128750-qa-a5fab990-v1
+          key: e03-e5-d128750-qa-a5fab990-tr-en-19c6542-v2
       - name: Run the documented installer
         run: |
           if ($IsWindows -and '${{ matrix.python }}' -eq '3.13') {
-            powershell -ExecutionPolicy Bypass -File ./Kur.ps1 --demo --yes
+            powershell -ExecutionPolicy Bypass -File ./Kur.ps1 --demo --yes --preserve
           } else {
-            python -B kurulum.py --demo --yes
+            python -B kurulum.py --demo --yes --preserve
           }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Check installed package, tests and real E03 CLI/MCP
@@ -60,7 +60,7 @@ jobs:
           & $InstalledPython -B -m unittest discover -s tests -q
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Remove-Item Env:PYTHONPATH
-          & $InstalledPython -B tools/onboarding_smoke.py --config .kaynak-arama/config.json --output .kaynak-arama/validation/installed-smoke.json --timeout-seconds 600
+          & $InstalledPython -B tools/onboarding_smoke.py --config .kaynak-arama/config.json --output .kaynak-arama/validation/installed-smoke.json --timeout-seconds 600 --check-preserve
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & $InstalledPython -B tools/context_integrity_smoke.py --config .kaynak-arama/config.json --output .kaynak-arama/validation/context-integrity.json
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }

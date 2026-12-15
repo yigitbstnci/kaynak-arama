@@ -1,38 +1,24 @@
-"""Explicit opt-in download of the pinned en translation assets. No text is transmitted."""
+"""Explicit opt-in download of the pinned TR->EN translation assets. No text is transmitted."""
+from __future__ import annotations
+
 import argparse
-from hashlib import sha256
-import json
 from pathlib import Path
-import tempfile
-from urllib.request import urlopen
+
+from kaynak_arama.assets import PreparationError, prepare_model
 
 
-def download(directory, *, offline=False):
-    spec = json.loads(Path(__file__).with_name("translation.json").read_text())
-    directory.mkdir(parents=True, exist_ok=True)
-    for name, expected in spec["sha256"].items():
-        target = directory / name
-        if target.exists() or target.is_symlink():
-            if target.is_symlink() or sha256(target.read_bytes()).hexdigest() != expected:
-                raise ValueError(f"Unexpected existing file: {name}")
-            continue
-        if offline:
-            raise ValueError(f"Missing offline translation file: {name}")
-        url = f"https://huggingface.co/{spec['model']}/resolve/{spec['revision']}/{name}"
-        with tempfile.TemporaryDirectory(dir=directory) as temp:
-            file = Path(temp) / "download"
-            digest = sha256()
-            with urlopen(url, timeout=180) as stream, file.open("xb") as output:
-                for block in iter(lambda: stream.read(1024 * 1024), b""):
-                    digest.update(block)
-                    output.write(block)
-            if digest.hexdigest() != expected:
-                raise ValueError(f"SHA256 mismatch: {name}")
-            target.hardlink_to(file)
-
+def download(directory, *, offline: bool = False) -> dict:
+    """Verify or atomically download pinned Marian translation assets via shared assets engine."""
+    directory = Path(directory)
+    try:
+        return prepare_model(directory, model="translation", download=not offline)
+    except PreparationError as exc:
+        raise ValueError(str(exc)) from exc
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("directory", type=Path)
-    download(parser.parse_args().directory)
+    parser.add_argument("--offline", action="store_true")
+    parsed = parser.parse_args()
+    download(parsed.directory, offline=parsed.offline)

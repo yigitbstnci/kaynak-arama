@@ -56,6 +56,8 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--timeout-seconds", type=int, default=120,
                         help="Gözlem sınırı; model gecikmesi için kabul hedefi değildir.")
+    parser.add_argument("--check-preserve", action="store_true",
+                        help="Preserve çeviri kuruluysa preserve-search CLI/MCP eşitliğini de doğrula.")
     args = parser.parse_args()
     if args.timeout_seconds <= 0:
         raise ValueError("Timeout must be positive")
@@ -124,6 +126,22 @@ def main():
                 assert text[quote["start"]:quote["end"]] == quote["text"]
         best = cli["best_answer"]
         assert Path(best["path"]).read_bytes().decode("utf-8")[best["start"]:best["end"]] == best["text"]
+        preserve_cli = None
+        preserve_query = "Chivas USA hangi sezonun ardından uzaklaştırıldı?"
+        if args.check_preserve:
+            preserve_cmd = [sys.executable, "-B", "-m", "kaynak_arama.evidence.app", "--config", str(args.config.resolve()),
+                            "--diagnostics", "--json", "preserve-search", preserve_query, "--language", "auto"]
+            started = time.perf_counter()
+            preserve_done = subprocess.run(preserve_cmd, cwd=work, env=env, capture_output=True,
+                                           encoding="utf-8", timeout=args.timeout_seconds)
+            report["timings"]["cli_preserve_seconds"] = time.perf_counter() - started
+            assert preserve_done.returncode == 0, preserve_done.stderr + preserve_done.stdout
+            preserve_cli = json.loads(preserve_done.stdout)
+            assert preserve_cli["status"] == "ok" and preserve_cli["language"] == "tr"
+            assert preserve_cli["best_answer"] is not None
+            pbest = preserve_cli["best_answer"]
+            assert Path(pbest["path"]).read_bytes().decode("utf-8")[pbest["start"]:pbest["end"]] == pbest["text"]
+            report["preserve_cli"] = preserve_cli
         report.update(all_quotes_literal=True, phase="mcp")
         save()
 
@@ -206,6 +224,16 @@ def main():
                         report["mcp"] = {"server": initialization.server_info.model_dump(),
                                          "cli_equal": True, "warm_equal": True,
                                          "read_before_and_after_search": True, "tool_names": sorted(tools)}
+                        if args.check_preserve:
+                            pres_mcp = await tracked_call(client, "preserve_search",
+                                                          {"query": preserve_query, "language": "auto"},
+                                                          "mcp_preserve_seconds", report, save)
+                            assert not pres_mcp.is_error
+                            pres_body = pres_mcp.structured_content
+                            Draft202012Validator(tools["preserve_search"].output_schema).validate(pres_body)
+                            assert json.loads(pres_mcp.content[0].text) == pres_body
+                            assert pres_body == preserve_cli
+                            report["mcp"]["preserve_cli_equal"] = True
         try:
             anyio.run(scenario)
         finally:

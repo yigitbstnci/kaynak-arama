@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Verify pinned E5-base files, or explicitly download missing/invalid files.
+"""Verify pinned model files, or explicitly download missing/invalid files.
 
 Uses only Python's standard library; importing it does not load a model.
 The default operation is read-only and offline. Network access requires --download.
+Supports pinned E5, QA and Marian translation manifests.
 """
 from __future__ import annotations
 
@@ -18,6 +19,14 @@ import tempfile
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
+from . import __version__
+
+SUPPORTED_REPOS = {
+    "intfloat/multilingual-e5-base",
+    "deepset/xlm-roberta-base-squad2",
+    "Helsinki-NLP/opus-mt-tr-en",
+}
+
 
 class PreparationError(Exception):
     pass
@@ -31,29 +40,49 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _manifest_path(model="e5"):
+def _manifest_path(model: str = "e5"):
     if model == "e5":
         return files("kaynak_arama").joinpath("model_spec.json")
     if model == "qa":
         return files("kaynak_arama.evidence").joinpath("qa_model_spec.json")
-    raise PreparationError("Model e5 veya qa olmalı.")
+    if model == "translation":
+        return files("kaynak_arama.evidence").joinpath("translation.json")
+    raise PreparationError("Model e5, qa veya translation olmalı.")
 
 
-def _load_spec(path: Path) -> dict:
+def _normalize_entries(spec: dict) -> list[dict]:
+    """Normalize both files-list (E5/QA) and sha256-map (translation) manifests."""
+    if "files" in spec:
+        raw_files = spec.get("files")
+        if not isinstance(raw_files, list) or not raw_files:
+            raise PreparationError("Model dosya manifesti boş veya geçersiz.")
+        return raw_files
+    if "sha256" in spec:
+        mapping = spec.get("sha256")
+        if not isinstance(mapping, dict) or not mapping:
+            raise PreparationError("Model SHA256 manifesti boş veya geçersiz.")
+        return [{"repository_path": name, "sha256": digest, "bytes": None}
+                for name, digest in mapping.items()]
+    raise PreparationError("Model dosya manifesti boş veya geçersiz.")
+
+
+def _load_spec(path: Path, *, allowed_repos: set[str] | None = None) -> dict:
     try:
         spec = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         raise PreparationError(f"Model manifesti okunamadı: {exc}") from exc
     if not isinstance(spec, dict):
         raise PreparationError("Model manifesti JSON nesnesi olmalı.")
-    if spec.get("repo") not in {"intfloat/multilingual-e5-base", "deepset/xlm-roberta-base-squad2"}:
-        raise PreparationError("Bu hazırlayıcı yalnız sabit E5-base ve E03 QA modellerini destekler.")
+    repo = spec.get("repo") or spec.get("model")
+    allowed = SUPPORTED_REPOS if allowed_repos is None else allowed_repos
+    if repo not in allowed:
+        raise PreparationError("Bu hazırlayıcı yalnız sabit E5-base, QA ve Marian modellerini destekler.")
     if not re.fullmatch(r"[a-f0-9]{40}", str(spec.get("revision", ""))):
         raise PreparationError("Model revision'ı tam commit kimliği olmalı.")
-    if not isinstance(spec.get("files"), list) or not spec["files"]:
-        raise PreparationError("Model dosya manifesti boş veya geçersiz.")
+    raw_entries = _normalize_entries(spec)
     seen = set()
-    for entry in spec["files"]:
+    normalized_files = []
+    for entry in raw_entries:
         if not isinstance(entry, dict):
             raise PreparationError("Model dosya kaydı JSON nesnesi olmalı.")
         name = entry.get("repository_path")
@@ -66,10 +95,15 @@ def _load_spec(path: Path) -> dict:
         if not re.fullmatch(r"[a-f0-9]{64}", str(entry.get("sha256", ""))):
             raise PreparationError(f"Dosyanın sabit SHA256 değeri yok: {name}")
         size = entry.get("bytes", entry.get("expected_bytes"))
-        if not isinstance(size, int) or isinstance(size, bool) or size < 0:
+        require_size = "files" in spec
+        if require_size:
+            if not isinstance(size, int) or isinstance(size, bool) or size < 0:
+                raise PreparationError(f"Dosyanın sabit boyutu yok: {name}")
+        elif size is not None and (not isinstance(size, int) or isinstance(size, bool) or size < 0):
             raise PreparationError(f"Dosyanın sabit boyutu yok: {name}")
         seen.add(name)
-    return spec
+        normalized_files.append({**entry, "repository_path": name, "bytes": size})
+    return {**spec, "repo": repo, "files": normalized_files}
 
 
 def _destination(root: Path, name: str) -> Path:
@@ -83,29 +117,33 @@ def _destination(root: Path, name: str) -> Path:
 
 
 def _matches(path: Path, entry: dict) -> bool:
+    if not path.is_file() or path.is_symlink():
+        return False
     size = entry.get("bytes", entry.get("expected_bytes"))
-    return (path.is_file() and path.stat().st_size == size
-            and _sha256(path) == entry["sha256"])
+    if size is not None and path.stat().st_size != size:
+        return False
+    return _sha256(path) == entry["sha256"]
 
 
-def _download(spec: dict, entry: dict, destination: Path) -> int:
+def _download(spec: dict, entry: dict, destination: Path, *, opener=None, timeout: int = 180) -> int:
     name = entry["repository_path"]
     url = (f"https://huggingface.co/{spec['repo']}/resolve/{spec['revision']}/"
            + quote(name, safe="/"))
     destination.parent.mkdir(parents=True, exist_ok=True)
     expected = entry.get("bytes", entry.get("expected_bytes"))
-    request = Request(url, headers={"User-Agent": "kaynak-arama/0.1.0",
-                                   "Accept-Encoding": "identity"})
+    request = Request(url, headers={"User-Agent": f"kaynak-arama/{__version__}",
+                                    "Accept-Encoding": "identity"})
+    open_url = urlopen if opener is None else opener
     temporary = None
     try:
-        with urlopen(request, timeout=30) as source:
+        with open_url(request, timeout=timeout) as source:
             with tempfile.NamedTemporaryFile(prefix=".download-", dir=destination.parent,
                                              delete=False) as output:
                 temporary = Path(output.name)
                 total = 0
                 for block in iter(lambda: source.read(1024 * 1024), b""):
                     total += len(block)
-                    if total > expected:
+                    if expected is not None and total > expected:
                         raise PreparationError(f"İndirilen dosya beklenen boyutu aştı: {name}")
                     output.write(block)
                 output.flush()
@@ -120,9 +158,31 @@ def _download(spec: dict, entry: dict, destination: Path) -> int:
             temporary.unlink(missing_ok=True)
 
 
-def prepare_model(model_dir: str | Path, *, manifest: str | Path | None = None,
-                  download: bool = False, model: str = "e5") -> dict:
+def check_model_presence(model_dir: str | Path, *, model: str = "e5", manifest: str | Path | None = None) -> bool:
+    """Fast model-free presence and size check without hashing."""
     spec = _load_spec(Path(manifest) if manifest is not None else _manifest_path(model))
+    requested = Path(model_dir).expanduser()
+    if requested.is_symlink() or not requested.is_dir():
+        return False
+    root = requested.resolve()
+    for entry in spec["files"]:
+        try:
+            target = _destination(root, entry["repository_path"])
+        except PreparationError:
+            return False
+        if not target.is_file() or target.is_symlink():
+            return False
+        size = entry.get("bytes", entry.get("expected_bytes"))
+        if size is not None and target.stat().st_size != size:
+            return False
+    return True
+
+
+def prepare_model(model_dir: str | Path, *, manifest: str | Path | None = None,
+                  download: bool = False, model: str = "e5",
+                  opener=None, allowed_repos: set[str] | None = None) -> dict:
+    spec = _load_spec(Path(manifest) if manifest is not None else _manifest_path(model),
+                      allowed_repos=allowed_repos)
     requested = Path(model_dir).expanduser()
     if requested.is_symlink():
         raise PreparationError("Model kökü symlink olamaz.")
@@ -138,7 +198,7 @@ def prepare_model(model_dir: str | Path, *, manifest: str | Path | None = None,
             invalid.append(entry["repository_path"])
             continue
         print(f"İndiriliyor: {entry['repository_path']}", file=sys.stderr)
-        downloaded_bytes += _download(spec, entry, destination)
+        downloaded_bytes += _download(spec, entry, destination, opener=opener)
         downloaded.append(entry["repository_path"])
     if invalid:
         raise PreparationError("Eksik veya hash/boyutu uyumsuz dosyalar: " + ", ".join(invalid)
@@ -153,7 +213,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model-dir", required=True, help="Hazırlanacak/doğrulanacak model dizini.")
     parser.add_argument("--manifest", type=Path, help="Sabit model dosya manifesti; varsayılan ürün manifesti.")
-    parser.add_argument("--model", choices=["e5", "qa"], default="e5")
+    parser.add_argument("--model", choices=["e5", "qa", "translation"], default="e5")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--download", action="store_true", help="Eksik/bozuk dosyaları sabit revision'dan edin.")
     mode.add_argument("--verify-only", action="store_true", help="Yalnız yerel doğrulama; varsayılan davranış.")

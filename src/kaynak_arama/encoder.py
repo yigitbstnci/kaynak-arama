@@ -1,12 +1,13 @@
 """Pinned E5 CPU encoder. Heavy libraries load only when encoding is needed."""
 from __future__ import annotations
 
-import hashlib
 import json
 import os
 from pathlib import Path
 
+from .assets import _sha256
 from .errors import SourceSearchError
+from .runtime import configure_torch_threads
 
 
 def pinned_spec():
@@ -42,11 +43,7 @@ class E5Encoder:
             try:
                 if not path.is_file() or path.is_symlink() or path.stat().st_size != expected:
                     raise SourceSearchError("MODEL_NOT_FOUND", "Pinned model file is missing or has the wrong size.")
-                digest = hashlib.sha256()
-                with path.open("rb") as stream:
-                    for block in iter(lambda: stream.read(8 * 1024 * 1024), b""):
-                        digest.update(block)
-                if digest.hexdigest() != entry["sha256"]:
+                if _sha256(path) != entry["sha256"]:
                     raise SourceSearchError("MODEL_LOAD_FAILED", "Pinned model file checksum mismatch.")
             except OSError as exc:
                 raise SourceSearchError("MODEL_NOT_FOUND", "Pinned model file cannot be read.") from exc
@@ -62,7 +59,7 @@ class E5Encoder:
         try:
             import torch
             from transformers import AutoModel, AutoTokenizer
-            torch.set_num_threads(4)
+            configure_torch_threads(torch)
             self.tokenizer = AutoTokenizer.from_pretrained(
                 str(self.model_dir), local_files_only=True, trust_remote_code=False)
             self.model = AutoModel.from_pretrained(
@@ -73,6 +70,10 @@ class E5Encoder:
         except Exception as exc:
             self.model = self.tokenizer = None
             raise SourceSearchError("MODEL_LOAD_FAILED", "Pinned CPU model could not be loaded.") from exc
+
+    def unload(self):
+        self.model = None
+        self.tokenizer = None
 
     def encode(self, texts, role="document"):
         if isinstance(texts, str) or role not in {"document", "query"}:

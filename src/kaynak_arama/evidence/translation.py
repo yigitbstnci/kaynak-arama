@@ -1,23 +1,31 @@
 """Pinned offline Turkish to English query translation."""
-from hashlib import sha256
-import json
+from __future__ import annotations
+
 from pathlib import Path
+
+from kaynak_arama.assets import PreparationError, prepare_model
+from kaynak_arama.runtime import configure_torch_threads
+
 
 class Translator:
     def __init__(self, directory):
-        spec = json.loads(Path(__file__).with_name("translation.json").read_text())
-        for name, digest in spec["sha256"].items():
-            file = Path(directory) / name
-            if file.is_symlink() or sha256(file.read_bytes()).hexdigest() != digest:
-                raise ValueError(f"Translation model checksum failed: {name}")
+        self.directory = Path(directory)
+        if not self.directory.is_dir():
+            raise FileNotFoundError(f"Translation model directory not found: {self.directory}")
+        try:
+            prepare_model(self.directory, model="translation", download=False)
+        except PreparationError as exc:
+            raise ValueError(f"Translation model checksum failed: {exc}") from exc
         import torch
         from transformers import MarianMTModel, MarianTokenizer
-        torch.set_num_threads(4)
+        configure_torch_threads(torch)
         self.torch = torch
-        self.tokenizer = MarianTokenizer.from_pretrained(directory, local_files_only=True)
-        self.model = MarianMTModel.from_pretrained(directory, local_files_only=True, weights_only=True).eval()
+        self.tokenizer = MarianTokenizer.from_pretrained(self.directory, local_files_only=True)
+        self.model = MarianMTModel.from_pretrained(self.directory, local_files_only=True, weights_only=True).eval()
 
     def english(self, text):
+        if self.model is None or self.tokenizer is None:
+            raise RuntimeError("Translation model is unloaded")
         batch = self.tokenizer([text], return_tensors="pt")
         if batch.input_ids.shape[1] > 512:
             raise ValueError("Translation input exceeds 512 tokens")
@@ -28,4 +36,6 @@ class Translator:
             raise ValueError("Empty translation")
         return result
 
-
+    def unload(self):
+        self.model = None
+        self.tokenizer = None

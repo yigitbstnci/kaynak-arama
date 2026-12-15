@@ -104,7 +104,7 @@ def contracts(base=None, *, bundle=False):
             "source_ids": assessment["properties"]["source_ids"]}, ["session_id", "decision", "reason"]),
         "get_search_session": record({"session_id": session_id}),
         "list_search_sessions": record({"limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20}}, [])}
-    inputs["preserve_search"] = record({"query": text, "language": {"enum": ["tr", "en"]}, "as_of": date}, ["query", "language"])
+    inputs["preserve_search"] = record({"query": text, "language": {"enum": ["tr", "en", "auto"], "default": "auto"}, "as_of": date}, ["query"])
     preserve_best = record({**best["properties"], "route": {"enum": ["original", "english"]}, "rank": original["rank"]},
                           [k for k in best["properties"] if k != "source_status"] + ["route", "rank"])
     preserve = record({"schema_version": {"const": "preserve-1"}, "status": {"const": "ok"},

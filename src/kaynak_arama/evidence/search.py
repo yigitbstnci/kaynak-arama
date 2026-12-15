@@ -175,6 +175,14 @@ class E03Search:
         self.index_dir, self.model_dir, self.threshold = index_dir, model_dir, threshold
         self.encoder = encoder
         self.scorer = scorer if scorer is not None else _PinnedQA(qa_model_dir)
+        self._snapshot_cache = service.SnapshotCache()
+
+    def unload(self):
+        self._snapshot_cache.clear()
+        if self.encoder is not None and callable(getattr(self.encoder, "unload", None)):
+            self.encoder.unload()
+        if self.scorer is not None and callable(getattr(self.scorer, "unload", None)):
+            self.scorer.unload()
 
     def search(self, query, *, as_of=None):
         if not isinstance(query, str) or not query.strip():
@@ -185,7 +193,8 @@ class E03Search:
             self.encoder = get_encoder(self.model_dir)
         started = time.perf_counter()
         logger.info("E5 araması başladı")
-        retrieval, snapshot = service.search_with_snapshot(self.index_dir, query, encoder=self.encoder)
+        retrieval, snapshot = service.search_with_snapshot(
+            self.index_dir, query, encoder=self.encoder, snapshot_cache=self._snapshot_cache)
         logger.info("E5 araması tamamlandı (%.3f s), %s aday", time.perf_counter() - started, len(retrieval["results"]))
         if published_snapshot_id(self.index_dir) != retrieval["snapshot_id"]:
             raise SourceSearchError("SNAPSHOT_CHANGED", "Index changed during E03 search; retry the query.", retryable=True)

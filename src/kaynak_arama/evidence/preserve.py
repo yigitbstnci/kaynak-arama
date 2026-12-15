@@ -1,10 +1,34 @@
 """Two-query answer selection with the original abstention decision preserved."""
 from copy import deepcopy
 from math import log2
+import re
 
 from kaynak_arama import service
 from kaynak_arama.errors import SourceSearchError
 from kaynak_arama.index import published_snapshot_id
+
+_TR_CHARS = frozenset("çğıöşüÇĞİÖŞÜ")
+_TR_WORDS = frozenset({
+    "hangi", "nedir", "kimdir", "neden", "nerede", "nasil", "kac", "ne", "zaman",
+    "kim", "icin", "olan", "ve", "ile", "bir", "bu", "gibi", "sonra", "once",
+    "olarak", "gore", "kadar", "mi", "mu", "midir", "mudur", "yilinda", "degil",
+    "nelerdir", "kacinci", "nereden", "nereye", "kimin", "neyi", "neye",
+})
+_EN_WORDS = frozenset({
+    "what", "which", "who", "where", "when", "why", "how", "is", "are", "was",
+    "were", "the", "and", "for", "with", "from", "that", "this", "does", "did",
+    "have", "has", "in", "of", "to", "by", "between", "after", "before", "many",
+})
+
+
+def detect_query_language(query: str) -> str:
+    """Deterministic, offline TR/EN language heuristic for --language auto."""
+    if any(ch in _TR_CHARS for ch in query):
+        return "tr"
+    words = re.findall(r"[a-z]+", query.lower())
+    tr_hits = sum(word in _TR_WORDS for word in words)
+    en_hits = sum(word in _EN_WORDS for word in words)
+    return "tr" if tr_hits > en_hits else "en"
 
 
 class PreserveSearch:
@@ -12,22 +36,34 @@ class PreserveSearch:
         self.engine = engine
         self.translation_dir = translation_dir
         self.translator = translator
+        self._owns_translator = False
 
-    def search(self, query, language, *, as_of=None):
-        if language not in ("tr", "en"):
-            raise SourceSearchError("INVALID_ARGUMENTS", "language must be tr or en.")
+    def unload(self):
+        if self.translator is not None and callable(getattr(self.translator, "unload", None)):
+            self.translator.unload()
+        if self._owns_translator:
+            self.translator = None
+            self._owns_translator = False
+
+    def search(self, query, language="auto", *, as_of=None):
+        if language not in ("tr", "en", "auto"):
+            raise SourceSearchError("INVALID_ARGUMENTS", "language must be tr, en, or auto.")
+        if not isinstance(query, str) or not query.strip():
+            raise SourceSearchError("INVALID_QUERY", "Query must be a non-empty string.")
+        resolved_language = detect_query_language(query) if language == "auto" else language
         original = self.engine.search(query, as_of=as_of)
         searches = {"original": original}
         selected = None
         # Retaining a rejection also avoids an unnecessary translation/model call.
         if original["best_answer"] is not None:
-            if language == "tr":
+            if resolved_language == "tr":
                 if self.translator is None:
                     if not self.translation_dir:
                         raise SourceSearchError("MODEL_NOT_FOUND", "Preserve needs translation_model_dir; see docs/PRESERVE.md.")
                     from .translation import Translator
                     try:
                         self.translator = Translator(self.translation_dir)
+                        self._owns_translator = True
                     except FileNotFoundError as exc:
                         raise SourceSearchError("MODEL_NOT_FOUND", "Missing translation files. Run setup --preserve --download-models.") from exc
                     except (ImportError, OSError, ValueError, RuntimeError) as exc:
@@ -63,7 +99,7 @@ class PreserveSearch:
                     or current["text"][selected["start"]:selected["end"]] != selected["text"]):
                 raise SourceSearchError("SOURCE_UNREADABLE", "Answer source changed. Update the index and retry.")
         return {"schema_version": "preserve-1", "status": "ok", "query": query,
-                "language": language, "as_of": original["as_of"], "snapshot_id": snapshot,
+                "language": resolved_language, "as_of": original["as_of"], "snapshot_id": snapshot,
                 "best_answer": selected, "original_rejected": original["best_answer"] is None,
                 "search_count": len(searches), "searches": searches,
                 "semantic_evidence_verified": False}
