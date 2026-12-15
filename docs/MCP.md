@@ -1,161 +1,113 @@
-# Yerel MCP stdio kullanımı
+# Yerel MCP stdio kullanımı — 0.4.0
 
-MCP adaptörü, CLI ile aynı kaynak arama servisini kullanır. Kurulum ve sabit
-E5-base model hazırlığı için [KURULUM.md](KURULUM.md) uygulanır; arşiv önce
-CLI `index` komutuyla indekslenir. MCP çağrısı model indirmez veya indeksi
-güncellemez. Kaynak değişiklikleri CLI `update` çalıştırıldığında aramaya yansır.
+Kaynak Arama, Model Context Protocol (MCP) üzerinden yerel stdio sunucusu sunar.
+Güncel **`0.4.0`** sunucusu ([evidence/mcp.py](../src/kaynak_arama/evidence/mcp.py))
+sekiz araçla arama, kısa yanıt adayı, geçerlilik tarihi, iki aramalı oturum ve
+Preserve çift dilli aramasını sağlar. Hızlı ajan bağlantısı için
+[AGENT_KURULUM.md](../AGENT_KURULUM.md) rehberini izleyin.
 
-## 1. Sunucuyu başlatma
+## 1. Sunucuyu başlatma (`0.4.0` — önerilen)
 
-Python 3.12 veya 3.13 ortamında kurulu `kaynak-arama-mcp` giriş noktası ile
-`python -m kaynak_arama.mcp_server` aynı adaptörü başlatır. MCP istemcisi bu
-komutu bir alt süreç olarak çalıştırır; sunucu stdin üzerinden istek bekler.
-
-Mac terminalinde, yollar kendi kurulumunuzla değiştirilerek:
+Önce [kurulum](KURULUM.md) ile arşivi indeksleyip `doctor` kontrolünü geçin:
 
 ```sh
-.venv/bin/python -m kaynak_arama.mcp_server --index "/tam/yol/indeks" --model-dir "/tam/yol/sabit-model" --idle-timeout-seconds 300
+python3 calistir.py --json doctor
+python3 calistir.py --json agent-config
 ```
 
-Windows PowerShell'de:
-
-```powershell
-.\.venv\Scripts\python.exe -m kaynak_arama.mcp_server --index "C:\KaynakIndeksi" --model-dir "C:\Modeller\sabit-e5-base" --idle-timeout-seconds 300
-```
-
-Bu komutun tek başına beklemesi normaldir; bir MCP istemcisi bağlanmalıdır.
-Tanı mesajları stderr'e, MCP JSON-RPC mesajları stdout'a gider. Sunucu
-stdout'una başka çıktı yazılmamalıdır. stdin kapanınca sunucu işçiyi kapatıp
-çıkar. Bu kanal ve kapanış düzeni [resmi stdio şartnamesinde](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio)
-tanımlanır.
-
-| Başlangıç seçeneği | Davranış |
-|---|---|
-| `--index` | Zorunlu kalıcı indeks dizini. İndeksin bağlı olduğu arşiv kökü kullanılır. |
-| `--model-dir` | Hazırlanmış sabit E5-base dizini. Verilmezse CLI ile aynı model yolu seçimi uygulanır. |
-| `--idle-timeout-seconds` | Son model işi tamamlandıktan sonra boşta kapanma süresi. Sonlu ve sıfırdan büyük olmalıdır; varsayılan 300 saniye. |
-
-İstemci çalışma dizini farklı olabileceğinden Python, indeks ve model yollarını
-mutlak vermek uygundur. Bir istemcinin yaygın `mcpServers` yapılandırmasına
-eklenecek örnek aşağıdadır; dosya yeri ve alan desteği istemciye bağlıdır.
-Bu belge veya uygulama herhangi bir global istemci ayarını değiştirmez.
+`agent-config` komutu host'un MCP ayarlarına doğrudan eklenebilecek yapılandırmayı üretir:
 
 ```json
 {
   "mcpServers": {
     "kaynak-arama": {
-      "command": "/tam/yol/kaynak-arama/.venv/bin/python",
+      "command": "/tam/yol/kaynak-arama/.venv-e03/bin/python",
       "args": [
-        "-m", "kaynak_arama.mcp_server",
-        "--index", "/tam/yol/indeks",
-        "--model-dir", "/tam/yol/sabit-model"
+        "-B", "-m", "kaynak_arama.evidence.app",
+        "--config", "/tam/yol/kaynak-arama/.kaynak-arama/config.json",
+        "mcp"
       ]
     }
   }
 }
 ```
 
-SDK'nin stdio istemcisi ortam değişkenlerinin tamamını miras almaz.
-`KAYNAK_ARAMA_MODEL_DIR` kullanılacaksa istemci yapılandırmasının açık `env`
-alanıyla aktarılmalıdır. Mutlak `--model-dir` bu aktarımı gerektirmez.
-[Resmi istemci taşıma belgesi](https://py.sdk.modelcontextprotocol.io/client/transports/)
-bu davranışı açıklar.
-
-## 2. İki araç
-
-| Araç | Girdi | Sonuç |
-|---|---|---|
-| `search_sources` | Yalnız boş olmayan `query` metni. | Son indeks snapshot'ından en çok beş farklı dosya; sıra, puan, kaynak kimliği, gerçek kesit, Unicode ofsetleri ve ham bayt hash'i. |
-| `read_source` | Yalnız indekste bilinen `source_id`. | Mevcut kaynak metni ve hash'ler; `current`, `changed` veya `missing` durumu. Model yüklenmez. |
-
-Örnek araç girdileri:
-
-```json
-{"query": "Yerel depolama için hangi veritabanı seçildi?"}
-```
-
-Arama sonucundan alınan gerçek kimlikle:
-
-```json
-{"source_id": "ARAMADAN_GELEN_64_KARAKTERLIK_KIMLIK"}
-```
-
-İkinci örnekteki yer tutucu gerçek bir kaynak kimliği değildir. Araçlar keyfi
-dosya yolu, arşiv kökü, indeks veya model seçeneği kabul etmez. Sunucunun
-bağlı olduğu indeks dışındaki bir kaynağı kimliği biliniyormuş gibi okuyamaz.
-
-`score` doğruluk yüzdesi değildir. Zayıf adaylar yalnız düşük puan nedeniyle
-gizlenmez; arama yanıt üretmez. Kaynak metni değiştiğinde `read_source`, eski
-kesiti doğrulanmış saymak yerine mevcut metni `changed` ile döndürür.
-Silinmiş bilinen dosyada `missing`, null metin ve null güncel hash döner.
-Alanların tam anlamı [ürün sözleşmesinde](URUN_SOZLESMESI.md) tanımlıdır.
-
-Ortak gövde `structuredContent` içinde ve aynı JSON'un `content` metin
-bloğunda bulunur. CLI'nin alan anlamları korunur. Başarı ve ortak hata şemaları
-araçların `outputSchema` birleşiminde yayımlanır. Paket içindeki
-`tool_schemas.json`, `schemas/` altındaki iki girdi, iki çıktı ve hata
-şemasının kopyalarını içerir; şema eşitliği testte denetlenir.
-
-## 3. Hata ve işçi davranışı
-
-Geçerli bir araç çağrısının çalışma hatasında `isError: true` ve şu ortak
-gövde döner:
-
-```json
-{
-  "schema_version": "1.0",
-  "status": "error",
-  "error": {
-    "code": "INDEX_NOT_FOUND",
-    "message": "Index not found; run index first.",
-    "retryable": false
-  }
-}
-```
-
-Boş/yanlış türde sorgu `INVALID_QUERY`, biçimsiz kimlik `INVALID_SOURCE_ID`,
-fazladan araç alanı `INVALID_ARGUMENTS`, indekste olmayan biçimce geçerli kimlik
-`SOURCE_NOT_FOUND` üretir. Eksik model/indeks ve servis hataları da ortak hata
-gövdesini korur. Beklenmeyen hata başarı gibi sunulmaz; ayrıntı stderr'e yazılır.
-Bilinmeyen araç veya bozuk JSON-RPC istek zarfı protokol hatasıdır; araç
-sonucuyla karıştırılmaz. [MCP araç şartnamesi](https://modelcontextprotocol.io/specification/2026-07-28/server/tools)
-bu iki hata yolunu ayırır.
-
-İlk arama ayrı süreçteki işçiyi başlatır. E5 modeli yalnız gerekli olduğunda
-bu süreçte yüklenir; sıcak aramalar aynı işçiyi kullanır. Aktif model isteği
-varken boşta kapanma uygulanmaz. Son model işi tamamlandıktan sonra varsayılan
-300 saniye boşta kalınca işçi kapanır; hafif MCP sunucusu açık kalır. Sonraki
-arama yeni işçi başlatır. `read_source` işçi başlatmaz ve modelin boşta
-zamanlayıcısını uzatmaz.
-
-İşçi sürecinin sonlanması CPU model belleğinin süreçle birlikte bırakılmasını
-sağlar. Gerçek bellek ve yaşam döngüsü kabulü, test kodunun varlığına değil
-süreç/RSS ölçümüne dayanır; kayıtlar [kabul ve teslim planında](KABUL_VE_TESLIM.md)
-izlenir.
-
-## 4. SDK, protokol ve doğrulama
-
-Adaptör resmi Python SDK **`mcp==2.3.0`** üzerine kuruludur; PyPI bu sürümü
-2 Ekim 2026 tarihli kararlı yayın olarak gösterir.
-[Sabit PyPI sürümü](https://pypi.org/project/mcp/2.3.0/)
-
-SDK'nin aynı sürümündeki protokol kaydı modern **2026-07-28** ve önceki
-handshake sürümlerini içerir. Gerçek test istemcisi varsayılan `auto` modunda
-`server/discover` üzerinden 2026-07-28'i, ayrı `legacy` oturumunda
-`initialize` üzerinden 2025-11-25'i doğrular. Gerçek istemcinin seçtiği sürüm
-kayıt ve doğrulama konusudur; farklı bir host'un aynı sürümü kullanacağı
-varsayılmaz. [SDK v2.3.0 protokol kaydı](https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/v2.3.0/src/mcp-types/mcp_types/version.py),
-[resmi sürüm davranışı](https://py.sdk.modelcontextprotocol.io/protocol-versions/)
-
-Depo kökünde:
+Bağımsız giriş noktası olarak `kaynak-arama-e03-mcp` / `python -m kaynak_arama.evidence.mcp`
+de kullanılabilir:
 
 ```sh
-.venv/bin/python -B -m unittest discover -s tests -p test_mcp.py -v
+.venv-e03/bin/python -m kaynak_arama.evidence.mcp \
+  --index "/tam/yol/indeks" \
+  --qa-model-dir "/tam/yol/qa-model" \
+  --model-dir "/tam/yol/e5-model" \
+  --translation-model-dir "/tam/yol/tr-en-model" \
+  --idle-timeout-seconds 300
 ```
 
-Windows'ta Python yolu `.\.venv\Scripts\python.exe` olarak değiştirilir.
-Testler gerçek SDK stdio istemcisiyle araç keşfi, şema ilanı, arama → okuma,
-CLI ile ortak gövde, hata bayrağı, stdout disiplini ve modelsiz kaynak okuma
-akışlarını çalıştırır. Arama fixture encoder kullanır; gerçek E5 kalitesi,
-modelin RAM ölçümü, beş dakikalık gerçek boşta kapanma veya Windows kurulumu
-bu test komutuyla geçmiş sayılmaz. Ayrı ürün kabul kanıtları gerekir.
+| Başlangıç seçeneği | Davranış |
+|---|---|
+| `--index` | Zorunlu kalıcı indeks dizini (`app mcp` bunu `config.json`'dan okur). |
+| `--qa-model-dir` | Sabit XLM-R QA modeli dizini. |
+| `--model-dir` | Sabit E5-base dizini (verilmezse `KAYNAK_ARAMA_MODEL_DIR` veya varsayılan önbellek). |
+| `--translation-model-dir` | İsteğe bağlı Preserve Marian çeviri modeli dizini. |
+| `--idle-timeout-seconds` | Son model çağrısından sonra yüklü E5/QA/Marian modellerinin bellek referanslarını boşaltma süresi (varsayılan `300` sn; `0` ile kapatılır). |
+
+Tanı mesajları `stderr`'e, MCP JSON-RPC mesajları `stdout`'a yazılır. `stdin`
+kapanınca sunucu temiz şekilde çıkar.
+
+## 2. Sekiz MCP aracı (`0.4.0`)
+
+Tüm giriş/çıkış JSON Schema Draft 2020-12 tanımları [schemas/e03/tools.json](../schemas/e03/tools.json)
+içindedir.
+
+| Araç | Model yükler mi? | İşlev |
+|---|---|---|
+| `start_search` | Evet (E5 + QA) | Standart aramada başlangıç noktası; en fazla 2 aramalı oturum açar, `as_of` tarihini değerlendirir. |
+| `continue_search` | Evet (E5 + QA) | Doğrulanmış literal alıntılı `bridge` (`entity` + `missing_information`) ile en fazla tek ek arama yapar. |
+| `finish_search` | Hayır | Host LLM değerlendirmesini (`sufficient`/`insufficient`/`uncertain`) ve gerekçesini oturuma kaydeder. |
+| `get_search_session` | Hayır | Oturumun sorgularını, alıntılarını, okumalarını ve durma nedenini okur. |
+| `list_search_sessions` | Hayır | Timeout veya kesinti sonrası son oturumları ve `pending`/`failed` durumlarını listeler. |
+| `search_sources` | Evet (E5 + QA) | Oturumsuz tek arama yapar; ilk 5 dosya, alıntılar, geçerlilik ve `best_answer` döndürür. |
+| `preserve_search` | Evet (E5 + QA + Marian) | [Preserve](PRESERVE.md): özgün ret kararını korur; `language` (`tr`, `en` veya `auto`) ile çift dilli yeniden sıralama yapar. |
+| `read_source` | Hayır | Bilinen `source_id` için güncel dosyayı okur (`current`/`changed`/`missing`); `session_id` verilirse kanıt günlüğüne işler. |
+
+Araç çağrıları model erişimini seri kilitle yürütür; modelsiz okuma/günlük araçları
+(`read_source`, `get_search_session`, `list_search_sessions`) model yüklemez ve
+boşta kalma zamanlayıcısını sıfırlamaz.
+
+## 3. Hata ve boşta bellek davranışı
+
+Geçerli bir araç çağrısının çalışma hatasında `isError: true` ve ortak hata gövdesi
+döner (`INVALID_ARGUMENTS`, `INVALID_QUERY`, `INVALID_SOURCE_ID`, `SOURCE_NOT_FOUND`,
+`INDEX_NOT_FOUND`, `SNAPSHOT_CHANGED`, `INVALID_BRIDGE`, `SESSION_FINISHED`,
+`MODEL_NOT_FOUND` vb.). Çıktılar hem `structuredContent` hem de metin `content`
+bloğunda birebir aynı JSON olarak sunulur.
+
+İlk model çağrısı E5 ve QA'yı (ve Preserve'de gerekirse Marian'ı) tembel yükler;
+ardışık sıcak aramalar aynı yüklü modelleri kullanır. `--idle-timeout-seconds`
+süresi boyunca yeni model çağrısı gelmezse sunucu modellerin bellek referanslarını
+serbest bırakır ve hafif MCP süreci açık kalır; sonraki arama modelleri yeniden yükler.
+
+## 4. Çekirdek 2 araçlı MCP sunucusu (`v1.0` sözleşme)
+
+Yalnızca E5 dosya sıralaması (`search_sources`) ve `read_source` gerektiren hafif
+entegrasyonlar için `0.2.0` çekirdek sunucusu (`kaynak-arama-mcp` /
+`python -m kaynak_arama.mcp_server`) ayrı bir işçi süreci ([worker.py](../src/kaynak_arama/worker.py))
+ve `1.0` şemalarıyla ([schemas/README.md](../schemas/README.md)) korunur:
+
+```sh
+.venv-e03/bin/python -m kaynak_arama.mcp_server --index "/tam/yol/indeks" --model-dir "/tam/yol/e5-model" --idle-timeout-seconds 300
+```
+
+## 5. SDK, protokol ve doğrulama
+
+Adaptörler resmi Python SDK **`mcp==2.3.0`** (modern `2026-07-28` ve `2025-11-25`
+el sıkışmaları) üzerine kuruludur. MCP testleri:
+
+```sh
+PYTHONPATH=src:.:tests .venv-e03/bin/python -B -m unittest discover -s tests -p "test_*mcp*.py" -v
+PYTHONPATH=src:.:tests .venv-e03/bin/python -B -m unittest discover -s tests -p "test_context_transport.py" -v
+```
+
+Gerçek kurulu CLI/MCP eşitlik doğrulaması [BAGLAMLI_ARAMA_DOGRULAMA.md](BAGLAMLI_ARAMA_DOGRULAMA.md)
+ve [DOGRULAMA_MCP.md](DOGRULAMA_MCP.md) kayıtlarındadır.

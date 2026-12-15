@@ -1,0 +1,139 @@
+"""Configuration persistence, setup and model-free health checks for E03/0.4.0."""
+from __future__ import annotations
+
+import hashlib
+from importlib import metadata, resources
+import json
+import os
+from pathlib import Path
+import tempfile
+
+from kaynak_arama import __version__, service
+from kaynak_arama.assets import PreparationError, check_model_presence, _load_spec, _manifest_path, prepare_model
+from kaynak_arama.errors import SourceSearchError
+from kaynak_arama.index import read_snapshot
+
+
+class SetupError(ValueError):
+    pass
+
+
+def config_path(value=None):
+    return Path(value or os.environ.get("KAYNAK_ARAMA_CONFIG") or Path.cwd() / ".kaynak-arama" / "config.json").expanduser().resolve()
+
+
+def load_config(path):
+    try:
+        config = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError) as error:
+        raise SetupError("Kurulum dosyası okunamadı. Önce kurulum.py çalıştırın veya --config ile doğru yolu verin. Dosya bozuksa silmeden config.eski.json olarak yeniden adlandırıp aynı kurulum komutunu tekrarlayın.") from error
+    if not isinstance(config, dict):
+        raise SetupError("Kurulum dosyası bir JSON nesnesi olmalı. Dosyayı silmeden config.eski.json olarak yeniden adlandırıp aynı kurulum komutunu tekrarlayın.")
+    required = ("archive_root", "index_dir", "e5_model_dir", "qa_model_dir")
+    if "translation_model_dir" in config:
+        required += ("translation_model_dir",)
+    if config.get("schema_version") != 1 or any(not isinstance(config.get(key), str) or not Path(config[key]).is_absolute() for key in required):
+        raise SetupError("Kurulum dosyasının sürümü veya mutlak yolları geçersiz. Dosyayı silmeden config.eski.json olarak yeniden adlandırıp aynı kurulum komutunu tekrarlayın.")
+    return config
+
+
+def save_config(path, config):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=path.parent, delete=False) as stream:
+        temporary = Path(stream.name)
+        json.dump(config, stream, ensure_ascii=False, indent=2)
+        stream.write("\n")
+    try:
+        os.replace(temporary, path)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+
+def setup(path, *, archive=None, demo=False, download=False, e5_model_dir=None, qa_model_dir=None,
+          reconfigure=False, preserve=False, prepare_fn=None, build_index_fn=None):
+    path = config_path(path)
+    data = path.parent
+    previous = load_config(path) if path.exists() else None
+    if demo:
+        if archive:
+            raise SetupError("--demo ve --archive birlikte kullanılamaz.")
+        archive = data / "demo"
+        archive.mkdir(parents=True, exist_ok=True)
+        for source in resources.files("kaynak_arama").joinpath("examples").iterdir():
+            if source.is_file():
+                target = archive / source.name
+                payload = source.read_bytes()
+                if target.exists() and target.read_bytes() != payload:
+                    raise SetupError(f"Değiştirilmiş demo dosyası korunuyor: {target}")
+                target.write_bytes(payload)
+    elif archive is None:
+        if path.exists():
+            archive = load_config(path)["archive_root"]
+        else:
+            raise SetupError("--archive ile metin arşivini seçin veya --demo kullanın.")
+    from kaynak_arama.sources import archive_root
+    root = archive_root(archive)
+    if previous is not None and not reconfigure and previous["archive_root"] != str(root):
+        raise SetupError("Mevcut arşiv farklı. Değiştirmek için setup --reconfigure kullanın; eski indeks korunur.")
+    prepare = prepare_model if prepare_fn is None else prepare_fn
+    build_index = service.build_index if build_index_fn is None else build_index_fn
+    models = {}
+    for model, requested in (("e5", e5_model_dir), ("qa", qa_model_dir)):
+        spec = _load_spec(_manifest_path(model))
+        existing = previous.get(f"{model}_model_dir") if previous is not None else None
+        destination = Path(requested or existing).expanduser().resolve() if requested or existing else data / "models" / f"{model}-{spec['revision']}"
+        # Reuse is limited to an explicit directory; old environments are never referenced.
+        models[model] = prepare(destination, download=download, model=model)
+    index = data / "indexes" / hashlib.sha256(str(root).encode()).hexdigest()[:16]
+    config = {"schema_version": 1, "product_version": __version__, "mode": "e03",
+              "archive_root": str(root), "index_dir": str(index),
+              "e5_model_dir": models["e5"]["model_dir"], "qa_model_dir": models["qa"]["model_dir"]}
+    if previous and previous.get("translation_model_dir"):
+        config["translation_model_dir"] = previous["translation_model_dir"]
+    if preserve:
+        from .fetch_translation import download as prepare_translation
+        directory = Path(config.get("translation_model_dir", data / "models" / "tr-en"))
+        prepare_translation(directory, offline=not download)
+        config["translation_model_dir"] = str(directory)
+    built = build_index(root, index, model_dir=config["e5_model_dir"])
+    if path.exists():
+        old = load_config(path)
+        if old != config:
+            backup = data / "previous-configs" / f"{hashlib.sha256(json.dumps(old, sort_keys=True).encode()).hexdigest()[:16]}.json"
+            save_config(backup, old)
+    save_config(path, config)
+    return {"status": "ready", "config": str(path), "archive_root": str(root), "index": built,
+            "models": models, "model_loaded": "E5 for indexing; QA remains lazy"}
+
+
+def doctor(path, *, verify_models=False):
+    checks = []
+    for name in ("kaynak-arama", "mcp", "torch", "transformers", "sentencepiece", "protobuf"):
+        try:
+            checks.append({"name": name, "status": "ok", "version": metadata.version(name)})
+        except metadata.PackageNotFoundError:
+            checks.append({"name": name, "status": "missing"})
+    try:
+        config = load_config(path)
+        checks.append({"name": "archive", "status": "ok" if Path(config["archive_root"]).is_dir() else "missing"})
+        for model in ("e5", "qa"):
+            directory = Path(config[f"{model}_model_dir"])
+            present = check_model_presence(directory, model=model)
+            if verify_models:
+                prepare_model(directory, model=model)
+            checks.append({"name": model, "status": "ok" if present else "missing", "sha256_verified": bool(verify_models)})
+        if "translation_model_dir" in config:
+            directory = Path(config["translation_model_dir"])
+            present = check_model_presence(directory, model="translation")
+            if verify_models:
+                prepare_model(directory, model="translation")
+            checks.append({"name": "translation", "status": "ok" if present else "missing", "sha256_verified": bool(verify_models)})
+        snapshot = read_snapshot(config["index_dir"])
+        if snapshot["state"]["archive_root"] != config["archive_root"]:
+            raise SetupError("İndeks farklı bir arşive bağlı; setup komutunu yeniden çalıştırın.")
+        checks.append({"name": "index", "status": "ok", "documents": len(snapshot["documents"])})
+    except (SetupError, PreparationError, SourceSearchError, OSError) as error:
+        checks.append({"name": "configuration", "status": "missing", "message": str(error)})
+    return {"status": "ready" if all(item["status"] == "ok" for item in checks) else "setup_required",
+            "config": str(path), "checks": checks, "model_loaded": False}

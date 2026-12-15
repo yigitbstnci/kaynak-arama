@@ -1,169 +1,150 @@
-# Mimari ve sınırlar — 0.2.0
+# Mimari ve sınırlar — 0.4.0
 
-Kaynak Arama, yerel Türkçe/İngilizce `.md` ve `.txt` arşivinde ilgili en çok
-beş farklı dosyayı bulur. Kalıcı indeksi, gerçek kaynak kesitini ve kaynak
-okumayı sağlar. Kaynaklardan nihai cevap üretme işi çağıran ajan/LLM'dedir.
-Kurulum için [KURULUM.md](KURULUM.md), MCP bağlantısı için [MCP.md](MCP.md),
-alanların kesin anlamı için [ürün sözleşmesi](URUN_SOZLESMESI.md) kullanılır.
+Kaynak Arama, yerel Türkçe/İngilizce `.md` ve `.txt` arşivlerinde anlam benzerliğine
+göre ilgili en çok beş farklı dosyayı bulur, XLM-RoBERTa QA modeliyle kısa yanıt adayı
+seçer, isteğe bağlı geçerlilik tarihlerini değerlendirir ve dil modeli (host LLM) ile
+sınırlı ikinci arama oturumları yürütür. İsteğe bağlı `preserve-search` aracı, Türkçe
+sorgularda özgün ret kararını koruyarak yerel Marian çevirisiyle çift dilli arama yapar.
+
+Hızlı kurulum için [README.md](../README.md), teknik paket/CLI ayrıntıları için
+[KURULUM.md](KURULUM.md), MCP bağlantısı için [MCP.md](MCP.md) ve
+[AGENT_KURULUM.md](../AGENT_KURULUM.md), bağlam/tarih kuralları için
+[BAGLAMLI_ARAMA.md](BAGLAMLI_ARAMA.md), temel çekirdek sözleşmesi için
+[URUN_SOZLESMESI.md](URUN_SOZLESMESI.md) kullanılır.
 
 ## Akış ve modüller
 
 ```mermaid
 flowchart LR
-    CLI[CLI] --> S[Ortak servis]
-    HOST[Ajan / host LLM] -->|yerel stdio| MCP[Hafif MCP süreci]
-    MCP -->|search_sources| W[Ayrı arama işçisi]
-    W -->|search_sources| S
-    MCP -->|read_source| S
-    S --> DB[(SQLite snapshot)]
-    S --> A[Yerel arşiv]
-    S -->|index / update / search için gerektiğinde| E[E5-base CPU]
+    USER[CLI / calistir.py] --> APP[evidence/app.py]
+    HOST[Ajan / host LLM] -->|yerel stdio MCP| EMCP[evidence/mcp.py — 8 araç]
+    APP --> E03[evidence/search.py]
+    EMCP --> E03
+    EMCP --> SESS[evidence/sessions.py]
+    EMCP --> PRES[evidence/preserve.py]
+    APP --> SESS
+    APP --> PRES
+    E03 --> SVC[service.py — çekirdek arama]
+    E03 --> QA[evidence/qa.py — XLM-R QA]
+    PRES --> E03
+    PRES --> TR[evidence/translation.py — Marian TR->EN]
+    SVC --> IDX[(SQLite snapshot — index.py)]
+    SVC --> E5[encoder.py — E5-base CPU]
+    SESS --> SDB[(sessions.sqlite3)]
+    CORECLI[kaynak-arama / mcp_server.py] --> SVC
 ```
 
-Şema çağrı yönlerini gösterir. Aynı servis kodu CLI sürecinde, arama işçisinde
-ve modelsiz okuma yapan MCP sürecinde kullanılır; adaptörler ayrı sıralayıcı
-uygulamaz. `read_source` model yoluna girmez.
+### Çekirdek katmanı (`src/kaynak_arama/`)
 
 | Modül | Sorumluluk |
 |---|---|
-| [cli.py](../src/kaynak_arama/cli.py), [mcp_server.py](../src/kaynak_arama/mcp_server.py) | Komut/araç girdisi, JSON ve hata taşıması; MCP stdout'unu protokol için temiz tutma. |
-| [service.py](../src/kaynak_arama/service.py) | Ortak `build_index`, `update_index`, `search_sources`, `read_source` API'si; dosya düzeyinde sıralama ve kaynak okuma. |
-| [sources.py](../src/kaynak_arama/sources.py) | Arşiv sınırı, UTF-8 ham bayt okuma, SHA256, Unicode kesit ve parçalama. |
-| [index.py](../src/kaynak_arama/index.py) | SQLite snapshot'ı, temsil/şema bütünlüğü, tek yazarlı atomik güncelleme ve parça vektörü cache'i. |
-| [encoder.py](../src/kaynak_arama/encoder.py) | Sabit dosya hash'leri doğrulanan E5-base; CPU/FP32, 768 boyut, maskeli mean pooling ve L2 normalizasyon. Sorguya `query: `, parçaya `passage: ` öneki bir kez eklenir. |
-| [worker.py](../src/kaynak_arama/worker.py) | MCP aramaları için tembel model yükleme, aynı işçiyi yeniden kullanma, seri istekler ve boşta kapanma. |
+| [service.py](../src/kaynak_arama/service.py) | Ortak `build_index`, `update_index`, `search_sources`, `search_with_snapshot`, `read_source` API'si; vektörleştirilmiş kosinüs skorlaması ve dosya sıralaması. |
+| [index.py](../src/kaynak_arama/index.py) | Biçim 2 SQLite snapshot'ı, temsil/bağlam/metadata bütünlüğü, atomik güncelleme, parça vektör önbelleği ve doğrulanmış bellek içi snapshot önbelleği. |
+| [sources.py](../src/kaynak_arama/sources.py), [chunking.py](../src/kaynak_arama/chunking.py), [source_metadata.py](../src/kaynak_arama/source_metadata.py) | Arşiv sınırı, ham UTF-8 okuma/SHA256, 60/12 sözcük + Markdown başlık/paragraf parçalama, YAML frontmatter ve `.kaynak-arama-metadata.json` geçerlilik kuralları. |
+| [encoder.py](../src/kaynak_arama/encoder.py), [assets.py](../src/kaynak_arama/assets.py), [runtime.py](../src/kaynak_arama/runtime.py) | Sabit dosya hash doğrulamalı E5-base CPU kodlayıcı, ortak model indirme/doğrulama motoru (`e5`, `qa`, `translation`) ve merkezi CPU thread yapılandırması. |
+| [cli.py](../src/kaynak_arama/cli.py), [mcp_server.py](../src/kaynak_arama/mcp_server.py), [worker.py](../src/kaynak_arama/worker.py) | Yalnız E5 çekirdek CLI'si (`v1.0` sözleşme) ve 2 araçlı boşta kapanan işçili çekirdek MCP sunucusu. |
 
-Parçalar varsayılan olarak **60 sözcük / 12 örtüşme** ile oluşturulur.
-Dosyanın en yüksek parça puanı dosya puanıdır; eşit parçada küçük başlangıç
-ofseti, eşit dosya puanında POSIX göreli yolun Unicode sırası seçilir.
-Kesit en fazla **600 Unicode kod noktasıdır**. Tasarım gerekçeleri
-[ADR 001](ADR_001_CEKIRDEK.md) ve [ADR 002](ADR_002_ISCI.md) içindedir.
+### Kanıt, oturum ve Preserve katmanı (`src/kaynak_arama/evidence/`)
+
+| Modül | Sorumluluk |
+|---|---|
+| [app.py](../src/kaynak_arama/evidence/app.py), [config.py](../src/kaynak_arama/evidence/config.py), [formatting.py](../src/kaynak_arama/evidence/formatting.py), [integrations.py](../src/kaynak_arama/evidence/integrations.py) | `calistir.py` / `kaynak-arama-e03` CLI akışı, `setup`/`doctor`, terminal çıktısı, `agent-config` ve proje içi skill kurulumu. |
+| [search.py](../src/kaynak_arama/evidence/search.py), [qa.py](../src/kaynak_arama/evidence/qa.py) | `E03Search` (E5 sıralama + XLM-R tam metin örtüşen pencere QA yanıt seçimi), alıntı/ofset/hash doğrulaması ve tarihsel geçerlilik işaretlemesi. |
+| [sessions.py](../src/kaynak_arama/evidence/sessions.py) | Host LLM güdümlü en fazla 2 aramalı oturumlar, literal alıntılı `bridge` doğrulaması ve kalıcı `sessions.sqlite3` günlüğü. |
+| [preserve.py](../src/kaynak_arama/evidence/preserve.py), [translation.py](../src/kaynak_arama/evidence/translation.py), [fetch_translation.py](../src/kaynak_arama/evidence/fetch_translation.py) | Özgün ret kararını koruyan çift dilli `preserve-search`, yerel Marian (`Helsinki-NLP/opus-mt-tr-en`) çevirisi ve sıra cezalı aday yeniden sıralaması. |
+| [mcp.py](../src/kaynak_arama/evidence/mcp.py), [contracts.py](../src/kaynak_arama/evidence/contracts.py) | 8 araçlı `0.4.0` stdio MCP sunucusu, boşta model bırakma (`--idle-timeout-seconds`) ve JSON Schema Draft 2020-12 sözleşmeleri. |
+
+Parçalar varsayılan olarak **60 sözcük / 12 örtüşme** ile oluşturulur; Markdown
+başlık zinciri arama temsiline eklenir ama alıntı metnine katılmaz. Dosyanın en yüksek
+parça puanı dosya puanıdır; eşit parçada küçük başlangıç ofseti, eşit dosya puanında
+POSIX göreli yolun Unicode sırası seçilir. Kesit en fazla **600 Unicode kod noktasıdır**.
+Çekirdek tasarım gerekçeleri [ADR 001](ADR_001_CEKIRDEK.md) ve
+[ADR 002](ADR_002_ISCI.md), `0.4.0` bağlam/oturum kuralları
+[BAGLAMLI_ARAMA.md](BAGLAMLI_ARAMA.md), Preserve tasarımı [PRESERVE.md](PRESERVE.md)
+içindedir.
 
 ## Ortak API örneği
 
-Örnek, daha önce CLI veya `build_index` ile oluşturulmuş bir indeks ve
-önceden hazırlanmış yerel model kullanır. Yollar örnektir; bu kod
-çalıştırılmış demo kaydı değildir.
+Örnek, daha önce `kurulum.py` veya `build_index` ile oluşturulmuş bir indeks ve
+hazırlanmış yerel modelleri kullanır. Yollar örnektir.
 
 ```python
-from kaynak_arama.service import search_sources, read_source
+from kaynak_arama.evidence.search import E03Search
+from kaynak_arama.service import read_source
 
-found = search_sources(
+engine = E03Search(
     "/tam/yol/indeks",
-    "Yerel depolama için hangi veritabanı seçildi?",
+    "/tam/yol/sabit-qa-modeli",
     model_dir="/tam/yol/sabit-e5-base",
 )
+found = engine.search("Yerel depolama için hangi veritabanı seçildi?")
 if found["results"]:
     source = read_source("/tam/yol/indeks", found["results"][0]["source_id"])
-    print(source["status"], source["text"])
+    print(source["status"], found["best_answer"])
 ```
 
-Doğrudan Python `search_sources` çağrısı kendi başına MCP işçi yaşam döngüsü
-kurmaz. MCP oturumundaki model yeniden kullanımı `WorkerManager` tarafından
-sağlanır. İstemcinin araç yapılandırması [MCP rehberindedir](MCP.md); ajanın
-hangi aracı seçeceği host'un yönergesine ve akışına bağlıdır.
+Yalnız E5 çekirdek araması için `from kaynak_arama.service import search_sources`
+doğrudan kullanılabilir.
 
-## Yerel çalışma ve güncelleme
+## Yerel çalışma, güncellik ve sınırlar
 
-Bağımlılıklar ve sabit model dosyaları hazır olduğunda indeksleme, güncelleme,
-arama ve okuma yerel CPU üzerinde çalışır; arama sırasında model indirilmez.
-Paket kurulumu ve `tools/prepare_model.py --download` ayrı edinme adımlarıdır;
-indirme açıkça ağ kullanır. `--verify-only` yerel dosyaları doğrular.
-LLM'nin çalıştığı yer ve kaynağı başka bir sağlayıcıya gönderip göndermemesi
-seçilen host'a bağlıdır; yerel retrieval host LLM'nin de çevrimdışı çalıştığını
-garanti etmez.
+Bağımlılıklar ve sabit model dosyaları hazır olduğunda indeksleme, güncelleme, arama,
+kısa yanıt seçimi, çeviri ve kaynak okuma tamamen yerel CPU üzerinde çalışır; arama
+sırasında ağa bağlanılmaz. Host LLM kullanılıyorsa araçtan dönen alıntıların ve
+dosya yollarının hangi sağlayıcıya gönderileceği seçilen host'a bağlıdır.
 
-Bir indeks tek yapılandırılmış arşiv köküne bağlıdır. Yalnız UTF-8 `.md/.txt`
-dosyaları taranır; PDF/web alımı, otomatik OCR ve dosya izleyicisi yoktur.
-Gizli yollar, symlink/junction ve yapılandırılmış indeks ağacı dışlanır;
-kök dışına okuma engellenir. Desteklenmeyen kodlama/okuma hatası açık hata
-üretir. Kaynak baytları, CRLF ve BOM dahil dönüştürülmez; ofsetler sıfır
-tabanlı Unicode kod noktalarıdır: `text[start:end] == excerpt`.
-
-Kullanıcı dosya ekledikten, değiştirdikten, sildikten veya yeniden
-adlandırdıktan sonra **`update` çalıştırır**. Arama son tamamlanmış
-snapshot'ı kullanır; her aramada bütün kaynakların güncelliğini taramaz.
-Güncelleme tek transaction ile yayımlanır; hata/kesilme önceki geçerli
-snapshot'ı korur. Aynı indeksin ikinci yazarı `INDEX_BUSY` alabilir.
-Arşiv kökü/model/temsil uyumsuzluğu açık yeniden indeksleme gerektirir.
-
-`source_id`, göreli yolun UTF-8 SHA256'sıdır. Aynı yoldaki içerik değişikliği
-kimliği korur; yeniden adlandırma yeni kimlik üretir. `read_source` mevcut
-dosyayı modeli yüklemeden okur: hash eşitse `current`, farklıysa **mevcut
-metin ve iki hash ile `changed`**, silinmişse null metin/güncel hash ile
-`missing` döner. Değişmiş metin eski arama kesitini doğrulamaz; güncel arama
-sonucu için `update` gerekir.
-
-## Model, işçi ve cache maliyeti
-
-E5 girdisinin üst sınırı önek ve özel token'lar dahil **512 token**dır.
-60 sözcük her metinde 512 token'ın altında kalma garantisi vermez; uzun
-sorgu/parça kırpılabilir. Gerçek kırpılma sayısı indeks özetinde, sorgu
-kırpılması yanıttaki uyarılarda görünür olur.
-
-Her MCP sunucusu kendi tek arama işçisini oluşturur; aramalar kilitle
-sıralanır. İlk gerekli arama modeli yükler, sıcak aramalar aynı çocuğu
-kullanır. Etkin/kuyrukta kabul edilmiş istek varken boşta kapanmaz.
-Varsayılan **300 saniye** boşta kalınca ağır çocuk kapanır, hafif MCP süreci
-açık kalır; sonraki arama modeli yeniden yükler. `read_source` bu işçiyi
-başlatmaz veya boşta süresini uzatmaz. Birden fazla MCP sunucusu açılması
-birden fazla model süreci oluşturabilir; süreçler arasında global model
-paylaşımı uygulanmaz. Gerçek 300 saniye kanıtı [MCP doğrulamasındadır](DOGRULAMA_MCP.md).
-
-SQLite indeksi kaynak metnini, parça eşlemesini, model/ayar kimliğini ve
-vektörleri tutar. Cache anahtarı temsil ve parçanın tam özgün metnine
-bağlıdır; değişmeyen parçalar yeniden kodlanmaz. Tek 768 boyutlu float32
-vektörün ham payload'u **3.072 bayttır**; SQLite, kaynak metni ve metaveri
-boyutu buna eklenir. Arama her çağrıda snapshot'ı okur/doğrular ve bütün
-indeksli parçaları puanlar. Modelsiz `read_source` da indeks bütünlüğü için
-vektör BLOB checksum'larını denetler; model yüklenmemesi sıfır dosya/CPU
-maliyeti anlamına gelmez. Soğuk CLI süreçleri MCP'nin sıcak işçisini kullanmaz.
-
-Bu tasarım açıklaması RAM/gecikme veya ekonomik üstünlük ölçümü değildir.
-[Gerçek maliyet sonucu](MALIYET_SONUCLARI.md) ve
-[gerçek ajan demosu](AJAN_DEMOSU.md) ayrı kanıtlarla raporlanır;
-[maliyet protokolü](MALIYET_PROTOKOLU.md) sonuçların yerine geçmez.
+- **Kaynak sınırı:** Yalnız UTF-8 `.md` ve `.txt` dosyaları taranır. PDF, Word,
+  web sayfası, OCR ve arka planda dosya izleme yoktur. Gizli yollar, symlink/junction
+  ve indeks dizini dışlanır; kök dışına okuma engellenir.
+- **Manuel güncelleme:** Dosya eklendiğinde, değiştiğinde, silindiğinde veya yeniden
+  adlandırıldığında `update` çalıştırılır. `read_source` modeli yüklemeden mevcut
+  dosyayı okur ve indeks hash'ine göre `current`, `changed` veya `missing` döndürür.
+- **Geçerlilik metadata'sı:** `validity.status` (`active`, `future`, `expired`,
+  `superseded`, `unknown`) belgede veya `.kaynak-arama-metadata.json` yan dosyasında
+  beyan edilen tarihlere dayanır; `semantic_validity_verified` daima `false`'tur.
+  Tarih seçimi (`--as-of`) eski dosya sürümlerini geri getirmez; çelişen notlarda
+  otomatik doğruluk kararı vermez.
+- **Token ve bellek sınırları:** E5 girdisi önek dahil 512 token, XLM-R QA penceresi
+  384 token (stride 128, max answer 30 token), Marian çeviri girdisi 512 token ile
+  sınırlıdır. `0.4.0` MCP sunucusu modelleri ilk aramada tembel yükler;
+  `--idle-timeout-seconds` (varsayılan `300` sn) boyunca model kullanan çağrı gelmezse
+  yüklü modellerin bellek referansları serbest bırakılır.
+- **CPU thread ayarı:** `KAYNAK_ARAMA_THREADS` ortam değişkeni (varsayılan `4`) E5,
+  QA ve Marian çıkarımında ortak PyTorch thread sayısını belirler.
 
 ## Skor, kalite ve platform kapsamı
 
-Varsayılan `weak_threshold=None` olduğundan yeni indekste `match_status`
-**`uncalibrated`** olur. Kaydedilmiş bir eşik verilirse `score < t` → `weak`,
-diğer sonuçlar `candidate` olur; düşük puan tek başına adayı gizlemez.
-Puan doğruluk olasılığı/yüzdesi, `candidate` de doğru cevap garantisi değildir.
-P05'in dev'de seçilmiş eşiği standart kurulumun varsayılanına otomatik taşınmaz.
-
-[Kalite koşusunda](KALITE_SONUCLARI.md) 480 karışık XQuAD dosyasında 60 farklı
-pozitif sorgunun 60'ında ilk beşte bilinen geçerli kaynak bulundu; hedef en az
-54/60'tı. Aynı dil/diller arası isabetler ve 240/235 kaynaklı tarihsel panel
-ayrı raporlanır. Veri ve eski sonuçlar önceden görülmüştür; yeni kör/bağımsız
-test veya kişisel arşiv başarısı iddiası yoktur. Çeviriler aynı soru ailelerini
-paylaşır, bilinen pozitifler eksiksiz ilgililik yargısı değildir. Karışık dev
-eşiği tarihsel diller arası pozitiflerin 45/60'ını weak işaretlemiştir; adaylar
-korundu. Kontrollü makale çıkarma doğal cevapsızlığın kanıtı değildir.
-
-[Gerçek temiz kurulumlar](PLATFORM_DOGRULAMA.md), **Mac ARM64 / Python 3.13.0**
-ve **Windows x64 / Python 3.13.17** üzerinde 114'er kontrolle kaydedilmiştir.
-Python paket aralığı [pyproject.toml](../pyproject.toml) içinde `>=3.12,<3.14`
-olarak tanımlıdır; **Python 3.12 için gerçek temiz kurulum kanıtı yoktur**.
-Linux için gerçek ürün/platform kabulü yapılmış sayılmaz; ilk sürüm hedefleri
-Mac ARM64 ve Windows x64'tür. Kalite ve platform kayıtları K20/K21 veya tüm
-[K01–K22 teslim kapılarının](KABUL_VE_TESLIM.md) tamamlandığı anlamına gelmez.
+- **E5 dosya sıralaması ([KALITE_SONUCLARI.md](KALITE_SONUCLARI.md)):** 480 karışık
+  XQuAD dosyasında 60 final sorusunun **60/60'ında (%100)** bilinen kaynak ilk 5'te
+  bulundu (hedef ≥54/60); 240/235 kaynaklı 4 yönlü tarihsel panelde **120/120 (%100)**.
+  Yeni indekste `weak_threshold=None` (`match_status: uncalibrated`) varsayılandır;
+  puanlar doğruluk olasılığı değildir ve düşük puanlı adaylar gizlenmez.
+- **XLM-R kısa yanıt ve Preserve ([PROJE.md](PROJE.md), [PRESERVE.md](PRESERVE.md)):**
+  Aynı 60 final sorusunda standart E03 birebir eşleşme **38/60 (%63,3)** (ek anlam
+  incelemesi **48/60**), Preserve **39/60 (%65,0)**; ek 60 Türkçe soruda Preserve
+  birebir eşleşmeyi **14 → 20/60**'a taşıdı. Tüm XQuAD verisi önceden görülmüştür;
+  kişisel arşiv başarısına doğrudan genellenmez.
+- **Platform ve maliyet:** `0.2.0` E5 çekirdek maliyeti
+  [MALIYET_SONUCLARI.md](MALIYET_SONUCLARI.md) içinde; `0.4.0` kurulum/işlev
+  doğrulaması Mac ARM64 ile Ubuntu/Windows Python 3.12 ve 3.13 CI matrisinde
+  ([BAGLAMLI_ARAMA_DOGRULAMA.md](BAGLAMLI_ARAMA_DOGRULAMA.md)) kayıtlıdır.
+  `0.4.0` sonrası sıcak arama süresi optimizasyonu [ARAMA_OPTIMIZASYONU.md](ARAMA_OPTIMIZASYONU.md)
+  raporundadır.
 
 ## Köken, lisans ve atıf
 
-- **Model:** [sabit model manifesti](../src/kaynak_arama/model_spec.json) ve
-  [köken/rights kaydı](../provenance/e5-base.json), E5-base revision'ını,
-  dosya hash'lerini ve upstream MIT beyanını taşır. Ayrı upstream lisans
-  dosyası bulunmadığı kayıtta açıkça belirtilir; yeni bir lisans dosyası
-  uydurulmaz. Model ağırlıkları ürün deposuna dahil değildir.
+- **E5 arama modeli:** [model_spec.json](../src/kaynak_arama/model_spec.json) ve
+  [provenance/e5-base.json](../provenance/e5-base.json) (`intfloat/multilingual-e5-base`, MIT).
+- **QA modeli:** [qa_model_spec.json](../src/kaynak_arama/evidence/qa_model_spec.json)
+  (`deepset/xlm-roberta-base-squad2`, CC BY 4.0).
+- **Çeviri modeli:** [translation.json](../src/kaynak_arama/evidence/translation.json)
+  (`Helsinki-NLP/opus-mt-tr-en`, Apache 2.0).
 - **Veri:** [XQuAD kökeni](../fixtures/xquad/provenance.json),
   [atıf/dönüşüm notu](../fixtures/xquad/corpus_license.txt),
   [upstream LICENSE](../fixtures/xquad/raw/xquad/LICENSE) ve
-  [CC BY-SA 4.0 metni](../fixtures/xquad/raw/xquad/CC-BY-SA4.0.txt) korunur.
-  [Değerlendirme etiketi açıklaması](../evaluation/README.md) dönüşümün
-  kimlik/aile ve hash eşlemesini gösterir.
-- **Kod:** [teknik devir](TEKNIK_DEVIR.md) ve
-  [içe aktarım manifesti](../provenance/import-manifest.json) önceki
-  araştırmadan gelen parçaların kökenini izler. [Ana README](../README.md)
-  kod için yeni lisans seçilmediğini açıklar; veri lisansı kod lisansı olarak
-  uygulanmaz. Bu belge yeni bir kod lisansı seçmez.
+  [CC BY-SA 4.0 metni](../fixtures/xquad/raw/xquad/CC-BY-SA4.0.txt).
+- **Kod:** [TEKNIK_DEVIR.md](TEKNIK_DEVIR.md) ve
+  [provenance/import-manifest.json](../provenance/import-manifest.json). Veri lisansı
+  kod lisansı olarak uygulanmaz. `experiments/decision_model/` altındaki dosyalar
+  dondurulmuş tarihsel deney kanıtı olarak korunur; aktif ürün kodu `src/kaynak_arama/`
+  altındadır.

@@ -11,6 +11,8 @@ from copy import deepcopy
 import math
 from pathlib import Path
 
+from kaynak_arama.runtime import configure_torch_threads
+
 
 class LocalDecisionError(ValueError):
     def __init__(self, code, message):
@@ -152,6 +154,7 @@ class LocalAnswerability:
             import torch
             import transformers
             from transformers import AutoModelForQuestionAnswering, AutoTokenizer
+            configure_torch_threads(torch)
             tokenizer = AutoTokenizer.from_pretrained(str(self.model_dir), use_fast=True,
                                                        local_files_only=True, trust_remote_code=False)
             if not tokenizer.is_fast:
@@ -171,6 +174,9 @@ class LocalAnswerability:
                          "max_answer_tokens": self.max_answer_tokens, "batch_size": self.batch_size,
                          "aggregation": "max window span-minus-null margin", "score_is_probability": False}
         return deepcopy(self.metadata)
+
+    def unload(self):
+        self.tokenizer = self.model = self._torch = self.metadata = None
 
     def score(self, question, sources):
         if not isinstance(question, str) or not question.strip():

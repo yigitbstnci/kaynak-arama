@@ -1673,8 +1673,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "query",
-        "language"
+        "query"
       ],
       "properties": {
         "query": {
@@ -1684,8 +1683,10 @@
         "language": {
           "enum": [
             "tr",
-            "en"
-          ]
+            "en",
+            "auto"
+          ],
+          "default": "auto"
         },
         "as_of": {
           "type": "string",

@@ -20,6 +20,8 @@
 
 İlk üç deney farklı soru grupları ve ölçütler kullandı. Her deneyin sonuçları kendi raporunda, kullanılan veri ve yöntemle birlikte yer alıyor.
 
-### 0.4.0 sonrası karşılaştırma
+### 0.4.0 sonrası geliştirmeler ve deneyler
 
-[E04 · Yerel kanıt doğrulama](../artifacts/verification/README.md) iki yöntemi aynı 60 soruda karşılaştırdı. Mevcut sistem 38, ek kontrol 26 yanıtı referansla aynı konumda birebir eşleştirdi. [Proje raporu](PROJE.md) bu farkı Dudley Simpson örneğiyle açıklıyor. Deneysel komutlar ve tam kayıtlar `codex/evidence-verification` dalında kaldı.
+- [Arama optimizasyonu](ARAMA_OPTIMIZASYONU.md): `0.4.0` teslimi sonrasında indeks okuma, oturum sürüm denetimi ve QA pencere çözümlemesi iyileştirildi; 40 geliştirme sorusunda sıcak arama süresi %7,2 azaldı ve çıktılar birebir korundu.
+- [E04 · Yerel kanıt doğrulama](../artifacts/verification/README.md): İki yöntemi aynı 60 soruda karşılaştırdı. Mevcut sistem 38, ek kontrol 26 yanıtı referansla aynı konumda birebir eşleştirdi. [Proje raporu](PROJE.md) bu farkı Dudley Simpson örneğiyle açıklıyor. Deneysel komutlar ve tam kayıtlar `codex/evidence-verification` dalında kaldı.
+- [E05 · Preserve çift dilli arama](PRESERVE.md): Özgün sorgunun ret kararını koruyarak Türkçe sorguları yerel Marian modeliyle İngilizce de arayan `preserve-search` / `preserve_search` aracı `main` dalına entegre edildi. Ek Türkçe 60 soruda birebir eşleşme 14'ten 20'ye, eski TR/EN finalde 38'den 39'a çıktı; kaynak çıkarmada yanlış kabul artmadı. Tam deney kayıtları `codex/e05-query-strategies` dalında duruyor.

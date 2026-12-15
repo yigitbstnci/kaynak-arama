@@ -211,6 +211,31 @@ def published_snapshot_id(index_dir):
         return _read_state(connection)["snapshot_id"]
 
 
+def index_file_signature(index_dir):
+    """Lightweight O(1) signature of DB header + WAL/SHM state to invalidate in-memory caches."""
+    path = database_path(index_dir)
+    db_stat = path.stat()
+    with path.open("rb") as stream:
+        header = stream.read(100)
+    change_counter = header[24:28] if len(header) >= 28 else b""
+    wal_sig = None
+    wal = path.with_name(path.name + "-wal")
+    if wal.is_file():
+        wstat = wal.stat()
+        with wal.open("rb") as stream:
+            head = stream.read(32)
+            if wstat.st_size > 64:
+                stream.seek(wstat.st_size - 64)
+            tail = stream.read(64)
+        wal_sig = (wstat.st_ino, wstat.st_size, wstat.st_mtime_ns, head, tail)
+    shm_sig = None
+    shm = path.with_name(path.name + "-shm")
+    if shm.is_file():
+        sstat = shm.stat()
+        shm_sig = (sstat.st_ino, sstat.st_size, sstat.st_mtime_ns)
+    return (str(path), db_stat.st_ino, db_stat.st_size, db_stat.st_mtime_ns, change_counter, wal_sig, shm_sig)
+
+
 def normalized_vectors(values, count, dimension):
     import numpy as np
     try:

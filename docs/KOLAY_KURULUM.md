@@ -16,7 +16,7 @@ kurar; CUDA paketleri gerekmez. macOS normal PyPI paketini kullanır.
 | Model dosyaları zaten var | `kurulum.py --e5-model-dir "/e5" --qa-model-dir "/qa" --no-download-models` ile aynı sabit dosyaları doğrulayarak kullanın. Eski bir venv veya PYTHONPATH gerekmiyor. |
 | Arşiv farklı uyarısı | Yeni arşivi bilinçli seçiyorsanız `--reconfigure` ekleyin. Eski indeks ve farklı önceki config korunur. |
 | Yeni/değişen dosya bulunmuyor | `calistir.py update` çalıştırın. Arama son indeks snapshot'ını kullanır; arka planda dosya izleme yoktur. |
-| Ajan araçları görünmüyor | `agent-config` çıktısını host'un MCP ayarına ekleyin; [ajan kılavuzundaki](../AGENT_KURULUM.md) yedi aracı doğrulayın. Skill'i kurmak tek başına MCP bağlantısı kurmaz. |
+| Ajan araçları görünmüyor | `agent-config` çıktısını host'un MCP ayarına ekleyin; [ajan kılavuzundaki](../AGENT_KURULUM.md) sekiz aracı (`preserve_search` dahil) doğrulayın. Skill'i kurmak tek başına MCP bağlantısı kurmaz. |
 | INDEX_INCOMPATIBLE | Eski biçim 1 indeks otomatik çevrilmez; yeni dalın kendi config'iyle `calistir.py index` çalıştırın. Eski E03 indeksini seçmeyin. |
 | İlk arama timeout verdi | `calistir.py --json search-sessions` ile kimliği bulun; `search-session ID` ile pending/failed ve sayılmış denemeyi kontrol edin. Körlemesine ikinci süreç/oturum açmayın. |
 | INVALID_METADATA | Tarih/yan dosya şemasını veya supersedes döngüsünü düzeltin. Araç kaynaklarınızı değiştirmez; önceki indeks korunur. [Metadata rehberi](BAGLAMLI_ARAMA.md). |

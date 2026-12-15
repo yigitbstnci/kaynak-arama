@@ -16,7 +16,7 @@ adayların düşük puanda gizlenmemesi ayrıca işlevsel kontrol gerektirir.
 `/example/archive/` açıklayıcıdır; gerçek makinede doğrulanmış yol değildir.
 
 E03 tabanlı 0.4.0 sözleşmeleri [e03/tools.json](e03/tools.json) içindedir:
-`e03-context-1`, `e03-search-session-1`, oturum listesi ve yedi aracın giriş/çıkış
+`e03-context-1`, `e03-search-session-1`, `preserve-1`, oturum listesi ve sekiz aracın giriş/çıkış
 şemaları. Çalışan sunucu bunları `evidence/contracts.py` üzerinden üretir;
 testler dışa aktarılan kopyayla eşitliğini denetler. Paket ortak `$defs` kullanır;
 örneğin köke `$ref: "#/outputs/start_search"` eklenerek o araç doğrulanabilir.

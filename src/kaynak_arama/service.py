@@ -51,15 +51,63 @@ def search_sources(index_dir, query, *, model_dir=None, encoder=None):
     return response
 
 
-def search_with_snapshot(index_dir, query, *, model_dir=None, encoder=None):
+def search_with_snapshot(index_dir, query, *, model_dir=None, encoder=None, snapshot_cache=None):
     """Return the ranking and its verified catalog for downstream evidence checks."""
     if not isinstance(query, str) or not query.strip():
         raise SourceSearchError("INVALID_QUERY", "Query must be a non-empty string.")
+    if snapshot_cache is not None:
+        snapshot = snapshot_cache.get_or_load(index_dir)
+        response = _rank(snapshot, query, model_dir, encoder)
+        return response, snapshot
     snapshot = read_snapshot(index_dir, with_vectors=True)
     response = _rank(snapshot, query, model_dir, encoder)
     # The catalog may outlive ranking during QA. Release the embedding bytes now.
     snapshot["vectors"] = {}
     return response, snapshot
+
+
+class SnapshotCache:
+    """Verified in-memory snapshot and matrix cache for long-lived search sessions."""
+
+    def __init__(self):
+        self._key = None
+        self._snapshot = None
+
+    def clear(self):
+        self._key = None
+        self._snapshot = None
+
+    def get_or_load(self, index_dir):
+        from .index import index_file_signature, published_snapshot_id
+        signature = index_file_signature(index_dir)
+        snap_id = published_snapshot_id(index_dir)
+        cache_key = (signature, snap_id)
+        if self._snapshot is not None and self._key == cache_key:
+            return self._snapshot
+        snapshot = read_snapshot(index_dir, with_vectors=True)
+        if snapshot["chunks"]:
+            keys, matrix = _validated_matrix(snapshot)
+            snapshot["_vector_index"] = {key: i for i, key in enumerate(keys)}
+            snapshot["_vector_matrix"] = matrix
+        snapshot["vectors"] = {}
+        self._key = (index_file_signature(index_dir), snapshot["state"]["snapshot_id"])
+        self._snapshot = snapshot
+        return snapshot
+
+
+def _validated_matrix(snapshot):
+    import numpy as np
+    dimension = snapshot["state"]["encoder_spec"]["dimension"]
+    keys = list(snapshot["vectors"])
+    if not keys:
+        return keys, np.empty((0, dimension), dtype=np.float32)
+    raw = b"".join(snapshot["vectors"][key] for key in keys)
+    matrix = np.frombuffer(raw, dtype="<f4").reshape(len(keys), dimension)
+    norms = np.linalg.norm(matrix, axis=1)
+    if (not np.isfinite(matrix).all() or not np.isfinite(norms).all()
+            or bool((np.abs(norms - 1.0) > 1e-5).any())):
+        raise SourceSearchError("INDEX_CORRUPT", "Saved embedding is not a finite normalized vector.")
+    return keys, matrix
 
 
 def _rank(snapshot, query, model_dir, encoder):
@@ -86,16 +134,19 @@ def _rank(snapshot, query, model_dir, encoder):
         response["warnings"].append("Match status is uncalibrated; scores are not correctness probabilities.")
 
     import numpy as np
-    vectors = {}
-    for key, payload in snapshot["vectors"].items():
-        vector = np.frombuffer(payload, dtype="<f4")
-        norm = float(np.linalg.norm(vector))
-        if not np.isfinite(vector).all() or not math.isfinite(norm) or abs(norm - 1.0) > 1e-5:
-            raise SourceSearchError("INDEX_CORRUPT", "Saved embedding is not a finite normalized vector.")
-        vectors[key] = vector
+    if "_vector_matrix" in snapshot and "_vector_index" in snapshot:
+        key_index = snapshot["_vector_index"]
+        matrix = snapshot["_vector_matrix"]
+    else:
+        keys, matrix = _validated_matrix(snapshot)
+        key_index = {key: i for i, key in enumerate(keys)}
+    scores = matrix @ np.asarray(query_vector, dtype=np.float32)
+    if not np.isfinite(scores).all():
+        raise SourceSearchError("INDEX_CORRUPT", "Saved embedding produced a non-finite score.")
+    scores_list = scores.tolist()
     best = {}
     for chunk in snapshot["chunks"]:
-        score = float(np.dot(vectors[chunk["vector_key"]], query_vector))
+        score = float(scores_list[key_index[chunk["vector_key"]]])
         if not math.isfinite(score):
             raise SourceSearchError("INDEX_CORRUPT", "Saved embedding produced a non-finite score.")
         previous = best.get(chunk["source_id"])
