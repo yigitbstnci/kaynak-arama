@@ -1,6 +1,7 @@
 """Workflow, persistence and provenance checks; fixture scores are not quality evidence."""
 from copy import deepcopy
 import json
+import sqlite3
 from pathlib import Path
 import subprocess
 import sys
@@ -223,6 +224,19 @@ class SearchSessionTests(unittest.TestCase):
         self.valid(result)
         self.assertEqual(result["session"]["stop_reason"], "repeated_query")
         self.assertEqual(result["session"]["search_count"], 1)
+        self.assertEqual(len(self.qa.calls), 1)
+
+    def test_repeated_query_still_detects_corrupt_vectors(self):
+        body = self.sessions.start("Mira kuruluş yılı", as_of="2026-12-12")
+        connection = sqlite3.connect(self.index / "index.sqlite3")
+        try:
+            with connection:
+                connection.execute("UPDATE vectors SET value = zeroblob(length(value))")
+        finally:
+            connection.close()
+        sid = body["session"]["id"]
+        self.error("INDEX_CORRUPT", lambda: self.sessions.continue_search(sid, self.bridge(body)))
+        self.assertEqual(self.sessions.get(sid)["session"]["search_count"], 1)
         self.assertEqual(len(self.qa.calls), 1)
 
     def test_repeated_source_stop_preserves_both_query_records(self):

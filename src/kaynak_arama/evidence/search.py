@@ -14,7 +14,7 @@ import time
 
 from kaynak_arama import service
 from kaynak_arama.errors import SourceSearchError
-from kaynak_arama.index import read_snapshot
+from kaynak_arama.index import published_snapshot_id
 from kaynak_arama.sources import source_path, read_bytes, sha256
 from kaynak_arama.source_metadata import METADATA_FILE, as_of_date, validity_catalog
 
@@ -185,10 +185,9 @@ class E03Search:
             self.encoder = get_encoder(self.model_dir)
         started = time.perf_counter()
         logger.info("E5 araması başladı")
-        retrieval = service.search_sources(self.index_dir, query, encoder=self.encoder)
+        retrieval, snapshot = service.search_with_snapshot(self.index_dir, query, encoder=self.encoder)
         logger.info("E5 araması tamamlandı (%.3f s), %s aday", time.perf_counter() - started, len(retrieval["results"]))
-        snapshot = read_snapshot(self.index_dir)
-        if snapshot["state"]["snapshot_id"] != retrieval["snapshot_id"]:
+        if published_snapshot_id(self.index_dir) != retrieval["snapshot_id"]:
             raise SourceSearchError("SNAPSHOT_CHANGED", "Index changed during E03 search; retry the query.", retryable=True)
         documents = {item["source_id"]: item for item in snapshot["documents"]}
         # Only question + literal indexed text reach QA. Paths and E5 scores

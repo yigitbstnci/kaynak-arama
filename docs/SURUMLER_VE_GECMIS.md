@@ -18,4 +18,8 @@
 - [E02 · Kanıt kontrolü](https://github.com/yigitbstnci/kaynak-arama/blob/e02-kanit-kontrolu/experiments/llm_evidence/RESULTS.md) alıntıları bir dil modeline okuttu. Bazı sorularda model kararsız kaldı veya istek zaman aşımına uğradı.
 - [E03 · Yerel yanıt seçimi](https://github.com/yigitbstnci/kaynak-arama/blob/e03-yerel-yanit/experiments/decision_model/LOCAL_RESULTS.md) kısa bir ifadeyi doğrudan metinden seçti. İfade yanlış olaya ait olabildiği için alıntıları ve diğer dosyaları da gösteriyoruz.
 
-Deneyler farklı soru grupları ve ölçütler kullandı. Her deneyin sonuçları kendi raporunda, kullanılan veri ve yöntemle birlikte yer alıyor.
+İlk üç deney farklı soru grupları ve ölçütler kullandı. Her deneyin sonuçları kendi raporunda, kullanılan veri ve yöntemle birlikte yer alıyor.
+
+### 0.4.0 sonrası karşılaştırma
+
+[E04 · Yerel kanıt doğrulama](../artifacts/verification/README.md) iki yöntemi aynı 60 soruda karşılaştırdı. Mevcut sistem 38, ek kontrol 26 yanıtı referansla aynı konumda birebir eşleştirdi. [Proje raporu](PROJE.md) bu farkı Dudley Simpson örneğiyle açıklıyor. Deneysel komutlar ve tam kayıtlar `codex/evidence-verification` dalında kaldı.

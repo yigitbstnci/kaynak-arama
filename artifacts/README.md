@@ -15,6 +15,7 @@ ve aynı PR'daki bağımsız inceleme esas alınır.
 | `iteration-3/` | 134 test/handoff kaydı ve araç yazarından bağımsız maliyet/SQL/portable denetimi. |
 | `agent-demo/` | GPT-6.1 Sol/high native ajan olayları ve gerçek MCP arama→okuma protokolü; dört açık XQuAD belgesi. |
 | `delivery/` | Son paket kontrolü ve sürüm/hash bağları; bağımsız nihai kabulden ayrıdır. |
+| [`verification/`](verification/README.md) | E04, 0.4.0 sonrası yanıt seçimi karşılaştırması. 60 cevaplanabilir soru, aynı soruların kaynak çıkarma kontrolü ve 24 iki parçalı yapay soru. |
 
 Kalite/maliyet/demo portable dosyaları okuma kopyalarıdır. Metadata makine
 yolları yer tutucuya çevrilir; iç hash referansları özgün ham dosyaları

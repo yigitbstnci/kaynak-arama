@@ -75,28 +75,32 @@ def decode_window(start_logits, end_logits, offsets, context_mask, *, null_index
     for start in range(size):
         if not valid[start]:
             continue
+        left = offsets[start][0]
         for end in range(start, min(size, start + max_answer_tokens)):
             if not valid[end]:
                 break
-            left, right = offsets[start][0], offsets[end][1]
+            right = offsets[end][1]
             if end > start and offsets[end][0] < offsets[end - 1][0]:
                 _error("INVALID_OFFSETS", "context token offsets are not ordered")
             if right <= left:
                 continue
             value = start_logits[start] + end_logits[end]
             _finite(value, "span score")
-            span = {"source_id": source_id, "text": source_text[left:right],
-                    "start": source_start + left, "end": source_start + right}
-            if best is None or (-value, _span_key(span)) < (-best[0], _span_key(best[1])):
-                best = (value, span)
+            # The source and its base offset are constant within a window.
+            # Break ties on local offsets and slice only the winning span.
+            if best is None or value > best[0] or (value == best[0] and (left, right) < best[1:]):
+                best = (value, left, right)
     if best is None:
         _error("NO_CONTEXT_TOKENS", "window has no nonempty context token span")
+    score, left, right = best
+    span = {"source_id": source_id, "text": source_text[left:right],
+            "start": source_start + left, "end": source_start + right}
     null_score = start_logits[null_index] + end_logits[null_index]
-    margin = best[0] - null_score
+    margin = score - null_score
     _finite(null_score, "null score")
     _finite(margin, "span-null margin")
-    return {"source_id": source_id, "window_index": window_index, "best_span": best[1],
-            "span_score": best[0], "null_score": null_score, "margin": margin}
+    return {"source_id": source_id, "window_index": window_index, "best_span": span,
+            "span_score": score, "null_score": null_score, "margin": margin}
 
 
 def _winner(windows):

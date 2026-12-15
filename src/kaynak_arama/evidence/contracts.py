@@ -104,8 +104,16 @@ def contracts(base=None, *, bundle=False):
             "source_ids": assessment["properties"]["source_ids"]}, ["session_id", "decision", "reason"]),
         "get_search_session": record({"session_id": session_id}),
         "list_search_sessions": record({"limit": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20}}, [])}
+    inputs["preserve_search"] = record({"query": text, "language": {"enum": ["tr", "en"]}, "as_of": date}, ["query", "language"])
+    preserve_best = record({**best["properties"], "route": {"enum": ["original", "english"]}, "rank": original["rank"]},
+                          [k for k in best["properties"] if k != "source_status"] + ["route", "rank"])
+    preserve = record({"schema_version": {"const": "preserve-1"}, "status": {"const": "ok"},
+        "query": text, "language": {"enum": ["tr", "en"]}, "as_of": date, "snapshot_id": digest,
+        "best_answer": nullable(preserve_best), "original_rejected": {"type": "boolean"},
+        "search_count": {"enum": [1, 2]}, "searches": record({"original": search, "english": search}, ["original"]),
+        "semantic_evidence_verified": {"const": False}})
     outputs = {name: {"type": "object", "anyOf": [search if name == "search_sources" else
-                base["read_source.output"] if name == "read_source" else recent if name == "list_search_sessions" else session, errors]} for name in inputs}
+                preserve if name == "preserve_search" else base["read_source.output"] if name == "read_source" else recent if name == "list_search_sessions" else session, errors]} for name in inputs}
     # Standalone local references keep list_tools small enough for hosts while
     # retaining full nested validation, including persisted per-hop responses.
     components = {"span": span, "literal": literal, "quote": quote, "metadata": metadata,

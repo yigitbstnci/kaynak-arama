@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from contextlib import contextmanager
 import json
 import math
 from pathlib import Path
@@ -113,7 +114,7 @@ def _snapshot_manifest(root, documents, chunks, settings, spec, vector_hashes, m
                 for chunk in chunks], "vector_hashes": vector_hashes}
 
 
-def _load_connection(connection, *, with_vectors=False):
+def _read_state(connection):
     row = connection.execute("SELECT value FROM metadata WHERE key='state'").fetchone()
     if row is None:
         raise SourceSearchError("INDEX_CORRUPT", "Index has no completed snapshot.")
@@ -127,6 +128,16 @@ def _load_connection(connection, *, with_vectors=False):
             raise SourceSearchError("INDEX_INCOMPATIBLE", "Context or metadata policy changed; rebuild the index.")
         if settings_dict(state["settings"]) != state["settings"]:
             raise SourceSearchError("INDEX_INCOMPATIBLE", "Saved index settings require rebuilding.")
+        if not isinstance(state["snapshot_id"], str):
+            raise SourceSearchError("INDEX_CORRUPT", "Saved snapshot identity is invalid.")
+        return state
+    except (KeyError, TypeError, ValueError, OverflowError) as exc:
+        raise SourceSearchError("INDEX_CORRUPT", "Saved index metadata is invalid.") from exc
+
+
+def _load_connection(connection, *, with_vectors=False):
+    state = _read_state(connection)
+    try:
         documents = []
         for row in connection.execute("SELECT source_id,relative_path,text,content_sha256,metadata_json FROM documents ORDER BY relative_path"):
             document = {"source_id": row[0], "relative_path": row[1], "text": row[2], "content_sha256": row[3]}
@@ -173,19 +184,31 @@ def _load_connection(connection, *, with_vectors=False):
         raise SourceSearchError("INDEX_CORRUPT", "Saved index metadata is invalid.") from exc
 
 
-def read_snapshot(index_dir, *, with_vectors=False):
+@contextmanager
+def _reader(index_dir):
     path = database_path(index_dir)
     connection = None
     try:
         uri = "file:" + quote(path.as_posix(), safe="/:") + "?mode=ro"
         connection = sqlite3.connect(uri, uri=True, timeout=0)
         connection.execute("BEGIN")
-        return _load_connection(connection, with_vectors=with_vectors)
+        yield connection
     except sqlite3.Error as exc:
         raise _sqlite_error(exc) from exc
     finally:
         if connection is not None:
             connection.close()
+
+
+def read_snapshot(index_dir, *, with_vectors=False):
+    with _reader(index_dir) as connection:
+        return _load_connection(connection, with_vectors=with_vectors)
+
+
+def published_snapshot_id(index_dir):
+    """Detect concurrent publication only. Data must still come from read_snapshot."""
+    with _reader(index_dir) as connection:
+        return _read_state(connection)["snapshot_id"]
 
 
 def normalized_vectors(values, count, dimension):

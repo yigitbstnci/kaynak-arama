@@ -35,6 +35,7 @@ Uygulama `start_search` ile bir oturum açar. İlk sonuç soruyu yanıtlıyorsa 
 
 | MCP aracı | Terminal karşılığı | İşlev |
 |---|---|---|
+| `preserve_search` | `preserve-search` | [Preserve](docs/PRESERVE.md) ile özgün ret kararını korur. Türkçe sorguda en fazla iki arama kullanır. |
 | `search_sources` | `search` | Tek sorguyla dosyaları ve kısa yanıt adayını getirir. |
 | `read_source` | `read-source` | Kimliği verilen kaynağın güncel metnini okur. |
 | `start_search` | `start-search` | Birinci aramayı yapar ve oturum kimliği verir. |

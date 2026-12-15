@@ -10,6 +10,8 @@ Aynı cümlede iki yıl geçiyor. Alıntıyı görebilmek, 2014’ün uzaklaşt�
 
 [Örneğin Türkçe kaynağı](src/kaynak_arama/examples/xquad-paragraph-00af272d86fb00fb542d-tr.md) · [İngilizce kaynağı](src/kaynak_arama/examples/xquad-paragraph-00af272d86fb00fb542d-en.md)
 
+[İsteğe bağlı preserve araması](docs/PRESERVE.md), Türkçe soruyu İngilizce de arar ve özgün ret kararını korur.
+
 ## İlk arama
 
 Python 3.12 veya 3.13 gerekir. ZIP’i bir klasöre çıkarın ve terminali `kurulum.py` dosyasının bulunduğu klasörde açın. İlk kurulumda paketleri ve iki modeli indirmek için internet bağlantısı gerekir. Model dosyaları yaklaşık 2,25 GB yer tutar. Python paketleri ve arama indeksi için ek alan gerekir.

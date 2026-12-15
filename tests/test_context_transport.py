@@ -14,7 +14,8 @@ import anyio
 from jsonschema import Draft202012Validator
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
-from kaynak_arama import service
+from kaynak_arama import index, service
+from kaynak_arama.errors import SourceSearchError
 from kaynak_arama.evidence import app
 from kaynak_arama.evidence.search import E03Search
 from kaynak_arama.evidence.contracts import contracts
@@ -65,7 +66,7 @@ class ContextTransportTests(unittest.TestCase):
                     async with ClientSession(read, write, read_timeout_seconds=20) as client:
                         await client.initialize()
                         tools = {t.name: t for t in (await client.list_tools()).tools}
-                        self.assertEqual(set(tools), {"search_sources", "read_source", "start_search", "continue_search", "finish_search", "get_search_session", "list_search_sessions"})
+                        self.assertEqual(set(tools), {"preserve_search", "search_sources", "read_source", "start_search", "continue_search", "finish_search", "get_search_session", "list_search_sessions"})
                         self.assertFalse(tools["start_search"].annotations.idempotent_hint)
                         async def call(name, arguments, error=False):
                             result = await client.call_tool(name, arguments)
@@ -74,6 +75,9 @@ class ContextTransportTests(unittest.TestCase):
                             self.assertEqual(json.loads(result.content[0].text), body)
                             Draft202012Validator(tools[name].output_schema).validate(body)
                             return body
+                        preserved = await call("preserve_search", {"query": "Q", "language": "en"})
+                        self.assertEqual(preserved["search_count"], 1)
+                        self.assertEqual(preserved["schema_version"], "preserve-1")
                         body = await call("start_search", {"query": "Ayşe'nin işvereni?", "as_of": "2026-12-12"})
                         sid = body["session"]["id"]
                         source = body["results"][0]
@@ -114,6 +118,78 @@ class ContextTransportTests(unittest.TestCase):
         body = json.loads(output.getvalue())
         self.assertEqual(actual, code, body)
         return body
+
+    def test_ranking_and_qa_share_one_verified_catalog_per_search(self):
+        with patch.object(index, "_load_connection", wraps=index._load_connection) as load:
+            first = self.engine.search("Tarih?")
+            self.assertEqual(load.call_count, 1)
+            (self.archive / "b.md").write_text("Mira", encoding="utf-8")
+            service.update_index(self.archive, self.index, encoder=FixtureEncoder())
+            load.reset_mock()
+            second = self.engine.search("Tarih?")
+            self.assertEqual(load.call_count, 1)
+        self.assertNotEqual(first["snapshot_id"], second["snapshot_id"])
+        self.assertEqual(first["best_answer"]["text"], "2010")
+        self.assertEqual(second["best_answer"]["text"], "Mira")
+
+    def test_index_publication_during_encoding_stops_before_qa(self):
+        def publish(texts, role):
+            (self.archive / "new.md").write_text("Yeni", encoding="utf-8")
+            service.update_index(self.archive, self.index, encoder=FixtureEncoder())
+            return FixtureEncoder().encode(texts, role)
+
+        with patch.object(self.engine.encoder, "encode", side_effect=publish):
+            with self.assertRaises(SourceSearchError) as error:
+                self.engine.search("Tarih?")
+        self.assertEqual(error.exception.code, "SNAPSHOT_CHANGED")
+        self.assertTrue(error.exception.retryable)
+        self.assertFalse(self.engine.scorer.calls)
+
+    def test_session_read_rechecks_binding_after_concurrent_publication(self):
+        body = self.cli("start-search", "Mira?")
+        original = service.read_source
+
+        def publish(*args, **kwargs):
+            (self.archive / "new.md").write_text("Yeni", encoding="utf-8")
+            service.update_index(self.archive, self.index, encoder=FixtureEncoder())
+            return original(*args, **kwargs)
+
+        sid = body["session"]["id"]
+        with patch.object(service, "read_source", side_effect=publish):
+            failure = self.cli("read-source", body["results"][0]["source_id"], "--session", sid, code=3)
+        self.assertEqual(failure["error"]["code"], "SNAPSHOT_CHANGED")
+        self.assertEqual(self.cli("search-session", sid)["trace"]["reads"], [])
+
+    def test_text_summary_links_answer_to_its_source_and_warns_about_stale_data(self):
+        (self.archive / ".kaynak-arama-metadata.json").write_text('{"schema_version":1,"documents":{}}')
+        for status in ("değişti", "bulunamadı"):
+            path = self.archive / "b.md"
+            if status == "değişti":
+                path.write_text("Yeni", encoding="utf-8")
+            else:
+                path.unlink()
+            output = io.StringIO()
+            with redirect_stdout(output):
+                app._emit(self.engine.search("Tarih?"), False)
+            summary = output.getvalue().split("\n\n")[0]
+            self.assertIn("2010", summary)
+            self.assertIn("Kaynak: b.md", summary)
+            self.assertIn("Dosya " + status, summary)
+            self.assertIn("metadata dosyası değişti", summary)
+
+    def test_text_summary_shows_assessment_and_failure_separately_from_candidate(self):
+        body = self.cli("start-search", "Mira?")
+        final = self.cli("finish-search", body["session"]["id"], "--decision", "insufficient",
+                         "--reason", "İsim belirtilmemiş.")
+        failed = self.cli("start-search", "__error__", code=3)
+        output = io.StringIO()
+        with redirect_stdout(output):
+            app._emit(final, False)
+            app._emit(failed, False)
+        text = output.getvalue()
+        self.assertIn("insufficient — İsim belirtilmemiş.", text)
+        self.assertEqual(text.count("Modelin yanıt adayı"), 1)
+        self.assertIn("QA_SCORING_FAILED", text)
 
     def test_cli_durable_start_bridge_file_read_finish_and_get(self):
         body = self.cli("start-search", "Ayşe'nin işvereni?", "--as-of", "2026-12-12")

@@ -10,6 +10,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 from experiments.decision_model.local import LocalAnswerability, LocalDecisionError, decode_window, decide
+from kaynak_arama.evidence import qa
 
 
 class Tensor:
@@ -76,6 +77,25 @@ def decode(starts, ends, offsets, mask, **kwargs):
 
 
 class LocalDecisionTests(unittest.TestCase):
+    def test_product_decoder_matches_original_and_only_slices_winner(self):
+        class CountedText(str):
+            slices = 0
+
+            def __getitem__(self, key):
+                if isinstance(key, slice):
+                    self.slices += 1
+                return super().__getitem__(key)
+
+        for limit in (1, 2, 30):
+            for gap in (True, False):
+                text = CountedText("Çay 🚀\r\nİzmir")
+                offsets = [(0, 0), (0, 3), (4, 5), (7, 9), (7, 12)]
+                args = ([90, 4, 0, 4, 3], [90, 0, 0, 5, 5], offsets, [False, True, not gap, True, True])
+                options = dict(null_index=0, source_id="s", source_start=55, max_answer_tokens=limit)
+                expected = decode_window(*args, source_text=str(text), **options)
+                self.assertEqual(qa.decode_window(*args, source_text=text, **options), expected)
+                self.assertEqual(text.slices, 1)
+
     def test_query_special_padding_and_cls_are_not_answer_spans(self):
         result = decode([100, 1000, 3, 1000], [100, 1000, 4, 1000],
                         [(0, 0), (0, 3), (4, 7), (8, 11)], [False, False, True, False])

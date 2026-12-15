@@ -17,7 +17,7 @@ import uuid
 
 from kaynak_arama import service
 from kaynak_arama.errors import SourceSearchError
-from kaynak_arama.index import read_snapshot
+from kaynak_arama.index import published_snapshot_id, read_snapshot
 from kaynak_arama.source_metadata import as_of_date
 from .search import error_response
 
@@ -163,10 +163,12 @@ class SearchSessions:
         self.engine = engine
         self.store = SessionStore(directory or Path(engine.index_dir).parent / "search-sessions")
 
-    def _bound(self, body):
+    def _bound(self, body, *, verify_catalog=False):
         if body["index_dir"] != str(Path(self.engine.index_dir).resolve()):
             _fail("SNAPSHOT_CHANGED", "Session belongs to a different index.")
-        if read_snapshot(self.engine.index_dir)["state"]["snapshot_id"] != body["snapshot_id"]:
+        snapshot_id = (read_snapshot(self.engine.index_dir)["state"]["snapshot_id"] if verify_catalog
+                       else published_snapshot_id(self.engine.index_dir))
+        if snapshot_id != body["snapshot_id"]:
             _fail("SNAPSHOT_CHANGED", "Index changed since this session started; start a new session.")
 
     @staticmethod
@@ -185,10 +187,10 @@ class SearchSessions:
         if type(max_searches) is not int or max_searches not in (1, 2):
             _fail("INVALID_ARGUMENTS", "max_searches must be 1 or 2; default is 2.")
         reference = as_of_date(as_of)
-        snapshot = read_snapshot(self.engine.index_dir)
+        snapshot_id = read_snapshot(self.engine.index_dir)["state"]["snapshot_id"]
         body = {"id": uuid.uuid4().hex, "original_question": query, "as_of": reference,
                 "max_searches": max_searches, "search_count": 0, "status": "pending", "stop_reason": None,
-                "snapshot_id": snapshot["state"]["snapshot_id"], "index_dir": str(Path(self.engine.index_dir).resolve()),
+                "snapshot_id": snapshot_id, "index_dir": str(Path(self.engine.index_dir).resolve()),
                 "steps": [], "reads": [], "assessment": None, "operation": None}
         token = self._reserve(body, query, "original_question", None)
         self.store.create(body)  # Durable reservation precedes any model work.
@@ -254,12 +256,14 @@ class SearchSessions:
         if len(entity.split()) > 12 or len(missing.split()) > 16 or len(query) > 209:
             _fail("INVALID_BRIDGE", "Use a short bridge entity (12 words) and missing relation (16 words), never a whole answer.")
         with self.store.edit(session_id) as body:
-            self._bound(body)
+            repeated = _normalized(query) in {_normalized(step["query"]) for step in body["steps"]}
+            # Repeats stop here without a subsequent verified source read or search.
+            self._bound(body, verify_catalog=repeated)
             if body["status"] == "pending":
                 _fail("SESSION_BUSY", "A reserved search is still pending; inspect its trace. No extra attempt was started.")
             if body["status"] != "awaiting_assessment" or body["search_count"] >= body["max_searches"]:
                 _fail("SESSION_FINISHED", "Session cannot run another search; inspect its stop_reason.")
-            if _normalized(query) in {_normalized(step["query"]) for step in body["steps"]}:
+            if repeated:
                 body.update(status="stopped", stop_reason="repeated_query")
                 return session_response(body)
             source_id, digest, quote = bridge["source_id"], bridge["content_sha256"], bridge["quote"]
@@ -274,7 +278,7 @@ class SearchSessions:
                         and item["current_sha256"] == digest and item["status"] == "current")
             if not any(left <= start < end <= right for left, right in seen):
                 _fail("INVALID_BRIDGE", "Bridge must cite evidence actually returned by this session or read_source with its session_id.")
-            source = service.read_source(self.engine.index_dir, source_id)
+            source = service.read_source(self.engine.index_dir, source_id, expected_snapshot_id=body["snapshot_id"])
             if source["status"] != "current" or source["current_sha256"] != digest:
                 _fail("STALE_BRIDGE", "Bridge source changed or disappeared; update the index and start a new session.")
             if end > len(source["text"]) or source["text"][start:end] != quote["text"]:
@@ -297,7 +301,7 @@ class SearchSessions:
             return service.read_source(self.engine.index_dir, source_id)
         with self.store.edit(session_id) as body:
             self._bound(body)
-            source = service.read_source(self.engine.index_dir, source_id)
+            source = service.read_source(self.engine.index_dir, source_id, expected_snapshot_id=body["snapshot_id"])
             body["reads"].append({key: source[key] for key in ("source_id", "path", "relative_path", "indexed_sha256", "current_sha256", "status")} |
                                  {"length": len(source["text"] or ""), "read_at": _now()})
         return source

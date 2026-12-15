@@ -47,9 +47,22 @@ def update_index(root, index_dir, *, model_dir=None, encoder=None):
 
 def search_sources(index_dir, query, *, model_dir=None, encoder=None):
     """Rank at most five distinct files by their maximum chunk cosine score."""
+    response, _ = search_with_snapshot(index_dir, query, model_dir=model_dir, encoder=encoder)
+    return response
+
+
+def search_with_snapshot(index_dir, query, *, model_dir=None, encoder=None):
+    """Return the ranking and its verified catalog for downstream evidence checks."""
     if not isinstance(query, str) or not query.strip():
         raise SourceSearchError("INVALID_QUERY", "Query must be a non-empty string.")
     snapshot = read_snapshot(index_dir, with_vectors=True)
+    response = _rank(snapshot, query, model_dir, encoder)
+    # The catalog may outlive ranking during QA. Release the embedding bytes now.
+    snapshot["vectors"] = {}
+    return response, snapshot
+
+
+def _rank(snapshot, query, model_dir, encoder):
     state = snapshot["state"]
     root = _bound_root(state)
     response = {"schema_version": "1.0", "status": "empty_archive", "query": query,
@@ -104,11 +117,13 @@ def search_sources(index_dir, query, *, model_dir=None, encoder=None):
     return response
 
 
-def read_source(index_dir, source_id):
+def read_source(index_dir, source_id, *, expected_snapshot_id=None):
     """Read current bytes of an indexed source without obtaining an encoder."""
     if not isinstance(source_id, str) or re.fullmatch(r"[a-f0-9]{64}", source_id) is None:
         raise SourceSearchError("INVALID_SOURCE_ID", "Source identity must be a lowercase SHA256 digest.")
     snapshot = read_snapshot(index_dir)
+    if expected_snapshot_id is not None and snapshot["state"]["snapshot_id"] != expected_snapshot_id:
+        raise SourceSearchError("SNAPSHOT_CHANGED", "Index changed since this session started; start a new session.")
     doc = next((doc for doc in snapshot["documents"] if doc["source_id"] == source_id), None)
     if doc is None:
         raise SourceSearchError("SOURCE_NOT_FOUND", "Source identity is not present in this index.")

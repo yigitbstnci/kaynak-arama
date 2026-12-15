@@ -2,6 +2,11 @@
 
 **Sürüm 0.4.0** için [kurulum ve ilk arama](../README.md), [proje raporu](PROJE.md), [kullanım](KULLANIM.md) ve [MCP bağlantısı](../AGENT_KURULUM.md) ile başlayabilirsiniz. [Teknik ayrıntılar](BAGLAMLI_ARAMA.md) ve [doğrulama sonuçları](BAGLAMLI_ARAMA_DOGRULAMA.md) ayrı belgelerde yer alıyor.
 
+0.4.0 sonrasında yerelde uygulanan değişiklikler ve aynı 40 sorudaki ölçümler
+[arama optimizasyonu raporunda](ARAMA_OPTIMIZASYONU.md) yer alıyor.
+
+[Preserve araması](PRESERVE.md), E05 bulgularını ürün kullanımına taşır.
+
 ## İlk sürümün planları ve çalışma kayıtları
 
 Bu dizin araştırmadan kurulabilir kaynak arama ürününe geçişin yetkili planını
