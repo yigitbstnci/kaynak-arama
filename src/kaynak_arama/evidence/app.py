@@ -36,6 +36,8 @@ def load_config(path):
     if not isinstance(config, dict):
         raise SetupError("Kurulum dosyası bir JSON nesnesi olmalı. Dosyayı silmeden config.eski.json olarak yeniden adlandırıp aynı kurulum komutunu tekrarlayın.")
     required = ("archive_root", "index_dir", "e5_model_dir", "qa_model_dir")
+    if "translation_model_dir" in config:
+        required += ("translation_model_dir",)
     if config.get("schema_version") != 1 or any(not isinstance(config.get(key), str) or not Path(config[key]).is_absolute() for key in required):
         raise SetupError("Kurulum dosyasının sürümü veya mutlak yolları geçersiz. Dosyayı silmeden config.eski.json olarak yeniden adlandırıp aynı kurulum komutunu tekrarlayın.")
     return config
@@ -54,7 +56,7 @@ def save_config(path, config):
         temporary.unlink(missing_ok=True)
 
 
-def setup(path, *, archive=None, demo=False, download=False, e5_model_dir=None, qa_model_dir=None, reconfigure=False):
+def setup(path, *, archive=None, demo=False, download=False, e5_model_dir=None, qa_model_dir=None, reconfigure=False, preserve=False):
     path = config_path(path)
     data = path.parent
     previous = load_config(path) if path.exists() else None
@@ -90,6 +92,13 @@ def setup(path, *, archive=None, demo=False, download=False, e5_model_dir=None, 
     config = {"schema_version": 1, "product_version": __version__, "mode": "e03",
               "archive_root": str(root), "index_dir": str(index),
               "e5_model_dir": models["e5"]["model_dir"], "qa_model_dir": models["qa"]["model_dir"]}
+    if previous and previous.get("translation_model_dir"):
+        config["translation_model_dir"] = previous["translation_model_dir"]
+    if preserve:
+        from .fetch_translation import download as prepare_translation
+        directory = Path(config.get("translation_model_dir", data / "models" / "tr-en"))
+        prepare_translation(directory, offline=not download)
+        config["translation_model_dir"] = str(directory)
     built = service.build_index(root, index, model_dir=config["e5_model_dir"])
     if path.exists():
         old = load_config(path)
@@ -171,6 +180,16 @@ def install_skill(project, path, *, replace=False):
 def _emit(body, as_json):
     if as_json:
         print(json.dumps(body, ensure_ascii=False, allow_nan=False))
+    elif body.get("schema_version") == "preserve-1":
+        best = body["best_answer"]
+        print("Preserve yanıt adayı: " + (best["text"] if best else "Getirilen kaynaklardan yanıt seçilemedi."))
+        if best:
+            print("Kaynak: " + best["path"])
+            print("Bildirilen geçerlilik: " + best["validity"]["status"])
+        print("Arama sayısı: " + str(body["search_count"]))
+        for route, response in body["searches"].items():
+            print("\nSorgu (" + route + "): " + response["query"])
+            _emit(response, False)
     elif "results" in body:
         if "session" in body:
             session = body["session"]
@@ -203,6 +222,7 @@ def main(argv=None):
     start.add_argument("--download-models", action="store_true")
     start.add_argument("--e5-model-dir")
     start.add_argument("--qa-model-dir")
+    start.add_argument("--preserve", action="store_true", help="Türkçe sorgular için çeviri modelini hazırla.")
     start.add_argument("--reconfigure", action="store_true")
     check = commands.add_parser("doctor", help="Kurulumu model yüklemeden kontrol et.")
     check.add_argument("--verify-models", action="store_true")
@@ -211,6 +231,11 @@ def main(argv=None):
     search = commands.add_parser("search", help="Birden fazla kaynağı ve E03 en iyi cevap adayını getir.")
     search.add_argument("query")
     search.add_argument("--as-of", help="Geçerlilik değerlendirmesi için YYYY-MM-DD; varsayılan bugün.")
+    preserve = commands.add_parser("preserve-search", help="Özgün ret kararını koruyan çift dilli arama.")
+    preserve.add_argument("query")
+    preserve.add_argument("--language", choices=["tr", "en"], required=True)
+    preserve.add_argument("--as-of")
+    preserve.add_argument("--translation-model-dir")
     bounded = commands.add_parser("start-search", help="Host değerlendirmesiyle en fazla iki aramalı oturum başlat.")
     bounded.add_argument("query")
     bounded.add_argument("--as-of")
@@ -245,7 +270,7 @@ def main(argv=None):
     try:
         if args.command == "setup":
             body = setup(path, archive=args.archive, demo=args.demo, download=args.download_models,
-                         e5_model_dir=args.e5_model_dir, qa_model_dir=args.qa_model_dir, reconfigure=args.reconfigure)
+                         e5_model_dir=args.e5_model_dir, qa_model_dir=args.qa_model_dir, reconfigure=args.reconfigure, preserve=args.preserve)
         elif args.command == "doctor":
             body = doctor(path, verify_models=args.verify_models)
         elif args.command == "agent-config":
@@ -263,9 +288,14 @@ def main(argv=None):
             if args.command == "mcp":
                 import anyio
                 from .mcp import serve
-                anyio.run(serve, E03Search(config["index_dir"], config["qa_model_dir"], model_dir=config["e5_model_dir"]), path.parent / "search-sessions")
+                anyio.run(serve, E03Search(config["index_dir"], config["qa_model_dir"], model_dir=config["e5_model_dir"]), path.parent / "search-sessions", config.get("translation_model_dir"))
                 return 0
-            if args.command == "search":
+            if args.command == "preserve-search":
+                from .preserve import PreserveSearch
+                engine = E03Search(config["index_dir"], config["qa_model_dir"], model_dir=config["e5_model_dir"])
+                body = PreserveSearch(engine, args.translation_model_dir or config.get("translation_model_dir")).search(
+                    args.query, args.language, as_of=args.as_of)
+            elif args.command == "search":
                 body = E03Search(config["index_dir"], config["qa_model_dir"], model_dir=config["e5_model_dir"]).search(args.query, as_of=args.as_of)
             elif args.command in ("start-search", "continue-search", "finish-search", "search-session", "search-sessions", "read-source"):
                 engine = E03Search(config["index_dir"], config["qa_model_dir"], model_dir=config["e5_model_dir"])

@@ -49,6 +49,7 @@ def main(argv=None):
     parser.add_argument("--venv", help="Varsayılan .venv-e03 yerine ayrı bir kurulum dizini.")
     parser.add_argument("--config", help="Varsayılan .kaynak-arama/config.json yerine kurulum dosyası.")
     parser.add_argument("--e5-model-dir", help="Varsa önceden indirilmiş sabit E5 dosyaları.")
+    parser.add_argument("--preserve", action="store_true", help="Yerel Türkçe-İngilizce çeviriyi etkinleştir.")
     parser.add_argument("--qa-model-dir", help="Varsa önceden indirilmiş sabit QA dosyaları.")
     parser.add_argument("--no-download-models", action="store_true")
     parser.add_argument("--skip-install", action="store_true", help="Mevcut bu-projeye-ait venv ile yalnız setup çalıştır.")
@@ -112,6 +113,8 @@ def main(argv=None):
             for name in ("e5_model_dir", "qa_model_dir"):
                 if getattr(args, name):
                     command.extend(["--" + name.replace("_", "-"), str(Path(getattr(args, name)).expanduser().resolve())])
+            if args.preserve:
+                command.append("--preserve")
             if args.reconfigure:
                 command.append("--reconfigure")
             subprocess.run(command, cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)

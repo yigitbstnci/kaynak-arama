@@ -32,6 +32,27 @@ Deneyler farklı soruları ve farklı kararları ölçtü. Bu sayılarla modelle
 
 Bu örnekte doğru yanıtın sınırı açık. Dönüş 2018 için planlanmıştı. Adını doğrulamak için başka bir kaynak gerekiyor.
 
+## Preserve ile Türkçe sorguları iyileştirme
+
+E05 deneyinden sonra preserve yöntemini isteğe bağlı ürün komutu olarak ekledik.
+Özgün soru yanıt seçmediyse bu kararı koruyoruz. Yanıt varsa sorunun otomatik
+İngilizce çevirisini de arıyoruz. Aynı sorgudaki adayları QA marjından
+2 × log2(dosya sırası) çıkararak sıralıyoruz. İngilizce sorgu yanıt seçerse
+onu, seçmezse özgün sorgunun yeniden sıralanmış adayını gösteriyoruz.
+
+Ek Türkçe 60 soruda birebir eşleşme 14’ten 20’ye, yöntem isimleri gizlenerek
+yapılan ek anlam incelemesinde doğru kabul edilen yanıtlar 26’dan 32’ye
+çıktı. Makale çıkarma kontrolünde iki yöntem de 14 yanlış kabul üretti.
+Bu, 10 yüzde puanlık yerel kazançtır. Eski finalde yalnız bir, ek TR/EN
+kümesinde iki net eşleşme kazandık. Sonuçlar aynı XQuAD arşivinin farklı
+sorularına dayanıyor. Genel doğruluk artışı garantisi vermiyor.
+
+Bu eklemeyle sorgu dilinden doğan bazı kayıpları azaltıyoruz. Özgün
+sorgunun ret kararını korumak, çeviri yolundan yeni kabul oluşmasını önlüyor.
+Mevcut yanlış cevapları otomatik düzeltme garantisi yok. Çeviri ve aday
+seçimi de hata yapabilir. Kaynakları ve iki sorgunun ham yanıtlarını birlikte
+gösteriyoruz. [Gerekçe, ölçümler ve kullanım](PRESERVE.md).
+
 ## Neyi doğruladık?
 
 0.2.0 sürümünü XQuAD’dan alınan 480 dosyada denedik. 60 sorunun tamamında bilinen kaynak, 39 soruda ise kaynağın diğer dildeki karşılığı da ilk beş dosya arasındaydı. Bu ölçüt, doğru dosyanın bulunmasını sayar. Soruların yanıtlarının doğruluğunu ölçmez. Veri daha önce geliştirme sırasında görülmüştü.

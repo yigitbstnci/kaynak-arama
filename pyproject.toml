@@ -36,4 +36,4 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 kaynak_arama = ["model_spec.json", "tool_schemas.json", "agent_skill/SKILL.md", "examples/*"]
-"kaynak_arama.evidence" = ["qa_model_spec.json"]
+"kaynak_arama.evidence" = ["qa_model_spec.json", "translation.json"]

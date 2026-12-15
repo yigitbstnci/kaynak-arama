@@ -104,11 +104,13 @@ def search_sources(index_dir, query, *, model_dir=None, encoder=None):
     return response
 
 
-def read_source(index_dir, source_id):
+def read_source(index_dir, source_id, *, expected_snapshot_id=None):
     """Read current bytes of an indexed source without obtaining an encoder."""
     if not isinstance(source_id, str) or re.fullmatch(r"[a-f0-9]{64}", source_id) is None:
         raise SourceSearchError("INVALID_SOURCE_ID", "Source identity must be a lowercase SHA256 digest.")
     snapshot = read_snapshot(index_dir)
+    if expected_snapshot_id is not None and snapshot["state"]["snapshot_id"] != expected_snapshot_id:
+        raise SourceSearchError("SNAPSHOT_CHANGED", "Index changed since this session started; start a new session.")
     doc = next((doc for doc in snapshot["documents"] if doc["source_id"] == source_id), None)
     if doc is None:
         raise SourceSearchError("SOURCE_NOT_FOUND", "Source identity is not present in this index.")

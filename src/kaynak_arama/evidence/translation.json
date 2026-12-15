@@ -1,0 +1,14 @@
+{
+  "model": "Helsinki-NLP/opus-mt-tr-en",
+  "revision": "19c65427cc2af5f191337d4899e0348c4af25902",
+  "license": "apache-2.0",
+  "sha256": {
+    "config.json": "58c3d18b384cebc9383f6d85a72dae0e02cc47695097b69ff130f8be4c0e07e3",
+    "generation_config.json": "a633dc790450cf8c19347853cb323f9ea82f91e5f59e5b4be431a2248adfef11",
+    "pytorch_model.bin": "e2b820f31c9348b0ae33d77ac23bd1686fa60a8afa0b9511bc7d9a35c125b534",
+    "source.spm": "4a6356e3ee892f2896dbf0b5cabeb51fdf16e03c70b0702cefc8b847e504241c",
+    "target.spm": "4cc15427e50b80e53b7dcf5f4d8a52edfe219b8d8e290c031f5578f5760b335f",
+    "tokenizer_config.json": "3483b08070a3abacc4422dc1672ba9a175a9ce7503a17d1ca999fb34664dfea7",
+    "vocab.json": "f6518b18a71fea3de99b5883cb80bcd188b74c33e7c6a5a597b7c64119f1b1fe"
+  }
+}

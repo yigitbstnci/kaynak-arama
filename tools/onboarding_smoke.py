@@ -135,7 +135,7 @@ def main():
                     async with ClientSession(read, write, read_timeout_seconds=args.timeout_seconds) as client:
                         initialization = await client.initialize()
                         tools = {tool.name: tool for tool in (await client.list_tools()).tools}
-                        assert set(tools) == {"search_sources", "read_source", "start_search", "continue_search", "finish_search", "get_search_session", "list_search_sessions"}
+                        assert set(tools) == {"preserve_search", "search_sources", "read_source", "start_search", "continue_search", "finish_search", "get_search_session", "list_search_sessions"}
                         before = await tracked_call(client, "read_source", {"source_id": best["source_id"]},
                                                     "mcp_read_before_seconds", report, save)
                         assert not before.is_error and before.structured_content["status"] == "current"

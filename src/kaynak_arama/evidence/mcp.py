@@ -28,14 +28,17 @@ def search_output_schema(schemas):
     return contracts(schemas)["search"]
 
 
-def get_server(engine, session_dir=None):
+def get_server(engine, session_dir=None, translation_dir=None):
     schema = contracts()
     inputs, outputs = schema["inputs"], schema["outputs"]
     names = tuple(inputs)
     sessions = SearchSessions(engine, session_dir)
+    from .preserve import PreserveSearch
+    preserve = PreserveSearch(engine, translation_dir)
     validators = {name: Draft202012Validator(schema) for name, schema in inputs.items()}
     output_validators = {name: Draft202012Validator(schema) for name, schema in outputs.items()}
     descriptions = {
+        "preserve_search": "Özgün ret kararını koruyan en fazla iki sorgulu arama. language tr/en belirt. best_answer kaynak dilinde adaydır, anlam doğruluğu garanti edilmez.",
         "search_sources": "En fazla beş adayın dosya yolunu, gerçek alıntılarını ve E03 kararını getirir; best_answer E03'ün ayrı en iyi cevap adayıdır. Kaynaklar arasındaki bağlantıyı sen kur; QA reddi adayları gizlemez, puan doğruluk değildir.",
         "read_source": "Mevcut kaynağı modelsiz oku. session_id verilirse okuma kanıt günlüğüne eklenir. current/changed/missing dosya hash durumudur, bilgi geçerliliği değildir.",
         "start_search": "Önce bunu kullan: en fazla iki aramalı izlenebilir oturum aç. İlk sonuç yeterliyse finish_search; eksikse doğrulanmış kısa ara bilgiyle continue_search. as_of tarihsel bağlamdır.",
@@ -61,12 +64,12 @@ def get_server(engine, session_dir=None):
             invalid = SourceSearchError("INVALID_ARGUMENTS", "Tool arguments do not match the input schema.")
             return _result(invalid.to_dict(), output_validators[params.name])
         try:
-            operations = {"search_sources": engine.search, "read_source": sessions.read_source,
+            operations = {"preserve_search": preserve.search, "search_sources": engine.search, "read_source": sessions.read_source,
                 "start_search": sessions.start, "continue_search": sessions.continue_search,
                 "finish_search": sessions.finish, "get_search_session": sessions.get, "list_search_sessions": sessions.list}
             operation = partial(operations[params.name], **arguments)
             # Models are serial; the journal can be inspected while they run.
-            if params.name in ("search_sources", "start_search", "continue_search"):
+            if params.name in ("preserve_search", "search_sources", "start_search", "continue_search"):
                 async with lock:
                     body = await anyio.to_thread.run_sync(operation)
             else:
@@ -84,8 +87,8 @@ def get_server(engine, session_dir=None):
         get_tool_input_schema=lambda name: inputs.get(name))
 
 
-async def serve(engine, session_dir=None):
-    server = get_server(engine, session_dir)
+async def serve(engine, session_dir=None, translation_dir=None):
+    server = get_server(engine, session_dir, translation_dir)
     async with stdio_server() as (read, write):
         await server.run(read, write, server.create_initialization_options())
 
@@ -95,9 +98,10 @@ def main(argv=None):
     parser.add_argument("--index", required=True)
     parser.add_argument("--qa-model-dir", required=True)
     parser.add_argument("--model-dir")
+    parser.add_argument("--translation-model-dir")
     args = parser.parse_args(argv)
     logging.basicConfig(stream=sys.stderr, level=logging.INFO)
-    anyio.run(serve, E03Search(args.index, args.qa_model_dir, model_dir=args.model_dir))
+    anyio.run(serve, E03Search(args.index, args.qa_model_dir, model_dir=args.model_dir), None, args.translation_model_dir)
     return 0
 
 

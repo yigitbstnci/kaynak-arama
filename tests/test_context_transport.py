@@ -65,7 +65,7 @@ class ContextTransportTests(unittest.TestCase):
                     async with ClientSession(read, write, read_timeout_seconds=20) as client:
                         await client.initialize()
                         tools = {t.name: t for t in (await client.list_tools()).tools}
-                        self.assertEqual(set(tools), {"search_sources", "read_source", "start_search", "continue_search", "finish_search", "get_search_session", "list_search_sessions"})
+                        self.assertEqual(set(tools), {"preserve_search", "search_sources", "read_source", "start_search", "continue_search", "finish_search", "get_search_session", "list_search_sessions"})
                         self.assertFalse(tools["start_search"].annotations.idempotent_hint)
                         async def call(name, arguments, error=False):
                             result = await client.call_tool(name, arguments)
@@ -74,6 +74,9 @@ class ContextTransportTests(unittest.TestCase):
                             self.assertEqual(json.loads(result.content[0].text), body)
                             Draft202012Validator(tools[name].output_schema).validate(body)
                             return body
+                        preserved = await call("preserve_search", {"query": "Q", "language": "en"})
+                        self.assertEqual(preserved["search_count"], 1)
+                        self.assertEqual(preserved["schema_version"], "preserve-1")
                         body = await call("start_search", {"query": "Ayşe'nin işvereni?", "as_of": "2026-12-12"})
                         sid = body["session"]["id"]
                         source = body["results"][0]
