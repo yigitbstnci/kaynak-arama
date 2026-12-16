@@ -122,10 +122,10 @@ ve `pip check` geçti. Sabit model yeni hedefe açık `--download` ile indirildi
 ayrı `--verify-only` başarılı tamamlandı. Geliştirme/araştırma kurulumu
 kullanılmadan `-I` ile gerçek CLI ve MCP koşusunda **114/114 kontrol geçti**.
 
-[Ürün koşusu](../artifacts/platform/mac-arm64/product-smoke.json),
-[temiz kurulum](../artifacts/platform/mac-arm64/clean-install.json),
-[model edinme](../artifacts/platform/mac-arm64/model-acquisition.json) ve
-[yayımlanan dosya hash kataloğu](../artifacts/platform/mac-arm64/evidence-export.json)
+[Ürün koşusu](../../artifacts/platform/mac-arm64/product-smoke.json),
+[temiz kurulum](../../artifacts/platform/mac-arm64/clean-install.json),
+[model edinme](../../artifacts/platform/mac-arm64/model-acquisition.json) ve
+[yayımlanan dosya hash kataloğu](../../artifacts/platform/mac-arm64/evidence-export.json)
 birlikte incelenir. Ham yerel kurulum kayıtları korunur; Git export'unda
 makineye bağlı proje/ortam/model yolları etiketlenir. pip metadata'sında
 sürüm, bağımlılık ve indirme hash bilgileri tutulur; uzun paket açıklamaları
@@ -147,10 +147,10 @@ Windows Server 2025 / AMD64, Python 3.13.17 üzerinde yeni venv'e wheel kurulumu
 Gerçek kurulu CLI/MCP akışında **114/114 kontrol geçti**. Kaynak aday commit'i
 `773fc70b418754562de6ad48883eb40c4ba9c6ae`; iş akışı exact head'i checkout etti.
 
-[Ürün koşusu](../artifacts/platform/windows-x64/product-smoke.json),
-[zaman damgalı job logu](../artifacts/platform/windows-x64/workflow-job.log),
-[kurulum raporu](../artifacts/platform/windows-x64/pip-install-report.json) ve
-[artifact/export kimlikleri](../artifacts/platform/windows-x64/evidence-export.json)
+[Ürün koşusu](../../artifacts/platform/windows-x64/product-smoke.json),
+[zaman damgalı job logu](../../artifacts/platform/windows-x64/workflow-job.log),
+[kurulum raporu](../../artifacts/platform/windows-x64/pip-install-report.json) ve
+[artifact/export kimlikleri](../../artifacts/platform/windows-x64/evidence-export.json)
 birlikte tutulur. GitHub artifact ZIP SHA256 değeri API kaydıyla eşleşti.
 Windows wheel ZIP hash'i farklıdır; içindeki 12 ürün dosyasının baytları Mac
 wheel'i ve P04 kaynaklarıyla birebir aynıdır. Dağıtım, modül sürümü,

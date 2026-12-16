@@ -2,8 +2,8 @@
 
 Koordinatör, çekirdek/CLI yazarlarından ayrı olarak son uygulama ve test
 mantığını inceledi. Son kaynak kimlikleri
-[`unit-tests.json`](../artifacts/iteration-1/unit-tests.json) ve
-[`real-cli-smoke.json`](../artifacts/iteration-1/real-cli-smoke.json) ile sabittir.
+[`unit-tests.json`](../../artifacts/iteration-1/unit-tests.json) ve
+[`real-cli-smoke.json`](../../artifacts/iteration-1/real-cli-smoke.json) ile sabittir.
 Bu kayıt P01–P03 diliminin yerel incelemesidir; nihai K01–K22 kabulü değildir.
 
 | İş | Kriter bazında sonuç ve dayanak |

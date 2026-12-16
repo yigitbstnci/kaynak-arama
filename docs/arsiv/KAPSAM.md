@@ -5,7 +5,7 @@ uygulandığını veya kabul kontrollerinin geçtiğini göstermez.
 
 Yetkili ürün planı [YOL_HARITASI.md](YOL_HARITASI.md) dosyasıdır. Bu belge,
 planın sınırlarını devralacak ekip için somutlaştırır. Araçların ayrıntılı
-davranışı [URUN_SOZLESMESI.md](URUN_SOZLESMESI.md), tamamlanma kanıtları
+davranışı [URUN_SOZLESMESI.md](../URUN_SOZLESMESI.md), tamamlanma kanıtları
 [KABUL_VE_TESLIM.md](KABUL_VE_TESLIM.md), mevcut varlıkların köken ve aktarım
 bilgileri [TEKNIK_DEVIR.md](TEKNIK_DEVIR.md) üzerinden izlenir.
 

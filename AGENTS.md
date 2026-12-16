@@ -2,11 +2,11 @@
 
 Bu dizin yeni ürünün bağımsız çalışma alanıdır. Üst dizindeki araştırma
 dosyaları ve insan katılımcıların kayıtları değiştirilmez. Ürün kapsamı için
-`docs/YOL_HARITASI.md`, `docs/KAPSAM.md`, `docs/URUN_SOZLESMESI.md` ve
-`docs/KABUL_VE_TESLIM.md` okunur. Eski insan ekibinin hafta/kişisel kayıt
+`docs/arsiv/YOL_HARITASI.md`, `docs/arsiv/KAPSAM.md`, `docs/URUN_SOZLESMESI.md` ve
+`docs/arsiv/KABUL_VE_TESLIM.md` okunur. Eski insan ekibinin hafta/kişisel kayıt
 akışı burada agentlara uygulanmaz; insan katkısı veya test sonucu uydurulmaz.
 
-- Kullanıcının altı giriş maddesini sırayla tamamla. `docs/GIRIS_DURUMU.md`
+- Kullanıcının altı giriş maddesini sırayla tamamla. `docs/arsiv/GIRIS_DURUMU.md`
   6. maddenin başladığını göstermeden ürün kodu geliştirme.
 - İlk sürüm E5-base/CPU, yerel `.md/.txt`, TR/EN, kalıcı indeks, elle güncelleme,
   MCP + CLI ve Mac ARM64/Windows x64 içindir. Yeni model taraması, reranker ve

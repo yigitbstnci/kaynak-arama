@@ -101,7 +101,7 @@ OK
 
 Her satırdaki `test_contract_acceptance.ContractAcceptanceTests` sınıf adı
 okunabilirlik için kısaltılmıştır. Aynı 21 testin tam adları, koordinatörün
-son 52 test koşusunun [ham çıktısında](../artifacts/iteration-1/unit-tests.txt)
+son 52 test koşusunun [ham çıktısında](../../artifacts/iteration-1/unit-tests.txt)
 da bulunur.
 
 ## Bağımsız kriter matrisi
@@ -157,7 +157,7 @@ Koordinatörün son genel test komutu:
 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=src .venv/bin/python -B -m unittest discover -s tests -v
 ```
 
-Son [koşu kaydı](../artifacts/iteration-1/unit-tests.json):
+Son [koşu kaydı](../../artifacts/iteration-1/unit-tests.json):
 `2026-12-07T21:41:08.870498+00:00`–`2026-12-07T21:41:09.760287+00:00`;
 çıkış `0`, `Ran 52 tests in 0.739s`, `OK`.
 18 CLI/model hazırlığı + 13 çekirdek + 21 bağımsız davranış testi bulunur.
@@ -165,7 +165,7 @@ Ham çıktının SHA256 değeri ve 14 kaynak/test/araç hash'i bağımsız eşle
 
 ## Gerçek E5 CLI smoke kaydının bağımsız incelemesi
 
-Koordinatörün [son gerçek E5 CLI kaydı](../artifacts/iteration-1/real-cli-smoke.json)
+Koordinatörün [son gerçek E5 CLI kaydı](../../artifacts/iteration-1/real-cli-smoke.json)
 salt okunur incelendi; bağımsız doğrulayıcı E5 inference koşusunu tekrar etmedi.
 
 | Alan | İncelenen gerçek kayıt |
@@ -201,7 +201,7 @@ sıcak oturum/işçi ömrü veya temiz platform kurulumu değildir.
 
 ## Wheel paketinin bağımsız kontrolü
 
-[Wheel doğrulama kaydı](../artifacts/iteration-1/wheel-verification.json)
+[Wheel doğrulama kaydı](../../artifacts/iteration-1/wheel-verification.json)
 `2026-12-07T21:41:31.697410+00:00` zamanına aittir. Paket:
 `kaynak_arama-0.1.0-py3-none-any.whl`; SHA256:
 `a694159e7fcd4ec76daab3ddedef6039bba97d90147658e229051069004e0b9d`.
@@ -218,10 +218,10 @@ sıfırdan edinilmiş temiz Mac/Windows kurulumu değildir.
 
 | Kanıt | SHA256 |
 |---|---|
-| [unit-tests.json](../artifacts/iteration-1/unit-tests.json) | `5f5b69358249d6076d8a76c3284e608129d9abe9c80de4cd22a6b858beeb65f2` |
-| [unit-tests.txt](../artifacts/iteration-1/unit-tests.txt) | `e5a4a753d71579400a4631db941c9613f0b6a4f7167e3276885e3423eb947977` |
-| [real-cli-smoke.json](../artifacts/iteration-1/real-cli-smoke.json) | `e9c24306e7b8e1254c63ac6fc74916d1f7bb466c58189d18381cba3a3ff27ebe` |
-| [wheel-verification.json](../artifacts/iteration-1/wheel-verification.json) | `86dbb2bc275e11c84366e1a3a9ccf95a9a5d95dd91138894942ce76caa6526d4` |
+| [unit-tests.json](../../artifacts/iteration-1/unit-tests.json) | `5f5b69358249d6076d8a76c3284e608129d9abe9c80de4cd22a6b858beeb65f2` |
+| [unit-tests.txt](../../artifacts/iteration-1/unit-tests.txt) | `e5a4a753d71579400a4631db941c9613f0b6a4f7167e3276885e3423eb947977` |
+| [real-cli-smoke.json](../../artifacts/iteration-1/real-cli-smoke.json) | `e9c24306e7b8e1254c63ac6fc74916d1f7bb466c58189d18381cba3a3ff27ebe` |
+| [wheel-verification.json](../../artifacts/iteration-1/wheel-verification.json) | `86dbb2bc275e11c84366e1a3a9ccf95a9a5d95dd91138894942ce76caa6526d4` |
 
 ## İş kapsamı ve kalan kabul kapıları
 

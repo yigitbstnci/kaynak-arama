@@ -6,9 +6,9 @@ kurmanın maliyeti geri kazanılmadı.** Sonuç bu host ve iş yüküyle sınır
 hipotezin her arşivde veya her kullanımda doğru olduğu ileri sürülmez.
 
 Koşu **8 Aralık 2026, 11:35:40–11:42:14 UTC**, exit **0**, `status: complete`.
-[Önceden tanımlı protokol](MALIYET_PROTOKOLU.md),
-[freeze yayın kopyası](../artifacts/cost-export/freeze.json) ve
-[ham ölçümlerin özeti](../artifacts/cost-export/run/summary.json) ayrıdır.
+[Önceden tanımlı protokol](../MALIYET_PROTOKOLU.md),
+[freeze yayın kopyası](../../artifacts/cost-export/freeze.json) ve
+[ham ölçümlerin özeti](../../artifacts/cost-export/run/summary.json) ayrıdır.
 Operasyonel freeze SHA256:
 `02c03613e9fdad396c7423a3f8040f68f77a5932f03578a75889474e05cb16c8`;
 ürün commit'i `d4de0e5839687e6bef3f178de7d2c0dc87f9b0cb`, sürüm **0.2.0**.
@@ -49,12 +49,12 @@ Bütün dosyalar update sırasında yeniden okunur; vektör reuse'u sıfır dosy
 okuması veya sıfır SQLite yazımı demek değildir.
 
 Model edinimi bu koşuda tekrarlanmadı. Önceki
-[temiz Mac edinme kaydı](../artifacts/platform/mac-arm64/model-acquisition.json)
+[temiz Mac edinme kaydı](../../artifacts/platform/mac-arm64/model-acquisition.json)
 **85,540 saniye / 1.134.534.380 bayt / 10 dosya** gösterir; geçmiş ortak maliyettir.
 Ayrı yalnız yükleme worker'ı **3,045 saniye** sürdü. Model referansı bırakılıp
 GC sonrasında RSS **761,734 MiB** kaldı; nesne silinmesi RAM'in tamamen
 bırakıldığı kanıtı değildir. Dört ağır worker'ın exit 0 ile çıkışı
-[processes.jsonl](../artifacts/cost-export/run/processes.jsonl) kaydındadır.
+[processes.jsonl](../../artifacts/cost-export/run/processes.jsonl) kaydındadır.
 Her soğuk CLI, ilgili ağır worker çıktıktan sonra model yüklememiş dış sürücüden
 başlatıldı; CLI süresine son sampler join zamanı eklenmedi.
 
@@ -115,7 +115,7 @@ birinin stderr'i 148 bayttır. Bunlar canonical servis JSON boyutundan ayrıdır
 çifti ve 1 soğuk CLI karşılaştırıldı. Toplam **252 yanıt çifti** aynı sıra,
 kimlik, yol, hash, kesit/ofset, eşleşme alanları ve durumla uyuştu; score
 mutlak toleransı **1e-6**. Koordinatörün araç yazarından bağımsız
-[ham kayıt/SQL denetimi](../artifacts/iteration-3/cost-audit.json) **372 yanıt /
+[ham kayıt/SQL denetimi](../../artifacts/iteration-3/cost-audit.json) **372 yanıt /
 1.860 kaynak sonucunu**, bayt sayaçlarını, percentile hesaplarını, 108 dönem
 kestirimini ve 26 yayın dosyasının hash bağını doğruladı. Yeni model çıkarımı
 veya final sorgu tekrarı yapılmadı. Bu alt arşivler yeni kalite kabulü değildir.
@@ -147,7 +147,7 @@ varsayılır. Tam tarama kalıcı indeks tutmadığından ayrıca update maliyet
 **Q≥10**, hatta U=10 ve yaklaşık %10 gövde değişimi varken indeksli strateji
 daha ucuz kestirildi. U=1 ve U=10'un değişikliksiz/tek gövde seçenekleri dahil
 **N başına 36 / toplam 108** kombinasyonun tamamı
-[summary.json](../artifacts/cost-export/run/summary.json) içindedir. Bu grid
+[summary.json](../../artifacts/cost-export/run/summary.json) içindedir. Bu grid
 arasında kesin evrensel bir başa baş sorgu sayısı çıkarılmadı.
 
 ## Geçerlilik ve kanıt sınırları
@@ -160,10 +160,10 @@ sayaçlarının instrumentation yükü vardır. Worker çıkışı model referan
 silmekten ayrıdır. Düşük gecikme/RAM için yeni bir geçme eşiği konmadı.
 
 Ham 50/15/3 ölçümler ve update kayıtları
-[48](../artifacts/cost-export/run/48/rows.jsonl),
-[240](../artifacts/cost-export/run/240/rows.jsonl),
-[480](../artifacts/cost-export/run/480/rows.jsonl) dosyalarındadır.
-[Yayın kataloğu](../artifacts/cost-export/export-catalog.json) ham dosya SHA/bayt
+[48](../../artifacts/cost-export/run/48/rows.jsonl),
+[240](../../artifacts/cost-export/run/240/rows.jsonl),
+[480](../../artifacts/cost-export/run/480/rows.jsonl) dosyalarındadır.
+[Yayın kataloğu](../../artifacts/cost-export/export-catalog.json) ham dosya SHA/bayt
 kimliklerini metadata yol redaksiyonlu kopyalarla eşler; iç artifact hash'leri
 **ham** dosyaları tanımlar. Kopyalar operasyonel freeze girdisi değildir.
 SQLite/model/corpus kopyaları depoya eklenmedi; özgün yerel kayıtlar korundu.

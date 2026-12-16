@@ -2,8 +2,8 @@
 
 **Sürüm:** 1.0 · **Tarih:** 7 Aralık 2026 · **Durum:** Uygulama öncesi sözleşme.
 Bu belge çalışan ürün veya geçmiş test sonucu değildir.
-[Yol haritası](YOL_HARITASI.md) ve [kapsam](KAPSAM.md) esas alınır.
-Kabul kanıtları [kabul ve teslim matrisinde](KABUL_VE_TESLIM.md) tutulur.
+[Yol haritası](arsiv/YOL_HARITASI.md) ve [kapsam](arsiv/KAPSAM.md) esas alınır.
+Kabul kanıtları [kabul ve teslim matrisinde](arsiv/KABUL_VE_TESLIM.md) tutulur.
 
 ## 1. Ortak çekirdek
 
@@ -122,7 +122,7 @@ normalizasyon, önek sahipliği (`query: ` / `passage: `), parçalama/tarama aya
 kaynak hash'leri ve şema sürümünü taşır. Temsil uyumsuzluğunda açık hata ve
 yeniden indeksleme gerekir; iki vektör uzayı karıştırılmaz. Başlangıç referansı
 CPU/FP32, maskeli mean pooling ve L2 normalizasyondur; kaynak kayıtları
-[teknik devirde](TEKNIK_DEVIR.md) bulunur.
+[teknik devirde](arsiv/TEKNIK_DEVIR.md) bulunur.
 
 Güncelleme tamamlanmadan yeni snapshot etkinleşmez. Kesilen/başarısız güncelleme
 önceki geçerli snapshot'ı korur. Bir indeks için aynı anda tek yazar bulunur;

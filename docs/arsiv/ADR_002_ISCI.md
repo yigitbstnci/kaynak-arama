@@ -5,7 +5,7 @@
 
 ## Bağlam
 
-[Ürün sözleşmesi §6](URUN_SOZLESMESI.md) aynı oturumda modeli yeniden
+[Ürün sözleşmesi §6](../URUN_SOZLESMESI.md) aynı oturumda modeli yeniden
 kullanmayı, varsayılan 300 saniye boşta kaldığında ağır işçiyi kapatmayı ve
 etkin isteği korumayı gerektirir. `read_source` modeli yüklememeli ve bu
 zamanlayıcıyı yenilememelidir. İlgili kabul kontrolleri

@@ -261,7 +261,7 @@ doğrulanmadan sonrakine geçilmeyecek; ekip kurulması veya görev dosyası yaz
 - [Başlangıç proje amacı ve kapsamının devir kaydı](TEKNIK_DEVIR.md)
 - [Araştırma prototipinin devir sınırı](TEKNIK_DEVIR.md)
 - Ortak karşılaştırma protokolü: kaynak projedeki `arastirma/ortak-karsilastirma-1/protocol.json` (tarihsel).
-- [XQuAD veri manifesti](../fixtures/xquad/manifest.json)
+- [XQuAD veri manifesti](../../fixtures/xquad/manifest.json)
 - [Önceki güncelleme doğrulamasının kapsamı](TEKNIK_DEVIR.md)
 - [MCP araç çağırma modeli](https://modelcontextprotocol.io/specification/2026-07-28/server/tools#user-interaction-model)
 - [MCP yerel stdio taşıması](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio)

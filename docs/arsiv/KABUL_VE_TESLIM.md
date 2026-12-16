@@ -4,12 +4,12 @@
 Bu belgenin hazırlanması ürünün geliştirildiği veya aşağıdaki kontrollerin
 geçtiği anlamına gelmez. Bütün ürün kontrollerinin başlangıç durumu
 **Çalıştırılmadı** olarak kaydedilmiştir. Bu tarihsel başlangıç matrisi
-korunur; **güncel gerçekleşmiş sonuçlar [NIHAI_SONUCLAR.md](NIHAI_SONUCLAR.md)**
+korunur; **güncel gerçekleşmiş sonuçlar [NIHAI_SONUCLAR.md](../NIHAI_SONUCLAR.md)**
 üzerinden izlenir.
 
 Yetkili plan [YOL_HARITASI.md](YOL_HARITASI.md), kapsam
 [KAPSAM.md](KAPSAM.md), araç davranışları
-[URUN_SOZLESMESI.md](URUN_SOZLESMESI.md) içindedir. Teknik köken, veri ve
+[URUN_SOZLESMESI.md](../URUN_SOZLESMESI.md) içindedir. Teknik köken, veri ve
 aktarılacak varlıklar [TEKNIK_DEVIR.md](TEKNIK_DEVIR.md) üzerinden izlenir.
 
 ## 1. Kanıt ve durum kuralları

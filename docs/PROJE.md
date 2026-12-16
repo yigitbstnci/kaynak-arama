@@ -111,7 +111,7 @@ Genel Hit@5 büyük ölçüde korundu (`1.0000 → 0.9833`), ancak karışık ar
 
 ### Eşleşme yok davranışı
 
-Başlangıç proje tanımında (`PROJE_TANIMI.md`), ilgili kaynak bulunmadığında sistemin açıkça eşleşme olmadığını bildirmesi hedeflenmişti. Deneylerde tek bir benzerlik eşiğinin doğru kaynakları da elediği görüldü (E01 ve çapraz dil puan düşüşü). Bu nedenle [yol haritasında](YOL_HARITASI.md) düşük puanlı adayların gizlenmemesi kararlaştırıldı: ürün en fazla beş adayı `candidate` veya `weak` etiketiyle döndürür; nihai karar okuyucuya veya bağlamı kullanan dil modeline bırakılır.
+Başlangıç proje tanımında (`PROJE_TANIMI.md`), ilgili kaynak bulunmadığında sistemin açıkça eşleşme olmadığını bildirmesi hedeflenmişti. Deneylerde tek bir benzerlik eşiğinin doğru kaynakları da elediği görüldü (E01 ve çapraz dil puan düşüşü). Bu nedenle [yol haritasında](arsiv/YOL_HARITASI.md) düşük puanlı adayların gizlenmemesi kararlaştırıldı: ürün en fazla beş adayı `candidate` veya `weak` etiketiyle döndürür; nihai karar okuyucuya veya bağlamı kullanan dil modeline bırakılır.
 
 ### Neden BM25+RRF eklemedik?
 
@@ -119,7 +119,7 @@ Başlangıç proje tanımında (`PROJE_TANIMI.md`), ilgili kaynak bulunmadığı
 
 ### Sonraki adım: model seçenekleri
 
-Çapraz dil ilk sıra başarısını artırmak için daha büyük iki model daha önce aynı 120 sorguluk final bölümünde ölçülmüştü ([nihai model tablosu](NIHAI_MODEL_TABLOSU.md)):
+Çapraz dil ilk sıra başarısını artırmak için daha büyük iki model daha önce aynı 120 sorguluk final bölümünde ölçülmüştü ([nihai model tablosu](arsiv/NIHAI_MODEL_TABLOSU.md)):
 
 - **BGE-M3 (`a-bge-m3.json`):** Genel Hit@1 **113/120 (0.9417)** (`en-en` `0.9667`, `en-tr` `0.9333`, `tr-en` `0.8667`, `tr-tr` `1.0000`); p95 **56,88 ms**, tepe RAM **2.582 MiB**, doğru kabul 107/120, yanlış kabul 9/120.
 - **E5-large (`a-e5-large.json`):** Genel Hit@1 **118/120 (0.9833)** (`en-en` `1.0000`, `en-tr` `0.9667`, `tr-en` `0.9667`, `tr-tr` `1.0000`); p95 **60,38 ms**, tepe RAM **2.642 MiB**, doğru kabul 92/120, yanlış kabul 13/120.

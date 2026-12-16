@@ -58,8 +58,8 @@ Parçalar varsayılan olarak **60 sözcük / 12 örtüşme** ile oluşturulur; M
 başlık zinciri arama temsiline eklenir ama alıntı metnine katılmaz. Dosyanın en yüksek
 parça puanı dosya puanıdır; eşit parçada küçük başlangıç ofseti, eşit dosya puanında
 POSIX göreli yolun Unicode sırası seçilir. Kesit en fazla **600 Unicode kod noktasıdır**.
-Çekirdek tasarım gerekçeleri [ADR 001](ADR_001_CEKIRDEK.md) ve
-[ADR 002](ADR_002_ISCI.md), `0.4.0` bağlam/oturum kuralları
+Çekirdek tasarım gerekçeleri [ADR 001](arsiv/ADR_001_CEKIRDEK.md) ve
+[ADR 002](arsiv/ADR_002_ISCI.md), `0.4.0` bağlam/oturum kuralları
 [BAGLAMLI_ARAMA.md](BAGLAMLI_ARAMA.md), Preserve tasarımı [PRESERVE.md](PRESERVE.md)
 içindedir.
 
@@ -114,7 +114,7 @@ dosya yollarının hangi sağlayıcıya gönderileceği seçilen host'a bağlıd
 
 ## Skor, kalite ve platform kapsamı
 
-- **E5 dosya sıralaması ([KALITE_SONUCLARI.md](KALITE_SONUCLARI.md)):** 480 karışık
+- **E5 dosya sıralaması ([KALITE_SONUCLARI.md](arsiv/KALITE_SONUCLARI.md)):** 480 karışık
   XQuAD dosyasında 60 final sorusunun **60/60'ında (%100)** bilinen kaynak ilk 5'te
   bulundu (hedef ≥54/60); 240/235 kaynaklı 4 yönlü tarihsel panelde **120/120 (%100)**.
   Yeni indekste `weak_threshold=None` (`match_status: uncalibrated`) varsayılandır;
@@ -125,7 +125,7 @@ dosya yollarının hangi sağlayıcıya gönderileceği seçilen host'a bağlıd
   birebir eşleşmeyi **14 → 20/60**'a taşıdı. Tüm XQuAD verisi önceden görülmüştür;
   kişisel arşiv başarısına doğrudan genellenmez.
 - **Platform ve maliyet:** `0.2.0` E5 çekirdek maliyeti
-  [MALIYET_SONUCLARI.md](MALIYET_SONUCLARI.md) içinde; `0.4.0` kurulum/işlev
+  [MALIYET_SONUCLARI.md](arsiv/MALIYET_SONUCLARI.md) içinde; `0.4.0` kurulum/işlev
   doğrulaması Mac ARM64 ile Ubuntu/Windows Python 3.12 ve 3.13 CI matrisinde
   ([BAGLAMLI_ARAMA_DOGRULAMA.md](BAGLAMLI_ARAMA_DOGRULAMA.md)) kayıtlıdır.
   `0.4.0` sonrası sıcak arama süresi optimizasyonu [ARAMA_OPTIMIZASYONU.md](ARAMA_OPTIMIZASYONU.md)
@@ -143,7 +143,7 @@ dosya yollarının hangi sağlayıcıya gönderileceği seçilen host'a bağlıd
   [atıf/dönüşüm notu](../fixtures/xquad/corpus_license.txt),
   [upstream LICENSE](../fixtures/xquad/raw/xquad/LICENSE) ve
   [CC BY-SA 4.0 metni](../fixtures/xquad/raw/xquad/CC-BY-SA4.0.txt).
-- **Kod:** [TEKNIK_DEVIR.md](TEKNIK_DEVIR.md) ve
+- **Kod:** [TEKNIK_DEVIR.md](arsiv/TEKNIK_DEVIR.md) ve
   [provenance/import-manifest.json](../provenance/import-manifest.json). Veri lisansı
   kod lisansı olarak uygulanmaz. `experiments/decision_model/` altındaki dosyalar
   dondurulmuş tarihsel deney kanıtı olarak korunur; aktif ürün kodu `src/kaynak_arama/`

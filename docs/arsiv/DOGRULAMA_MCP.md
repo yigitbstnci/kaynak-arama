@@ -4,7 +4,7 @@ Bu kayıt P04 bağımsız doğrulama kapsamını açıklar. Bütün K01–K22 ka
 temiz kurulumun, Windows x64 desteğinin veya bir ajanın araç kullanım demosunun
 geçtiği anlamına gelmez. Kabul ölçütleri
 [KABUL_VE_TESLIM.md](KABUL_VE_TESLIM.md), davranış sözleşmesi
-[URUN_SOZLESMESI.md](URUN_SOZLESMESI.md) içindedir.
+[URUN_SOZLESMESI.md](../URUN_SOZLESMESI.md) içindedir.
 
 ## Kontrollü fixture testleri
 
@@ -91,7 +91,7 @@ başka platforma, temiz kuruluma veya nihai teslim kararına genellenmez.
 
 ## Son gerçek koşu sonucu — 0.2.0
 
-[Ham JSON kanıtı](../artifacts/iteration-2/mcp-default-300.json) üzerinde
+[Ham JSON kanıtı](../../artifacts/iteration-2/mcp-default-300.json) üzerinde
 59 kontrolün tamamı geçti. Kaynak dosyaları koşu başı/sonunda aynı SHA256
 değerlerindeydi.
 
@@ -112,8 +112,8 @@ Varsayılan constructor kullanıldı; saat simüle edilmedi. Eski PID artık
 `ps` çıktısında yoktu; sonraki sorgu yeni işçiyle aynı anlamlı sonucu verdi.
 Süreler dört sentetik kaynaklı bu koşuya aittir; p50/p95 maliyet raporu değildir.
 
-[Üst test kaydı](../artifacts/iteration-2/unit-tests.json) ve
-[ham test çıktısı](../artifacts/iteration-2/unit-tests.txt) aynı ürün dosyalarında
+[Üst test kaydı](../../artifacts/iteration-2/unit-tests.json) ve
+[ham test çıktısı](../../artifacts/iteration-2/unit-tests.txt) aynı ürün dosyalarında
 **86/86** testi doğrular. Kontrollü aktif istek, kuyruk ve açık MCP oturumu
 koruması bu testlerde; gerçek modelin 300 saniye kapanması yukarıdaki ayrı
 koşuda kanıtlandı.
@@ -128,7 +128,7 @@ alanı tek başına çalıştırılan kodun kimliği olarak kullanılmaz. Ayrıl
 kesin nedeni geriye dönük doğrulanmamıştır.
 
 Sonraki paketleme kontrolünde hem yerel egg-info hem kurulu dist-info
-0.2.0 olarak gözlendi. [Wheel kanıtı](../artifacts/iteration-2/wheel-verification.json)
+0.2.0 olarak gözlendi. [Wheel kanıtı](../../artifacts/iteration-2/wheel-verification.json)
 0.2.0 paketinin kaynak baytlarını ve ayrı hedefte MCP şema/importunu doğrular.
 Bu sonuçlar yine temiz platform kurulumu olarak sunulmaz.
 

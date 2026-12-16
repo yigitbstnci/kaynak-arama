@@ -1,6 +1,6 @@
 # Kolay kurulum ve sorun giderme
 
-Bu rehber E03 tabanlı 0.4.0 dalı içindir. Önce kökteki
+Bu rehber Kaynak Arama 0.4.0 içindir. Önce kökteki
 [hızlı başlangıcı](../README.md) uygulayın.
 
 Linux/Windows kurucusu, CPU kullanımı için sabit Torch sürümünü

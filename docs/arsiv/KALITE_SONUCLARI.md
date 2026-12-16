@@ -17,8 +17,8 @@ puanı en yüksek parça puanıdır. Karışık aramada hedef dil filtresi olmad
 Koşular Mac ARM64 üzerinde Python 3.13.0 ile çalıştı. Model dosyaları,
 runtime kaynakları ve gerçekten import edilen modüller, bağımlılık sürümleri,
 veri/etiket dosyaları, kaynak vektörleri ve ayarlar
-[dondurma kaydına](../artifacts/quality-export/freeze-20261208.json) bağlıdır.
-Yöntem [kalite protokolünde](KALITE_PROTOKOLU.md), kabul hesabı
+[dondurma kaydına](../../artifacts/quality-export/freeze-20261208.json) bağlıdır.
+Yöntem [kalite protokolünde](../KALITE_PROTOKOLU.md), kabul hesabı
 [K16 ölçütünde](KABUL_VE_TESLIM.md) tanımlıdır.
 
 Ham freeze'in `product_commit` değeri
@@ -49,10 +49,10 @@ Seçim ve final bölümleri eşik seçimine katılmadı.
 | Seçim / karışık | 40 | 40/40 | 40/40 | 28/40 |
 | Final / karışık | 60 | **60/60** | **60/60** | **39/60** |
 
-Geliştirme [ham satırları](../artifacts/quality-export/dev-20261208/rows.jsonl)
-ve [kalibrasyon kaydı](../artifacts/quality-export/dev-20261208/calibration.json),
-seçim [özeti](../artifacts/quality-export/selection-mixed-20261208/summary.json)
-ve [ham satırları](../artifacts/quality-export/selection-mixed-20261208/rows.jsonl)
+Geliştirme [ham satırları](../../artifacts/quality-export/dev-20261208/rows.jsonl)
+ve [kalibrasyon kaydı](../../artifacts/quality-export/dev-20261208/calibration.json),
+seçim [özeti](../../artifacts/quality-export/selection-mixed-20261208/summary.json)
+ve [ham satırları](../../artifacts/quality-export/selection-mixed-20261208/rows.jsonl)
 ayrı tutulur. Seçimde ilk sıradaki pozitiflerin 2/40'ı `weak` işaretlendi;
 kontrollü çıkarma sorgularının 38/40'ı `weak`, 2/40'ı `candidate` oldu.
 
@@ -71,8 +71,8 @@ gizlenmedi ve bu sorgular da Hit@5 isabeti sağladı. Ayrı çalıştırılan
 indeksleme öncesinde çıkarıldı. Kontrollü çıkarma sorguları 60 sorguluk kalite
 paydasına katılmadı; bu kontrol doğal cevapsızlığın kesin saptanması değildir.
 
-Kanıt: final [özeti](../artifacts/quality-export/final-mixed-20261208/summary.json)
-ve [60 pozitif + 60 kontrollü çıkarma ham satırı](../artifacts/quality-export/final-mixed-20261208/rows.jsonl).
+Kanıt: final [özeti](../../artifacts/quality-export/final-mixed-20261208/summary.json)
+ve [60 pozitif + 60 kontrollü çıkarma ham satırı](../../artifacts/quality-export/final-mixed-20261208/rows.jsonl).
 
 ## Ayrı tarihsel regresyon
 
@@ -101,10 +101,10 @@ Eşik, hedef dil ile sınırlandırılmış diller arası erişimde genel bir il
 veya doğruluk sınırı olarak yorumlanamaz. Tarihsel panelde `weak` işaretlenen
 50 pozitif sorgunun adayları da korundu; gözlemden sonra eşik yeniden seçilmedi.
 
-Tarihsel [özet](../artifacts/quality-export/final-historical-20261208/summary.json)
-ve [ham satırlar](../artifacts/quality-export/final-historical-20261208/rows.jsonl)
+Tarihsel [özet](../../artifacts/quality-export/final-historical-20261208/summary.json)
+ve [ham satırlar](../../artifacts/quality-export/final-historical-20261208/rows.jsonl)
 yeni koşunun kanıtıdır. Koordinatörün
-[bağımsız tarihsel denetimi](../artifacts/quality-preparation/historical-audit.json)
+[bağımsız tarihsel denetimi](../../artifacts/quality-preparation/historical-audit.json)
 240 satırı, 1.200 sonuç kanıtını ve 32 gerçek SQLite görünüm kataloğunu
 inceleyerek `passed` kaydetti. Denetim yeni çıkarım çalıştırmadı.
 
@@ -116,7 +116,7 @@ etiketlenmiş taşınabilir JSON/JSONL kopyalarıdır. Yayın kopyaları
 hash referansları ham operasyonel baytlara ait anlamlarını korur; bu alanlar
 yayın dosyalarının hash'leriyle değiştirilmez.
 
-[İhracat kataloğu](../artifacts/quality-export/export-catalog.json), her dosyanın
+[İhracat kataloğu](../../artifacts/quality-export/export-catalog.json), her dosyanın
 mantıksal ham göreli yolunu ve SHA256'sını yayın göreli yolu ve SHA256'sına
 eşler. Yol etiketlemesi dosya baytlarını değiştirebilir; ham ve yayın hash'leri
 ayrı kimliklerdir. İhracat aracının hash'i de katalogda kaydedilir.
@@ -125,7 +125,7 @@ Tam ham dosyalar, çalışma indeksleri ve vektörler yerel `artifacts/quality/`
 altında değişmeden korunur; bu operasyonel ağaç Git yayınına alınmaz. Yeniden
 üretim, protokoldeki `calibrate → freeze → evaluate` sırasıyla yeni operasyonel
 çıktılar ve yeni freeze oluşturur. Yayın biçiminin sınırları
-[ihracat açıklamasında](../artifacts/quality-export/README.md) bulunur.
+[ihracat açıklamasında](../../artifacts/quality-export/README.md) bulunur.
 
 ## Sonucun geçerlilik sınırı
 

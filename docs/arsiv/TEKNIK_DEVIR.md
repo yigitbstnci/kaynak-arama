@@ -2,7 +2,7 @@
 
 **Tarih:** 7 Aralık 2026 · Bu kayıt araştırmadan ürüne geçiş içindir.
 Yetkili kararlar [yol haritasında](YOL_HARITASI.md), uygulanacak arayüz
-[ürün sözleşmesinde](URUN_SOZLESMESI.md) bulunur.
+[ürün sözleşmesinde](../URUN_SOZLESMESI.md) bulunur.
 
 ## 1. Kaynak proje ve koruma sınırı
 

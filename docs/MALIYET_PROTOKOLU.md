@@ -3,7 +3,7 @@
 **Durum:** Ölçümden önce tanımlanmıştır; gerçek E5 maliyet koşusu henüz
 çalıştırılmadı. Araç ve sentetik test sonucu K20'nin geçtiği anlamına gelmez.
 Koordinatör kaynak dondurmasını ve bu protokolü inceledikten sonra `run`
-çalıştırılabilir. K20 ve [kabul planı §4](KABUL_VE_TESLIM.md#4-maliyet-ve-araştırma-protokolü)
+çalıştırılabilir. K20 ve [kabul planı §4](arsiv/KABUL_VE_TESLIM.md#4-maliyet-ve-araştırma-protokolü)
 esastır. Sonuçlara göre iş yükü veya kabul hedefi değiştirilmeyecek.
 
 ## İş yükü ve eşitlik

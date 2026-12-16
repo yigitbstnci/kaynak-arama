@@ -91,13 +91,13 @@ Beş adımın tamamı (`S01` ekleme, `S02` gövde değişimi, `S03` özet deği�
 **Temel gözlemler:**
 
 1. **Kaynak bulma dayanıklılığı:** 5.000 çeldirici makale eklendiğinde genel Hit@5 yalnızca `1.0000` düzeyinden `0.9833` (59/60) düzeyine, Hit@1 ise `0.9667` düzeyinden `0.9500` (57/60) düzeyine indi. Buna karşın karışık arşivde çapraz dil Hit@5 oranı `0.6500` düzeyinden `0.4167` düzeyine geriledi (`en`: 16/30 `0.5333`, `tr`: 9/30 `0.3000`).
-2. **Gecikme darboğazı:** 5.480 belgede tek dosya okuyan `read_source` çağrısı p50 **824,51 ms** (p95 **914,09 ms**) sürdü. Bunun nedeni `read_source` işleminin her çağrıda `read_snapshot` ile tüm belge ve parça katalogunu okuyup doğrulamasıdır. Aynı nedenle tek seferlik `search_sources` p50 **907,00 ms** olurken, sıcak `SnapshotCache` ile arama p50 **452,92 ms** seviyesine indi.
+2. **Gecikme darboğazı:** 5.480 belgede tek dosya okuyan `read_source` çağrısı p50 **824,51 ms** (p95 **914,09 ms**) sürdü. Bunun nedeni `read_source` işleminin her çağrıda `read_snapshot` ile tüm belge ve parça katalogunu okuyup doğrulamasıdır. Aynı nedenle tek seferlik `search_sources` p50 **907,00 ms** olurken, sıcak `SnapshotCache` ile arama p50 **452,92 ms** seviyesine indi. *(Sonraki güncelleme: bu iki darboğaz [`READ_SOURCE_ONBELLEK.md`](READ_SOURCE_ONBELLEK.md) kaydındaki `CatalogCache` ve `-shm` imza düzeltmesiyle giderilmiştir; düzeltme sonrası `read_source` (`CatalogCache`) p50 **8,53 ms**, `SnapshotCache` arama p50 **37,54 ms** ölçüldü.)*
 
 ---
 
 ## 5. Önceki Karşılaştırmalar: BM25+RRF ve Model Seçenekleri
 
-Aşağıdaki sayılar ana depodaki `arastirma/ortak-karsilastirma-1/results/` kayıtlarından ve [nihai model tablosundan](NIHAI_MODEL_TABLOSU.md) doğrudan alınmıştır.
+Aşağıdaki sayılar ana depodaki `arastirma/ortak-karsilastirma-1/results/` kayıtlarından ve [nihai model tablosundan](arsiv/NIHAI_MODEL_TABLOSU.md) doğrudan alınmıştır.
 
 ### Neden BM25+RRF eklemedik?
 
@@ -114,7 +114,7 @@ BM25+RRF, sözcük örtüşmesinin az olduğu çapraz dil yönlerinde (`en-tr` v
 
 ### Sonraki Adım Olarak Model Seçenekleri (Uygulanmadı)
 
-120 sorguluk `final` bölümünde (yön başına 30 sorgu) daha büyük çok dilli modellerin yön bazlı Hit@1 ve kaynak maliyetleri (`a-bge-m3.json`, `a-e5-large.json`, [NIHAI_MODEL_TABLOSU.md](NIHAI_MODEL_TABLOSU.md)):
+120 sorguluk `final` bölümünde (yön başına 30 sorgu) daha büyük çok dilli modellerin yön bazlı Hit@1 ve kaynak maliyetleri (`a-bge-m3.json`, `a-e5-large.json`, [NIHAI_MODEL_TABLOSU.md](arsiv/NIHAI_MODEL_TABLOSU.md)):
 
 | Model | Genel Hit@1 | `en-en` | `en-tr` | `tr-en` | `tr-tr` | Hit@5 | MRR@5 | p95 | Tepe RAM | Doğru / Yanlış Kabul |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |
@@ -122,7 +122,7 @@ BM25+RRF, sözcük örtüşmesinin az olduğu çapraz dil yönlerinde (`en-tr` v
 | BGE-M3 (`a-bge-m3`) | 113/120 (0.9417) | 0.9667 | 0.9333 | 0.8667 | 1.0000 | 1.0000 | 0.9681 | 56,88 ms | 2.582 MiB | 107/120 / 9/120 |
 | E5-large (`a-e5-large`) | 118/120 (0.9833) | 1.0000 | 0.9667 | 0.9667 | 1.0000 | 1.0000 | 0.9882 | 60,38 ms | 2.642 MiB | 92/120 / 13/120 |
 
-*(Not: E5-base satırındaki p95, RAM ve kabul/ret sütunları [NIHAI_MODEL_TABLOSU.md](NIHAI_MODEL_TABLOSU.md) kaydından, Hit@1/Hit@5/MRR@5 değerleri 0.4.0 tarihsel final koşusundan alınmıştır.)*
+*(Not: E5-base satırındaki p95, RAM ve kabul/ret sütunları [NIHAI_MODEL_TABLOSU.md](arsiv/NIHAI_MODEL_TABLOSU.md) kaydından, Hit@1/Hit@5/MRR@5 değerleri 0.4.0 tarihsel final koşusundan alınmıştır.)*
 
 BGE-M3 ve E5-large özellikle `tr-en` ve `en-tr` ilk sıra başarısını yükseltir; ancak sorgu gecikmesini yaklaşık 3 katına çıkarır ve ~2,6 GiB bellek gerektirir. Bu modeller ürüne uygulanmamıştır; geçiş kararı kullanıcı onayına bağlıdır.
 

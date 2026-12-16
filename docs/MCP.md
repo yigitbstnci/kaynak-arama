@@ -110,4 +110,4 @@ PYTHONPATH=src:.:tests .venv-e03/bin/python -B -m unittest discover -s tests -p 
 ```
 
 Gerçek kurulu CLI/MCP eşitlik doğrulaması [BAGLAMLI_ARAMA_DOGRULAMA.md](BAGLAMLI_ARAMA_DOGRULAMA.md)
-ve [DOGRULAMA_MCP.md](DOGRULAMA_MCP.md) kayıtlarındadır.
+ve [DOGRULAMA_MCP.md](arsiv/DOGRULAMA_MCP.md) kayıtlarındadır.
