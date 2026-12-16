@@ -77,7 +77,7 @@ gösteriyoruz. [Gerekçe, ölçümler ve kullanım](PRESERVE.md).
 
 0.2.0 sürümünü XQuAD’dan alınan 480 dosyada denedik. 60 sorunun tamamında bilinen kaynak, 39 soruda ise kaynağın diğer dildeki karşılığı da ilk beş dosya arasındaydı. Bu ölçüt, doğru dosyanın bulunmasını sayar. Soruların yanıtlarının doğruluğunu ölçmez. Veri daha önce geliştirme sırasında görülmüştü.
 
-0.4.0 sürümünde tam depodaki 231 test geçti. macOS’ta ve Windows ile Linux’un Python 3.12 ve 3.13 kurulumlarında gerçek modellerle arama ve dosya okuma denendi. Ayrıca başlıkları değişen parçaların yeniden kodlandığını ve yalnız geçerlilik tarihi değiştiğinde mevcut vektörlerin kullanılabildiğini kontrol ettik. E04 karşılaştırmasını bu sürümün tesliminden sonra, yerel optimizasyonları içeren kodla macOS üzerinde yaptık. Daha önce gördüğümüz 30 sorunun Türkçe ve İngilizce biçimlerini kullandık.
+0.4.0 sürümünde tam depodaki 255 test geçti. macOS’ta ve Windows ile Linux’un Python 3.12 ve 3.13 kurulumlarında gerçek modellerle arama ve dosya okuma denendi. Ayrıca başlıkları değişen parçaların yeniden kodlandığını ve yalnız geçerlilik tarihi değiştiğinde mevcut vektörlerin kullanılabildiğini kontrol ettik. E04 karşılaştırmasını bu sürümün tesliminden sonra, yerel optimizasyonları içeren kodla macOS üzerinde yaptık. Daha önce gördüğümüz 30 sorunun Türkçe ve İngilizce biçimlerini kullandık.
 
 Dağıtım paketindeki [çekirdek testleri](../tests/test_core.py) ile [bağlam ve tarih testleri](../tests/test_context_metadata.py) tam test grubundan seçilen 30 testi içerir. Kurulumdan sonra macOS ve Linux’ta aşağıdaki komutla çalıştırabilirsiniz.
 
@@ -86,6 +86,49 @@ Dağıtım paketindeki [çekirdek testleri](../tests/test_core.py) ile [bağlam 
 ```
 
 Windows’ta aynı komutun başında `.venv-e03\Scripts\python.exe` kullanılır.
+
+## Ek değerlendirmeler ve teknik kararlar
+
+Aşağıdaki özetlerin tam tabloları, sınırlılıkları ve yeniden üretim komutları [ek değerlendirme raporunda](EK_DEGERLENDIRME.md) yer alır.
+
+### Dil yönlerine göre sonuçlar
+
+0.4.0 sürümü XQuAD final karışık panelinde (60 cevaplanabilir sorgu) **58/60 Hit@1 (0.9667)**, **60/60 Hit@5 (1.0000)** ve **0.9806 MRR@5** verdi; 39 sorguda diğer dildeki karşılık da ilk beşe girdi. Ayrı tarihsel panelde (yön başına 30 sorgu, toplam 120) bütün yönlerde `Hit@5 = 1.0000` korundu, ancak ilk sıra başarısı dil yönüne göre ayrıştı: `en-en` **0.9667** (MRR@5 `0.9833`), `tr-tr` **0.9667** (`0.9778`), `en-tr` **0.9000** (`0.9361`) ve `tr-en` **0.8000** (`0.8861`). XQuAD verisi daha önce görüldüğü için bu ölçüm bağımsız doğrulama değildir.
+
+### `gelistirme-v1` alan dışı kontrolü
+
+Ekip geliştirme verisi olan 16 belgelik `gelistirme-v1` paketinde (bağımsız doğrulama değildir, eşik ayarı yapılmamıştır) 15 cevaplanabilir sorguda **11/15 Hit@1 (0.7333)**, **14/15 Hit@5 (0.9333)** ve **0.8333 MRR@5** elde edildi (`en-en` 3/3, `en-tr` 5/5, `tr-tr` 2/3 Hit@1 ve 3/3 Hit@5, `tr-en` 1/4 Hit@1 ve 3/4 Hit@5). İlk beşte kaçan tek sorgu (`Q009`, `tr-en`), cevabı 1.520 sözcüklük bir belgenin en sonunda bulunan sorudur. Sabit dev eşiği (`0.8099`) ile iki cevapsız sorgudan `Q011` (`0.8039`) `weak`, konu ortaklığı yüksek olan `Q012` (`0.8553`) `candidate` aldı. Beş güncelleme senaryosunun tamamı (`S01`–`S05`) `update_index` ile geçti.
+
+### Ölçek deneyi (480 / 1.480 / 5.480 belge)
+
+480 XQuAD belgesine Vikipedi’den 1.000 ve 5.000 etiketlenmemiş çeldirici makale eklendiğinde (Apple M3 CPU):
+
+- **480 belge (1.243 parça):** indeksleme **30,67 s**, SQLite **5,86 MiB**, `search_sources` p50 **43,55 ms**, önbellekli arama p50 **33,38 ms**, `read_source` p50 **24,41 ms**, Hit@1 **0.9667**, Hit@5 **1.0000**.
+- **1.480 belge (6.814 parça):** indeksleme **175,01 s**, SQLite **31,27 MiB**, `search_sources` p50 **207,74 ms**, önbellekli arama p50 **118,41 ms**, `read_source` p50 **183,35 ms**, Hit@1 **0.9500**, Hit@5 **0.9833**.
+- **5.480 belge (28.477 parça):** indeksleme **753,52 s**, SQLite **130,18 MiB**, `search_sources` p50 **907,00 ms**, önbellekli arama p50 **452,92 ms**, `read_source` p50 **824,51 ms**, Hit@1 **0.9500**, Hit@5 **0.9833**.
+
+Genel Hit@5 büyük ölçüde korundu (`1.0000 → 0.9833`), ancak karışık arşivde çapraz dil Hit@5 `0.6500` düzeyinden `0.4167` düzeyine düştü. `read_source` çağrısının 5.480 dosyada 824,51 ms sürmesi, her çağrıda bütün anlık görüntü katalogunun okunmasından kaynaklanır.
+
+### Eşleşme yok davranışı
+
+Başlangıç proje tanımında (`PROJE_TANIMI.md`), ilgili kaynak bulunmadığında sistemin açıkça eşleşme olmadığını bildirmesi hedeflenmişti. Deneylerde tek bir benzerlik eşiğinin doğru kaynakları da elediği görüldü (E01 ve çapraz dil puan düşüşü). Bu nedenle [yol haritasında](YOL_HARITASI.md) düşük puanlı adayların gizlenmemesi kararlaştırıldı: ürün en fazla beş adayı `candidate` veya `weak` etiketiyle döndürür; nihai karar okuyucuya veya bağlamı kullanan dil modeline bırakılır.
+
+### Neden BM25+RRF eklemedik?
+
+Önceki ortak karşılaştırmanın 80 sorguluk seçim (`selection`) bölümünde `a-e5-bm25-rrf.json` (**66/80 Hit@1 = 0.8250**, **79/80 Hit@5 = 0.9875**, **MRR@5 = 0.8958**; `en-tr` Hit@1 `0.6000`) sonuçları, `a-e5-ce5.json` (**72/80 Hit@1 = 0.9000**, **80/80 Hit@5 = 1.0000**, **MRR@5 = 0.9479**; `en-tr` Hit@1 `0.8000`) sonuçlarının gerisinde kaldı. Aynı düşüş 120 sorguluk final bölümünde de sürdü (`a-e5-bm25-rrf` Hit@1 **0.7000**, Hit@5 **0.9250**, `en-tr` Hit@1 **0.4000**; `a-e5-ce5` Hit@1 **0.8167**, Hit@5 **0.9583**, `en-tr` Hit@1 **0.7667**). Sözcük örtüşmesine dayanan BM25+RRF çapraz dil sıralamasını bozduğu için ürüne eklenmedi.
+
+### Sonraki adım: model seçenekleri
+
+Çapraz dil ilk sıra başarısını artırmak için daha büyük iki model daha önce aynı 120 sorguluk final bölümünde ölçülmüştü ([nihai model tablosu](NIHAI_MODEL_TABLOSU.md)):
+
+- **BGE-M3 (`a-bge-m3.json`):** Genel Hit@1 **113/120 (0.9417)** (`en-en` `0.9667`, `en-tr` `0.9333`, `tr-en` `0.8667`, `tr-tr` `1.0000`); p95 **56,88 ms**, tepe RAM **2.582 MiB**, doğru kabul 107/120, yanlış kabul 9/120.
+- **E5-large (`a-e5-large.json`):** Genel Hit@1 **118/120 (0.9833)** (`en-en` `1.0000`, `en-tr` `0.9667`, `tr-en` `0.9667`, `tr-tr` `1.0000`); p95 **60,38 ms**, tepe RAM **2.642 MiB**, doğru kabul 92/120, yanlış kabul 13/120.
+
+Mevcut varsayılan **E5-base** daha düşük bellek (**1.706 MiB**) ve gecikmeyle (**19,24 ms** p95) çalışır. BGE-M3 veya E5-large geçişi henüz uygulanmamıştır; daha yüksek bellek ve gecikme karşılığında daha yüksek çapraz dil Hit@1 seçimi kullanıcı kararına bağlıdır.
+
+### Sınırlılık: arşiv yolu bağımlılığı
+
+İndeks, oluşturulduğu arşiv klasörünün tam yolunu (`archive_root`) saklar. Arşiv klasörü başka bir konuma taşınır veya yeniden adlandırılırsa mevcut indeks kullanılamaz; yeni konumda yeniden indeksleme gerekir.
 
 ## Kaynaklar
 

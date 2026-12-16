@@ -1,0 +1,468 @@
+{
+  "schema_version": 1,
+  "collection_id": "bellek-gelistirme-v1",
+  "base_version": "1.0.0",
+  "base_documents": {
+    "D001": {
+      "path": "tr/gezgin-depolama-karari.md",
+      "sha256": "763b435dabebad14cd18cda86924830a80ef824d733703a8fe37bf36656f9089"
+    },
+    "D002": {
+      "path": "tr/yedek-isletimi.txt",
+      "sha256": "fb6a4e60143f9b13a008b6b87e0281d11c3fd72926f300942bda51a1cf0f3ce3"
+    },
+    "D003": {
+      "path": "en/harbor-export.md",
+      "sha256": "953e5d5b9e5534c96db82f3d616bfefd4146a9d10707d93c7a561f52f1a79f7e"
+    },
+    "D004": {
+      "path": "en/upload-reset.txt",
+      "sha256": "d3b34d0a203673a3b13e142bea9e1601dac74c55a92f76f68949b5589a554daa"
+    },
+    "D005": {
+      "path": "mixed/release-handoff.md",
+      "sha256": "e06c83d3661906b36dc1c26a071eb87ff52c7389cc160f41bb03ab7eca5491ee"
+    },
+    "D006": {
+      "path": "tr/kavsak-toplanti-ilk.md",
+      "sha256": "aaafad074501d23728fe0a93665f7526617a61777701ecf4436be398e82d5595"
+    },
+    "D007": {
+      "path": "tr/kavsak-toplanti-sonra.txt",
+      "sha256": "4bf6341227c5eefd332863cbf9aacae15d4b9fbc4410b65d71375a5431b3b0fb"
+    },
+    "D008": {
+      "path": "en/reed-field-notebook.md",
+      "sha256": "89bd2a991f6f90dc404aa5e22c09afdc8f868d076974ae3ee8064f3a68acf4f9"
+    },
+    "D009": {
+      "path": "en/reset-classroom.txt",
+      "sha256": "321ec177fc8427f686c6df1aac751ec6341303d0bf1300f6d3ef44051171b4ca"
+    },
+    "D010": {
+      "path": "tr/dokuma-atolye-iade.md",
+      "sha256": "2a98677cc5567e9d8e404703117df452a3c4373729a74863335883cf27fcbeb2"
+    },
+    "D011": {
+      "path": "en/cedar-expense-receipts.txt",
+      "sha256": "9aba0d8fd75a9957ae9705e047f88910d55b46ae3a136c5ee30424f2aae9aa09"
+    },
+    "D012": {
+      "path": "tr/masa-ag-baglanti.txt",
+      "sha256": "3af76ce6d8b932a30c1f535a3f023db4c19347334e3f2208b74382580008f706"
+    },
+    "D013": {
+      "path": "en/orbit-notebook-lock.md",
+      "sha256": "34ae6666201d199ea0ba57c11e8e6b45fe5ffc1c65f2e8dc73bdc04e41efd851"
+    },
+    "D014": {
+      "path": "tr/sera-sulama.md",
+      "sha256": "9b5d5f03c9817c61a6b320db8e5806819d8a07ea3edcd2b6aefb6b279faff7de"
+    },
+    "D015": {
+      "path": "en/mosaic-image-permission.txt",
+      "sha256": "2cbfe9a766c0d58db97985619cb9bf6fb4c04d558397fee988f8498ff74298d1"
+    },
+    "D016": {
+      "path": "mixed/kiyi-materials.txt",
+      "sha256": "14e21027e00bd93d48151c56ebf0b7caa6a117599fcea69f1a326bbc3af405d2"
+    }
+  },
+  "steps": [
+    {
+      "id": "S01",
+      "operation": "add",
+      "document_id": "D017",
+      "path": "tr/sogut-kapanis.md",
+      "fixture": "fixtures/add-sogut.md",
+      "document": {
+        "id": "D017",
+        "path": "tr/sogut-kapanis.md",
+        "language": "tr",
+        "source": {
+          "kind": "generated_original",
+          "description": "Bu paket için üretilmiş özgün kurgu bellek notu; dış kaynaktan uyarlanmadı. Gerçek kişi, kurum veya proje kaydı değildir."
+        },
+        "usage": "Örnek veri olarak kopyalama, değiştirme ve yeniden dağıtma serbesttir; gerçek kayıt olarak sunulamaz.",
+        "sha256": "4af33921b02caa7adfdf7861c37ec6485c777cd9950ae5e871050b527d96254b",
+        "features": [
+          "update_only"
+        ]
+      },
+      "expected": {
+        "D001": {
+          "path": "tr/gezgin-depolama-karari.md",
+          "sha256": "763b435dabebad14cd18cda86924830a80ef824d733703a8fe37bf36656f9089"
+        },
+        "D002": {
+          "path": "tr/yedek-isletimi.txt",
+          "sha256": "fb6a4e60143f9b13a008b6b87e0281d11c3fd72926f300942bda51a1cf0f3ce3"
+        },
+        "D003": {
+          "path": "en/harbor-export.md",
+          "sha256": "953e5d5b9e5534c96db82f3d616bfefd4146a9d10707d93c7a561f52f1a79f7e"
+        },
+        "D004": {
+          "path": "en/upload-reset.txt",
+          "sha256": "d3b34d0a203673a3b13e142bea9e1601dac74c55a92f76f68949b5589a554daa"
+        },
+        "D005": {
+          "path": "mixed/release-handoff.md",
+          "sha256": "e06c83d3661906b36dc1c26a071eb87ff52c7389cc160f41bb03ab7eca5491ee"
+        },
+        "D006": {
+          "path": "tr/kavsak-toplanti-ilk.md",
+          "sha256": "aaafad074501d23728fe0a93665f7526617a61777701ecf4436be398e82d5595"
+        },
+        "D007": {
+          "path": "tr/kavsak-toplanti-sonra.txt",
+          "sha256": "4bf6341227c5eefd332863cbf9aacae15d4b9fbc4410b65d71375a5431b3b0fb"
+        },
+        "D008": {
+          "path": "en/reed-field-notebook.md",
+          "sha256": "89bd2a991f6f90dc404aa5e22c09afdc8f868d076974ae3ee8064f3a68acf4f9"
+        },
+        "D009": {
+          "path": "en/reset-classroom.txt",
+          "sha256": "321ec177fc8427f686c6df1aac751ec6341303d0bf1300f6d3ef44051171b4ca"
+        },
+        "D010": {
+          "path": "tr/dokuma-atolye-iade.md",
+          "sha256": "2a98677cc5567e9d8e404703117df452a3c4373729a74863335883cf27fcbeb2"
+        },
+        "D011": {
+          "path": "en/cedar-expense-receipts.txt",
+          "sha256": "9aba0d8fd75a9957ae9705e047f88910d55b46ae3a136c5ee30424f2aae9aa09"
+        },
+        "D012": {
+          "path": "tr/masa-ag-baglanti.txt",
+          "sha256": "3af76ce6d8b932a30c1f535a3f023db4c19347334e3f2208b74382580008f706"
+        },
+        "D013": {
+          "path": "en/orbit-notebook-lock.md",
+          "sha256": "34ae6666201d199ea0ba57c11e8e6b45fe5ffc1c65f2e8dc73bdc04e41efd851"
+        },
+        "D014": {
+          "path": "tr/sera-sulama.md",
+          "sha256": "9b5d5f03c9817c61a6b320db8e5806819d8a07ea3edcd2b6aefb6b279faff7de"
+        },
+        "D015": {
+          "path": "en/mosaic-image-permission.txt",
+          "sha256": "2cbfe9a766c0d58db97985619cb9bf6fb4c04d558397fee988f8498ff74298d1"
+        },
+        "D016": {
+          "path": "mixed/kiyi-materials.txt",
+          "sha256": "14e21027e00bd93d48151c56ebf0b7caa6a117599fcea69f1a326bbc3af405d2"
+        },
+        "D017": {
+          "path": "tr/sogut-kapanis.md",
+          "sha256": "4af33921b02caa7adfdf7861c37ec6485c777cd9950ae5e871050b527d96254b"
+        }
+      },
+      "expectation": "D017 tek yeni belge; ilk 16 belgenin yolu ve baytı aynı kalır."
+    },
+    {
+      "id": "S02",
+      "operation": "replace_body",
+      "document_id": "D002",
+      "path": "tr/yedek-isletimi.txt",
+      "fixture": "fixtures/yedek-body.txt",
+      "expected": {
+        "D001": {
+          "path": "tr/gezgin-depolama-karari.md",
+          "sha256": "763b435dabebad14cd18cda86924830a80ef824d733703a8fe37bf36656f9089"
+        },
+        "D002": {
+          "path": "tr/yedek-isletimi.txt",
+          "sha256": "600f93abd39c2377baa500a089862cdddcbf53bc95f4d9c94fde2c90a63e2875"
+        },
+        "D003": {
+          "path": "en/harbor-export.md",
+          "sha256": "953e5d5b9e5534c96db82f3d616bfefd4146a9d10707d93c7a561f52f1a79f7e"
+        },
+        "D004": {
+          "path": "en/upload-reset.txt",
+          "sha256": "d3b34d0a203673a3b13e142bea9e1601dac74c55a92f76f68949b5589a554daa"
+        },
+        "D005": {
+          "path": "mixed/release-handoff.md",
+          "sha256": "e06c83d3661906b36dc1c26a071eb87ff52c7389cc160f41bb03ab7eca5491ee"
+        },
+        "D006": {
+          "path": "tr/kavsak-toplanti-ilk.md",
+          "sha256": "aaafad074501d23728fe0a93665f7526617a61777701ecf4436be398e82d5595"
+        },
+        "D007": {
+          "path": "tr/kavsak-toplanti-sonra.txt",
+          "sha256": "4bf6341227c5eefd332863cbf9aacae15d4b9fbc4410b65d71375a5431b3b0fb"
+        },
+        "D008": {
+          "path": "en/reed-field-notebook.md",
+          "sha256": "89bd2a991f6f90dc404aa5e22c09afdc8f868d076974ae3ee8064f3a68acf4f9"
+        },
+        "D009": {
+          "path": "en/reset-classroom.txt",
+          "sha256": "321ec177fc8427f686c6df1aac751ec6341303d0bf1300f6d3ef44051171b4ca"
+        },
+        "D010": {
+          "path": "tr/dokuma-atolye-iade.md",
+          "sha256": "2a98677cc5567e9d8e404703117df452a3c4373729a74863335883cf27fcbeb2"
+        },
+        "D011": {
+          "path": "en/cedar-expense-receipts.txt",
+          "sha256": "9aba0d8fd75a9957ae9705e047f88910d55b46ae3a136c5ee30424f2aae9aa09"
+        },
+        "D012": {
+          "path": "tr/masa-ag-baglanti.txt",
+          "sha256": "3af76ce6d8b932a30c1f535a3f023db4c19347334e3f2208b74382580008f706"
+        },
+        "D013": {
+          "path": "en/orbit-notebook-lock.md",
+          "sha256": "34ae6666201d199ea0ba57c11e8e6b45fe5ffc1c65f2e8dc73bdc04e41efd851"
+        },
+        "D014": {
+          "path": "tr/sera-sulama.md",
+          "sha256": "9b5d5f03c9817c61a6b320db8e5806819d8a07ea3edcd2b6aefb6b279faff7de"
+        },
+        "D015": {
+          "path": "en/mosaic-image-permission.txt",
+          "sha256": "2cbfe9a766c0d58db97985619cb9bf6fb4c04d558397fee988f8498ff74298d1"
+        },
+        "D016": {
+          "path": "mixed/kiyi-materials.txt",
+          "sha256": "14e21027e00bd93d48151c56ebf0b7caa6a117599fcea69f1a326bbc3af405d2"
+        },
+        "D017": {
+          "path": "tr/sogut-kapanis.md",
+          "sha256": "4af33921b02caa7adfdf7861c37ec6485c777cd9950ae5e871050b527d96254b"
+        }
+      },
+      "expectation": "D002 gövdesindeki yedek zamanı değişir; metaveri birebir korunur. Eski cuma 18.00 cümlesi yok, perşembe 17.30 cümlesi vardır. Genel özet hâlâ gövdeye uygundur. Q015 dayanağı değişmez."
+    },
+    {
+      "id": "S03",
+      "operation": "replace_metadata",
+      "document_id": "D004",
+      "path": "en/upload-reset.txt",
+      "fixture": "fixtures/upload-metadata.txt",
+      "expected": {
+        "D001": {
+          "path": "tr/gezgin-depolama-karari.md",
+          "sha256": "763b435dabebad14cd18cda86924830a80ef824d733703a8fe37bf36656f9089"
+        },
+        "D002": {
+          "path": "tr/yedek-isletimi.txt",
+          "sha256": "600f93abd39c2377baa500a089862cdddcbf53bc95f4d9c94fde2c90a63e2875"
+        },
+        "D003": {
+          "path": "en/harbor-export.md",
+          "sha256": "953e5d5b9e5534c96db82f3d616bfefd4146a9d10707d93c7a561f52f1a79f7e"
+        },
+        "D004": {
+          "path": "en/upload-reset.txt",
+          "sha256": "b0752f4f68ca278bf9ba6848bedb47e1f5f540d07a38974469d2daff80f5ce59"
+        },
+        "D005": {
+          "path": "mixed/release-handoff.md",
+          "sha256": "e06c83d3661906b36dc1c26a071eb87ff52c7389cc160f41bb03ab7eca5491ee"
+        },
+        "D006": {
+          "path": "tr/kavsak-toplanti-ilk.md",
+          "sha256": "aaafad074501d23728fe0a93665f7526617a61777701ecf4436be398e82d5595"
+        },
+        "D007": {
+          "path": "tr/kavsak-toplanti-sonra.txt",
+          "sha256": "4bf6341227c5eefd332863cbf9aacae15d4b9fbc4410b65d71375a5431b3b0fb"
+        },
+        "D008": {
+          "path": "en/reed-field-notebook.md",
+          "sha256": "89bd2a991f6f90dc404aa5e22c09afdc8f868d076974ae3ee8064f3a68acf4f9"
+        },
+        "D009": {
+          "path": "en/reset-classroom.txt",
+          "sha256": "321ec177fc8427f686c6df1aac751ec6341303d0bf1300f6d3ef44051171b4ca"
+        },
+        "D010": {
+          "path": "tr/dokuma-atolye-iade.md",
+          "sha256": "2a98677cc5567e9d8e404703117df452a3c4373729a74863335883cf27fcbeb2"
+        },
+        "D011": {
+          "path": "en/cedar-expense-receipts.txt",
+          "sha256": "9aba0d8fd75a9957ae9705e047f88910d55b46ae3a136c5ee30424f2aae9aa09"
+        },
+        "D012": {
+          "path": "tr/masa-ag-baglanti.txt",
+          "sha256": "3af76ce6d8b932a30c1f535a3f023db4c19347334e3f2208b74382580008f706"
+        },
+        "D013": {
+          "path": "en/orbit-notebook-lock.md",
+          "sha256": "34ae6666201d199ea0ba57c11e8e6b45fe5ffc1c65f2e8dc73bdc04e41efd851"
+        },
+        "D014": {
+          "path": "tr/sera-sulama.md",
+          "sha256": "9b5d5f03c9817c61a6b320db8e5806819d8a07ea3edcd2b6aefb6b279faff7de"
+        },
+        "D015": {
+          "path": "en/mosaic-image-permission.txt",
+          "sha256": "2cbfe9a766c0d58db97985619cb9bf6fb4c04d558397fee988f8498ff74298d1"
+        },
+        "D016": {
+          "path": "mixed/kiyi-materials.txt",
+          "sha256": "14e21027e00bd93d48151c56ebf0b7caa6a117599fcea69f1a326bbc3af405d2"
+        },
+        "D017": {
+          "path": "tr/sogut-kapanis.md",
+          "sha256": "4af33921b02caa7adfdf7861c37ec6485c777cd9950ae5e871050b527d96254b"
+        }
+      },
+      "expectation": "D004 yalnız özet alanı değişir; gövde birebir korunur. Yeni özet aynı gövdeden türetilmiştir; Q017 ilgisi sürer."
+    },
+    {
+      "id": "S04",
+      "operation": "delete",
+      "document_id": "D009",
+      "path": "en/reset-classroom.txt",
+      "expected": {
+        "D001": {
+          "path": "tr/gezgin-depolama-karari.md",
+          "sha256": "763b435dabebad14cd18cda86924830a80ef824d733703a8fe37bf36656f9089"
+        },
+        "D002": {
+          "path": "tr/yedek-isletimi.txt",
+          "sha256": "600f93abd39c2377baa500a089862cdddcbf53bc95f4d9c94fde2c90a63e2875"
+        },
+        "D003": {
+          "path": "en/harbor-export.md",
+          "sha256": "953e5d5b9e5534c96db82f3d616bfefd4146a9d10707d93c7a561f52f1a79f7e"
+        },
+        "D004": {
+          "path": "en/upload-reset.txt",
+          "sha256": "b0752f4f68ca278bf9ba6848bedb47e1f5f540d07a38974469d2daff80f5ce59"
+        },
+        "D005": {
+          "path": "mixed/release-handoff.md",
+          "sha256": "e06c83d3661906b36dc1c26a071eb87ff52c7389cc160f41bb03ab7eca5491ee"
+        },
+        "D006": {
+          "path": "tr/kavsak-toplanti-ilk.md",
+          "sha256": "aaafad074501d23728fe0a93665f7526617a61777701ecf4436be398e82d5595"
+        },
+        "D007": {
+          "path": "tr/kavsak-toplanti-sonra.txt",
+          "sha256": "4bf6341227c5eefd332863cbf9aacae15d4b9fbc4410b65d71375a5431b3b0fb"
+        },
+        "D008": {
+          "path": "en/reed-field-notebook.md",
+          "sha256": "89bd2a991f6f90dc404aa5e22c09afdc8f868d076974ae3ee8064f3a68acf4f9"
+        },
+        "D010": {
+          "path": "tr/dokuma-atolye-iade.md",
+          "sha256": "2a98677cc5567e9d8e404703117df452a3c4373729a74863335883cf27fcbeb2"
+        },
+        "D011": {
+          "path": "en/cedar-expense-receipts.txt",
+          "sha256": "9aba0d8fd75a9957ae9705e047f88910d55b46ae3a136c5ee30424f2aae9aa09"
+        },
+        "D012": {
+          "path": "tr/masa-ag-baglanti.txt",
+          "sha256": "3af76ce6d8b932a30c1f535a3f023db4c19347334e3f2208b74382580008f706"
+        },
+        "D013": {
+          "path": "en/orbit-notebook-lock.md",
+          "sha256": "34ae6666201d199ea0ba57c11e8e6b45fe5ffc1c65f2e8dc73bdc04e41efd851"
+        },
+        "D014": {
+          "path": "tr/sera-sulama.md",
+          "sha256": "9b5d5f03c9817c61a6b320db8e5806819d8a07ea3edcd2b6aefb6b279faff7de"
+        },
+        "D015": {
+          "path": "en/mosaic-image-permission.txt",
+          "sha256": "2cbfe9a766c0d58db97985619cb9bf6fb4c04d558397fee988f8498ff74298d1"
+        },
+        "D016": {
+          "path": "mixed/kiyi-materials.txt",
+          "sha256": "14e21027e00bd93d48151c56ebf0b7caa6a117599fcea69f1a326bbc3af405d2"
+        },
+        "D017": {
+          "path": "tr/sogut-kapanis.md",
+          "sha256": "4af33921b02caa7adfdf7861c37ec6485c777cd9950ae5e871050b527d96254b"
+        }
+      },
+      "expectation": "D009 ve eski yolu aktif eşlemede yoktur; diğerleri aynı kalır. Bu kimlik başka belgeye verilmez."
+    },
+    {
+      "id": "S05",
+      "operation": "rename",
+      "document_id": "D010",
+      "from_path": "tr/dokuma-atolye-iade.md",
+      "path": "tr/atolye/dokuma-cihaz-iade.md",
+      "expected": {
+        "D001": {
+          "path": "tr/gezgin-depolama-karari.md",
+          "sha256": "763b435dabebad14cd18cda86924830a80ef824d733703a8fe37bf36656f9089"
+        },
+        "D002": {
+          "path": "tr/yedek-isletimi.txt",
+          "sha256": "600f93abd39c2377baa500a089862cdddcbf53bc95f4d9c94fde2c90a63e2875"
+        },
+        "D003": {
+          "path": "en/harbor-export.md",
+          "sha256": "953e5d5b9e5534c96db82f3d616bfefd4146a9d10707d93c7a561f52f1a79f7e"
+        },
+        "D004": {
+          "path": "en/upload-reset.txt",
+          "sha256": "b0752f4f68ca278bf9ba6848bedb47e1f5f540d07a38974469d2daff80f5ce59"
+        },
+        "D005": {
+          "path": "mixed/release-handoff.md",
+          "sha256": "e06c83d3661906b36dc1c26a071eb87ff52c7389cc160f41bb03ab7eca5491ee"
+        },
+        "D006": {
+          "path": "tr/kavsak-toplanti-ilk.md",
+          "sha256": "aaafad074501d23728fe0a93665f7526617a61777701ecf4436be398e82d5595"
+        },
+        "D007": {
+          "path": "tr/kavsak-toplanti-sonra.txt",
+          "sha256": "4bf6341227c5eefd332863cbf9aacae15d4b9fbc4410b65d71375a5431b3b0fb"
+        },
+        "D008": {
+          "path": "en/reed-field-notebook.md",
+          "sha256": "89bd2a991f6f90dc404aa5e22c09afdc8f868d076974ae3ee8064f3a68acf4f9"
+        },
+        "D010": {
+          "path": "tr/atolye/dokuma-cihaz-iade.md",
+          "sha256": "2a98677cc5567e9d8e404703117df452a3c4373729a74863335883cf27fcbeb2"
+        },
+        "D011": {
+          "path": "en/cedar-expense-receipts.txt",
+          "sha256": "9aba0d8fd75a9957ae9705e047f88910d55b46ae3a136c5ee30424f2aae9aa09"
+        },
+        "D012": {
+          "path": "tr/masa-ag-baglanti.txt",
+          "sha256": "3af76ce6d8b932a30c1f535a3f023db4c19347334e3f2208b74382580008f706"
+        },
+        "D013": {
+          "path": "en/orbit-notebook-lock.md",
+          "sha256": "34ae6666201d199ea0ba57c11e8e6b45fe5ffc1c65f2e8dc73bdc04e41efd851"
+        },
+        "D014": {
+          "path": "tr/sera-sulama.md",
+          "sha256": "9b5d5f03c9817c61a6b320db8e5806819d8a07ea3edcd2b6aefb6b279faff7de"
+        },
+        "D015": {
+          "path": "en/mosaic-image-permission.txt",
+          "sha256": "2cbfe9a766c0d58db97985619cb9bf6fb4c04d558397fee988f8498ff74298d1"
+        },
+        "D016": {
+          "path": "mixed/kiyi-materials.txt",
+          "sha256": "14e21027e00bd93d48151c56ebf0b7caa6a117599fcea69f1a326bbc3af405d2"
+        },
+        "D017": {
+          "path": "tr/sogut-kapanis.md",
+          "sha256": "4af33921b02caa7adfdf7861c37ec6485c777cd9950ae5e871050b527d96254b"
+        }
+      },
+      "expectation": "Eski yol yok, yeni yol var; D010 kimliği ve dosya baytları sabit. Q003/Q004 artık yalnız yeni yolu çözümler."
+    }
+  ]
+}

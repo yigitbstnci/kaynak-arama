@@ -1,0 +1,20 @@
+---
+{
+  "title": "Harbor field upload incident",
+  "summary": "A connection-reset incident in the field uploader, its idle-connection cause and the bounded retry workaround.",
+  "tags": [
+    "ERR_CONNECTION_RESET",
+    "keep-alive"
+  ]
+}
+---
+
+Harbor field uploader — incident log
+
+The field uploader stopped after a long pause between two observation batches. The client printed ERR_CONNECTION_RESET. Small batches sent immediately after login were unaffected. This record concerns the uploader, not the teaching simulator.
+
+The gateway closed an idle keep-alive connection before the next batch arrived. We disabled keep-alive reuse in the uploader and retried the interrupted batch once with its original batch identifier. That avoided a duplicate observation when the first transmission had already reached the server.
+
+The workaround did not change TLS verification. Repeated failures should stop the upload and keep the local queue intact. The gateway administrator password and its rotation policy are not stored in this notebook.
+
+A server deployment is still needed to address the idle timeout consistently. No completion date was agreed.

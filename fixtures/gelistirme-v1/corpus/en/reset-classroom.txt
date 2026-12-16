@@ -1,0 +1,17 @@
+---
+{
+  "title": "Connection-reset classroom exercise",
+  "summary": "A simulated connection-reset message in a networking lesson; no field-uploader repair is described.",
+  "tags": [
+    "ERR_CONNECTION_RESET"
+  ]
+}
+---
+
+Networking lesson — simulated reset
+
+The classroom HTTP simulator deliberately prints ERR_CONNECTION_RESET after the instructor presses the red interrupt button. It does not contact the Harbor upload gateway. Students record the message, restart the simulator and compare it with a successful local request.
+
+The red button is an exercise control, not a production workaround. No keep-alive setting is changed, no queued batch is retried, and the exercise does not diagnose the field uploader. The handout contains no account credentials or administrator password.
+
+The lesson ends with a drawing of the client and server. There is no claim that a real server was repaired.

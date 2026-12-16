@@ -1,0 +1,185 @@
+{
+  "created_at_utc": "2026-12-16T09:26:48.744564+00:00",
+  "identity": {
+    "calibration_rule": {
+      "candidate_rule": "score >= threshold",
+      "candidates": "observed-score midpoints plus finite all-candidate/all-weak boundaries",
+      "effect": "match_status only; never hide or reject candidates",
+      "fit_split": "dev",
+      "objective": "maximum balanced accuracy: answerable candidate and controlled-absence weak",
+      "score": "top1 file maximum chunk cosine score",
+      "tie_break": "highest threshold"
+    },
+    "code_sha256": {
+      "docs/KALITE_PROTOKOLU.md": "79f5d85dafd7ba46d6da41c7320e3bb547d38299c7fa1df15d7daccb317c53e9",
+      "pyproject.toml": "ca64ca471a164e3cd06849cb1c39cd971fb0ba206e740ea5bb9c277a586adc61",
+      "schemas/error.schema.json": "cee2e374770e704a9b389c5a214ed94c7c2280ca79fd57cbc676afcfd2bfbdc2",
+      "schemas/read_source.input.schema.json": "f0383efe3f11caae295b5f06bf09c4eec9ed854ce904a648e58713b1d6c9201c",
+      "schemas/read_source.output.schema.json": "8f023bfb5dec12599a97a885445429a47c799917b0595272e1c5d02c9a5c44e3",
+      "schemas/search_sources.input.schema.json": "5adc38166099b447ad455f378adb97bbe5b2cf2fded128ed20488b545df47281",
+      "schemas/search_sources.output.schema.json": "56b4f30a16bda29f5c06149e6aa02beed4c3bc05a3ff08ce1a7c7cef55c7363a",
+      "src/kaynak_arama/__init__.py": "d7c9443f91862b9a5504d021af5ab093ffaf78f2f0c574329ec5eee8656db44b",
+      "src/kaynak_arama/__main__.py": "935a1c1166b0c1ea35a82256345000bf2c73ded718d77773bc27a71ecce28f7d",
+      "src/kaynak_arama/assets.py": "dfc422a7561acf7285b7b9c3c629563d5eee53be2a5a8714eefef71f72925c91",
+      "src/kaynak_arama/chunking.py": "9c010cc1e967cc58576fbac124de49edddb6ccfcac6ed70e2b0ac2e96f2cf273",
+      "src/kaynak_arama/cli.py": "c920d7e661947d467b3c6e2ed411a8604ad9f08b847fe55e5ebf46ccd5190916",
+      "src/kaynak_arama/encoder.py": "30057dcb5f9465d06037fdca660fded138388d3233129d4aace0b9514cb5ee3f",
+      "src/kaynak_arama/errors.py": "a56b35331456ad653ae8a140ab221e8528780cf64232fcc5e8e2b44bc6b3b997",
+      "src/kaynak_arama/evidence/__init__.py": "db1ed622708225da2e39db71f9516666bbecae1c0a5aae673b5b5795b59f9e88",
+      "src/kaynak_arama/evidence/app.py": "f658075bea5874673fc7a16d6711653ec71c00c8dc5a0354a57ff7c7ce3b4b2b",
+      "src/kaynak_arama/evidence/config.py": "82d2f15ba52bb671707fd9fabe07c91e10bdec9b808dc322de8085018432ab03",
+      "src/kaynak_arama/evidence/contracts.py": "34a8bafab64504319a222007cad456fe3e364156cc30e1a66efc59639f1ad447",
+      "src/kaynak_arama/evidence/fetch_translation.py": "aecc961e5e288c1247cb2ce9e00142114d061b9a2a8a4fd3e35002534f75bd71",
+      "src/kaynak_arama/evidence/formatting.py": "38e62921024db361d1bbd754a31c6d823567dfe9df43ebdc327dd97e040377df",
+      "src/kaynak_arama/evidence/integrations.py": "cc44bd725c0ab99ef44372ef70e74ccd713447a70904d1a1e53ea105bc865e0c",
+      "src/kaynak_arama/evidence/mcp.py": "ff4aa3fca054789355b8168c7c6b1ed3655e7752ee3d0f868e3f34ee116c5c3f",
+      "src/kaynak_arama/evidence/preserve.py": "38e5d3e90f39199ac2919992c31ed186536c3241b5450f77950980ee00e94d05",
+      "src/kaynak_arama/evidence/qa.py": "8035d3c0bb3399b556cad67aa74810004b38e509e8335beecf12769be16ae9a9",
+      "src/kaynak_arama/evidence/qa_model_spec.json": "b73cf7e1d6cf9a95a5bf0e92a5cca53500c3ff7a99e0673ef7aba09f4cae5fdb",
+      "src/kaynak_arama/evidence/search.py": "fa56ff862ecc3fe86aa1bc9acf8c8f114b9455991f19f084e393fa9feb172260",
+      "src/kaynak_arama/evidence/sessions.py": "8677b778e609314de9f0a05aa76a5b42535a6280bf3b6de603a677c36313bd73",
+      "src/kaynak_arama/evidence/translation.json": "16c64637f0a6cc186a7e09e073f666d7a3d77266e0090fa0795ec3c17b86621b",
+      "src/kaynak_arama/evidence/translation.py": "ca67c4a84b161671f60157648fd287fac61fe428946844a121dfe542a82ccdc8",
+      "src/kaynak_arama/examples/provenance.json": "6d8347efbdf74f88bc9450848111a91b3248d99155ee25369d325914486db613",
+      "src/kaynak_arama/index.py": "7815676c1f8fa1dc18db549cb44201f0a656e43a532ecefeca3b714b59a001a7",
+      "src/kaynak_arama/mcp_server.py": "56b556ff807b95d3872887197a9f138f5e1be4a89b621b0a6778e71818dcb3af",
+      "src/kaynak_arama/model_spec.json": "285a5b0c8efee4d557fc4cd52de79600cfcb66c609069b5f7dab607bbeb8225c",
+      "src/kaynak_arama/runtime.py": "b890d118e9af8116fcde35558ff759c763ccddc27da84c2b6224f6c3487d3ecf",
+      "src/kaynak_arama/service.py": "7bab4a4ef97ca529913aa1e6f1f26aa3e0ab6b703db382451f4ecd8cb5d64dcb",
+      "src/kaynak_arama/source_metadata.py": "58ac37ca83472c0f5dd0e28ddf4a3b3119983f5109baac7d97f5b600cad42ae9",
+      "src/kaynak_arama/sources.py": "3c45946c0bf282db1578c6e8f42ceca516ce0ff38cd593ab846188771507e024",
+      "src/kaynak_arama/tool_schemas.json": "e3836307598c0bd9247f8fd5620385d7704730f5138c1d2f8ade9963c0564f89",
+      "src/kaynak_arama/worker.py": "9478443dd9a83f3925e093b4825b94934150969b19e303ac3cd8fdef11f93ef7",
+      "tools/evaluate_product.py": "023264aa7ff11ac52b43935239e581570fb31f688ba29a4759695b20d3e19c43",
+      "tools/prepare_evaluation.py": "b910195d4bbae825bf84b39ab484fbc217077bd69fd6a4372360f9aadae92ef1"
+    },
+    "dependency_lock_sha256": "473a44334dab758649576393aff0242fb0d0942dee4742215fb78d3d7fd7125e",
+    "environment": {
+      "machine": "arm64",
+      "packages": {
+        "huggingface-hub": "2.5.0",
+        "jsonschema": "4.23.0",
+        "mcp": "2.3.0",
+        "numpy": "2.5.5",
+        "safetensors": "0.8.0",
+        "sentence-transformers": "6.3.0",
+        "tokenizers": "0.23.3",
+        "torch": "2.15.0",
+        "transformers": "5.25.1"
+      },
+      "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+      "python": "3.13.0"
+    },
+    "evaluation_files": {
+      "controlled-absence-dev.jsonl": {
+        "bytes": 166651,
+        "sha256": "bf67d1524097e7aa03871cf3333e57e7adc7bdc262047f4a4d46de6d37ff7d28"
+      },
+      "controlled-absence-final.jsonl": {
+        "bytes": 248955,
+        "sha256": "72e04ea267a187c7755acdadf9410eafa65290817acbbd727a2e15cde7293967"
+      },
+      "controlled-absence-selection.jsonl": {
+        "bytes": 165497,
+        "sha256": "460463a034fb6e056289c8491c818ecd5497f21d1207a379c7ffc64c75974949"
+      },
+      "queries-dev.jsonl": {
+        "bytes": 100931,
+        "sha256": "d78ee0eff5fa9eda45af4143b450ff9a1028d5dbe5f5db09dbaa173c36f1e585"
+      },
+      "queries-final.jsonl": {
+        "bytes": 150375,
+        "sha256": "09251fce7492a91ef90dd3e023d3d1b6c523cdd5d93ebf4488201f18d77a3602"
+      },
+      "queries-selection.jsonl": {
+        "bytes": 99777,
+        "sha256": "1bb6e0052afec94fd76cf58c87dea73a370c178e088ad7ad1b27dfc78a240c63"
+      },
+      "sources.jsonl": {
+        "bytes": 271200,
+        "sha256": "57d0aa72b8f8de59e0e78f2080997c65b084c075e1d0169d64e7e4cee937969d"
+      }
+    },
+    "evaluation_manifest_sha256": "da5caf406be626fc7961500ba1995d4d31be56101b5212afb01e9cba090e5875",
+    "fixture_manifest_sha256": "1e23ae578663fe43bfd886e27366b3441f11d04096bf1696ce2b03a46b13c1ec",
+    "imported_runtime": {
+      "kaynak_arama": {
+        "file": "src/kaynak_arama/__init__.py",
+        "sha256": "d7c9443f91862b9a5504d021af5ab093ffaf78f2f0c574329ec5eee8656db44b"
+      },
+      "kaynak_arama.encoder": {
+        "file": "src/kaynak_arama/encoder.py",
+        "sha256": "30057dcb5f9465d06037fdca660fded138388d3233129d4aace0b9514cb5ee3f"
+      },
+      "kaynak_arama.errors": {
+        "file": "src/kaynak_arama/errors.py",
+        "sha256": "a56b35331456ad653ae8a140ab221e8528780cf64232fcc5e8e2b44bc6b3b997"
+      },
+      "kaynak_arama.index": {
+        "file": "src/kaynak_arama/index.py",
+        "sha256": "7815676c1f8fa1dc18db549cb44201f0a656e43a532ecefeca3b714b59a001a7"
+      },
+      "kaynak_arama.service": {
+        "file": "src/kaynak_arama/service.py",
+        "sha256": "7bab4a4ef97ca529913aa1e6f1f26aa3e0ab6b703db382451f4ecd8cb5d64dcb"
+      },
+      "kaynak_arama.sources": {
+        "file": "src/kaynak_arama/sources.py",
+        "sha256": "3c45946c0bf282db1578c6e8f42ceca516ce0ff38cd593ab846188771507e024"
+      }
+    },
+    "model_files": {
+      "1_Pooling/config.json": {
+        "bytes": 200,
+        "sha256": "f586ab6c734af7b8d14d898bfa7faa886f23b46f86dd1730514309893af13d75"
+      },
+      "README.md": {
+        "bytes": 179345,
+        "sha256": "9d129cb0b912b55c7b5378f976a9c35ae4796c80466b659ad63930d8ca090fca"
+      },
+      "config.json": {
+        "bytes": 694,
+        "sha256": "9dab198f24c8c0879e481cf7822005d5ecbceedbacb390ffafa594e28d31bac4"
+      },
+      "model.safetensors": {
+        "bytes": 1112201288,
+        "sha256": "a18a44fad1d0b46ded15928144138cff1135d5cc8233bdd90be5f18822de09a7"
+      },
+      "modules.json": {
+        "bytes": 387,
+        "sha256": "c6e29747481e8b5dd2b58401966aeac910de39092f90cda9a704b1545f902b04"
+      },
+      "sentence_bert_config.json": {
+        "bytes": 57,
+        "sha256": "948201d8329907aae938fa62f9ceeed53f5694dacc2b87b9f3b78b37ee986529"
+      },
+      "sentencepiece.bpe.model": {
+        "bytes": 5069051,
+        "sha256": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"
+      },
+      "special_tokens_map.json": {
+        "bytes": 280,
+        "sha256": "06e405a36dfe4b9604f484f6a1e619af1a7f7d09e34a8555eb0b77b66318067f"
+      },
+      "tokenizer.json": {
+        "bytes": 17082660,
+        "sha256": "62c24cdc13d4c9952d63718d6c9fa4c287974249e16b7ade6d5a85e7bbb75626"
+      },
+      "tokenizer_config.json": {
+        "bytes": 418,
+        "sha256": "efb5c0d09722e5fe59a462cd2a9976ee216d55b037597d997cd3fe833216da15"
+      }
+    },
+    "model_revision": "d128750597153bb5987e10b1c3493a34e5a4502a",
+    "model_spec_sha256": "285a5b0c8efee4d557fc4cd52de79600cfcb66c609069b5f7dab607bbeb8225c",
+    "product_commit": "93a8208d32b7110bcbf59b21fe01a2c33a881432",
+    "settings": {
+      "chunk_overlap": 12,
+      "chunk_words": 60,
+      "excerpt_chars": 600
+    },
+    "sources_sha256": "57d0aa72b8f8de59e0e78f2080997c65b084c075e1d0169d64e7e4cee937969d",
+    "version": "product-quality-v1"
+  },
+  "version": "product-quality-v1"
+}

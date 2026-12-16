@@ -1,0 +1,235 @@
+{
+  "schema_version": 1,
+  "collection_id": "bellek-gelistirme-v1",
+  "collection_version": "1.0.0",
+  "corpus_root": "corpus",
+  "documents": [
+    {
+      "id": "D001",
+      "path": "tr/gezgin-depolama-karari.md",
+      "language": "tr",
+      "source": {
+        "kind": "generated_original",
+        "description": "Bu paket için üretilmiş özgün kurgu bellek notu; dış kaynaktan uyarlanmadı. Gerçek kişi, kurum veya proje kaydı değildir."
+      },
+      "usage": "Örnek veri olarak kopyalama, değiştirme ve yeniden dağıtma serbesttir; gerçek kayıt olarak sunulamaz.",
+      "sha256": "763b435dabebad14cd18cda86924830a80ef824d733703a8fe37bf36656f9089",
+      "features": [
+        "decision"
+      ]
+    },
+    {
+      "id": "D002",
+      "path": "tr/yedek-isletimi.txt",
+      "language": "tr",
+      "source": {
+        "kind": "generated_original",
+        "description": "Bu paket için üretilmiş özgün kurgu bellek notu; dış kaynaktan uyarlanmadı. Gerçek kişi, kurum veya proje kaydı değildir."
+      },
+      "usage": "Örnek veri olarak kopyalama, değiştirme ve yeniden dağıtma serbesttir; gerçek kayıt olarak sunulamaz.",
+      "sha256": "fb6a4e60143f9b13a008b6b87e0281d11c3fd72926f300942bda51a1cf0f3ce3",
+      "features": [
+        "procedure",
+        "update_target"
+      ]
+    },
+    {
+      "id": "D003",
+      "path": "en/harbor-export.md",
+      "language": "en",
+      "source": {
+        "kind": "generated_original",
+        "description": "Bu paket için üretilmiş özgün kurgu bellek notu; dış kaynaktan uyarlanmadı. Gerçek kişi, kurum veya proje kaydı değildir."
+      },
+      "usage": "Örnek veri olarak kopyalama, değiştirme ve yeniden dağıtma serbesttir; gerçek kayıt olarak sunulamaz.",
+      "sha256": "953e5d5b9e5534c96db82f3d616bfefd4146a9d10707d93c7a561f52f1a79f7e",
+      "features": [
+        "decision"
+      ]
+    },
+    {
+      "id": "D004",
+      "path": "en/upload-reset.txt",
+      "language": "en",
+      "source": {
+        "kind": "generated_original",
+        "description": "Bu paket için üretilmiş özgün kurgu bellek notu; dış kaynaktan uyarlanmadı. Gerçek kişi, kurum veya proje kaydı değildir."
+      },
+      "usage": "Örnek veri olarak kopyalama, değiştirme ve yeniden dağıtma serbesttir; gerçek kayıt olarak sunulamaz.",
+      "sha256": "d3b34d0a203673a3b13e142bea9e1601dac74c55a92f76f68949b5589a554daa",
+      "features": [
+        "incident",
+        "update_target"
+      ]
+    },
+    {
+      "id": "D005",
+      "path": "mixed/release-handoff.md",
+      "language": "mul",
+      "source": {
+        "kind": "generated_original",
+        "description": "Bu paket için üretilmiş özgün kurgu bellek notu; dış kaynaktan uyarlanmadı. Gerçek kişi, kurum veya proje kaydı değildir."
+      },
+      "usage": "Örnek veri olarak kopyalama, değiştirme ve yeniden dağıtma serbesttir; gerçek kayıt olarak sunulamaz.",
+      "sha256": "e06c83d3661906b36dc1c26a071eb87ff52c7389cc160f41bb03ab7eca5491ee",
+      "features": [
+        "mixed"
+      ]
+    },
+    {
+      "id": "D006",
+      "path": "tr/kavsak-toplanti-ilk.md",
+      "language": "tr",
+      "source": {
+        "kind": "generated_original",
+        "description": "Bu paket için üretilmiş özgün kurgu bellek notu; dış kaynaktan uyarlanmadı. Gerçek kişi, kurum veya proje kaydı değildir."
+      },
+      "usage": "Örnek veri olarak kopyalama, değiştirme ve yeniden dağıtma serbesttir; gerçek kayıt olarak sunulamaz.",
+      "sha256": "aaafad074501d23728fe0a93665f7526617a61777701ecf4436be398e82d5595",
+      "features": [
+        "contradiction"
+      ]
+    },
+    {
+      "id": "D007",
+      "path": "tr/kavsak-toplanti-sonra.txt",
+      "language": "tr",
+      "source": {
+        "kind": "generated_original",
+        "description": "Bu paket için üretilmiş özgün kurgu bellek notu; dış kaynaktan uyarlanmadı. Gerçek kişi, kurum veya proje kaydı değildir."
+      },
+      "usage": "Örnek veri olarak kopyalama, değiştirme ve yeniden dağıtma serbesttir; gerçek kayıt olarak sunulamaz.",
+      "sha256": "4bf6341227c5eefd332863cbf9aacae15d4b9fbc4410b65d71375a5431b3b0fb",
+      "features": [
+        "contradiction"
+      ]
+    },
+    {
+      "id": "D008",
+      "path": "en/reed-field-notebook.md",
+      "language": "en",
+      "source": {
+        "kind": "generated_original",
+        "description": "Bu paket için üretilmiş özgün kurgu bellek notu; dış kaynaktan uyarlanmadı. Gerçek kişi, kurum veya proje kaydı değildir."
+      },
+      "usage": "Örnek veri olarak kopyalama, değiştirme ve yeniden dağıtma serbesttir; gerçek kayıt olarak sunulamaz.",
+      "sha256": "89bd2a991f6f90dc404aa5e22c09afdc8f868d076974ae3ee8064f3a68acf4f9",
+      "features": [
+        "long_tail"
+      ]
+    },
+    {
+      "id": "D009",
+      "path": "en/reset-classroom.txt",
+      "language": "en",
+      "source": {
+        "kind": "generated_original",
+        "description": "Bu paket için üretilmiş özgün kurgu bellek notu; dış kaynaktan uyarlanmadı. Gerçek kişi, kurum veya proje kaydı değildir."
+      },
+      "usage": "Örnek veri olarak kopyalama, değiştirme ve yeniden dağıtma serbesttir; gerçek kayıt olarak sunulamaz.",
+      "sha256": "321ec177fc8427f686c6df1aac751ec6341303d0bf1300f6d3ef44051171b4ca",
+      "features": [
+        "distractor"
+      ]
+    },
+    {
+      "id": "D010",
+      "path": "tr/dokuma-atolye-iade.md",
+      "language": "tr",
+      "source": {
+        "kind": "generated_original",
+        "description": "Bu paket için üretilmiş özgün kurgu bellek notu; dış kaynaktan uyarlanmadı. Gerçek kişi, kurum veya proje kaydı değildir."
+      },
+      "usage": "Örnek veri olarak kopyalama, değiştirme ve yeniden dağıtma serbesttir; gerçek kayıt olarak sunulamaz.",
+      "sha256": "2a98677cc5567e9d8e404703117df452a3c4373729a74863335883cf27fcbeb2",
+      "features": [
+        "procedure",
+        "rename_target"
+      ]
+    },
+    {
+      "id": "D011",
+      "path": "en/cedar-expense-receipts.txt",
+      "language": "en",
+      "source": {
+        "kind": "generated_original",
+        "description": "Bu paket için üretilmiş özgün kurgu bellek notu; dış kaynaktan uyarlanmadı. Gerçek kişi, kurum veya proje kaydı değildir."
+      },
+      "usage": "Örnek veri olarak kopyalama, değiştirme ve yeniden dağıtma serbesttir; gerçek kayıt olarak sunulamaz.",
+      "sha256": "9aba0d8fd75a9957ae9705e047f88910d55b46ae3a136c5ee30424f2aae9aa09",
+      "features": [
+        "unqueried_topic"
+      ]
+    },
+    {
+      "id": "D012",
+      "path": "tr/masa-ag-baglanti.txt",
+      "language": "tr",
+      "source": {
+        "kind": "generated_original",
+        "description": "Bu paket için üretilmiş özgün kurgu bellek notu; dış kaynaktan uyarlanmadı. Gerçek kişi, kurum veya proje kaydı değildir."
+      },
+      "usage": "Örnek veri olarak kopyalama, değiştirme ve yeniden dağıtma serbesttir; gerçek kayıt olarak sunulamaz.",
+      "sha256": "3af76ce6d8b932a30c1f535a3f023db4c19347334e3f2208b74382580008f706",
+      "features": [
+        "incident"
+      ]
+    },
+    {
+      "id": "D013",
+      "path": "en/orbit-notebook-lock.md",
+      "language": "en",
+      "source": {
+        "kind": "generated_original",
+        "description": "Bu paket için üretilmiş özgün kurgu bellek notu; dış kaynaktan uyarlanmadı. Gerçek kişi, kurum veya proje kaydı değildir."
+      },
+      "usage": "Örnek veri olarak kopyalama, değiştirme ve yeniden dağıtma serbesttir; gerçek kayıt olarak sunulamaz.",
+      "sha256": "34ae6666201d199ea0ba57c11e8e6b45fe5ffc1c65f2e8dc73bdc04e41efd851",
+      "features": [
+        "procedure"
+      ]
+    },
+    {
+      "id": "D014",
+      "path": "tr/sera-sulama.md",
+      "language": "tr",
+      "source": {
+        "kind": "generated_original",
+        "description": "Bu paket için üretilmiş özgün kurgu bellek notu; dış kaynaktan uyarlanmadı. Gerçek kişi, kurum veya proje kaydı değildir."
+      },
+      "usage": "Örnek veri olarak kopyalama, değiştirme ve yeniden dağıtma serbesttir; gerçek kayıt olarak sunulamaz.",
+      "sha256": "9b5d5f03c9817c61a6b320db8e5806819d8a07ea3edcd2b6aefb6b279faff7de",
+      "features": [
+        "unqueried_topic"
+      ]
+    },
+    {
+      "id": "D015",
+      "path": "en/mosaic-image-permission.txt",
+      "language": "en",
+      "source": {
+        "kind": "generated_original",
+        "description": "Bu paket için üretilmiş özgün kurgu bellek notu; dış kaynaktan uyarlanmadı. Gerçek kişi, kurum veya proje kaydı değildir."
+      },
+      "usage": "Örnek veri olarak kopyalama, değiştirme ve yeniden dağıtma serbesttir; gerçek kayıt olarak sunulamaz.",
+      "sha256": "2cbfe9a766c0d58db97985619cb9bf6fb4c04d558397fee988f8498ff74298d1",
+      "features": [
+        "unqueried_topic"
+      ]
+    },
+    {
+      "id": "D016",
+      "path": "mixed/kiyi-materials.txt",
+      "language": "mul",
+      "source": {
+        "kind": "generated_original",
+        "description": "Bu paket için üretilmiş özgün kurgu bellek notu; dış kaynaktan uyarlanmadı. Gerçek kişi, kurum veya proje kaydı değildir."
+      },
+      "usage": "Örnek veri olarak kopyalama, değiştirme ve yeniden dağıtma serbesttir; gerçek kayıt olarak sunulamaz.",
+      "sha256": "14e21027e00bd93d48151c56ebf0b7caa6a117599fcea69f1a326bbc3af405d2",
+      "features": [
+        "mixed"
+      ]
+    }
+  ]
+}
