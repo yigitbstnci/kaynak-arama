@@ -212,7 +212,7 @@ def published_snapshot_id(index_dir):
 
 
 def index_file_signature(index_dir):
-    """Lightweight O(1) signature of DB header + WAL/SHM state to invalidate in-memory caches."""
+    """Lightweight O(1) signature of DB header + WAL state to invalidate in-memory caches."""
     path = database_path(index_dir)
     db_stat = path.stat()
     with path.open("rb") as stream:
@@ -228,12 +228,8 @@ def index_file_signature(index_dir):
                 stream.seek(wstat.st_size - 64)
             tail = stream.read(64)
         wal_sig = (wstat.st_ino, wstat.st_size, wstat.st_mtime_ns, head, tail)
-    shm_sig = None
-    shm = path.with_name(path.name + "-shm")
-    if shm.is_file():
-        sstat = shm.stat()
-        shm_sig = (sstat.st_ino, sstat.st_size, sstat.st_mtime_ns)
-    return (str(path), db_stat.st_ino, db_stat.st_size, db_stat.st_mtime_ns, change_counter, wal_sig, shm_sig)
+    # The -shm file is shared memory touched by read-only connections, so it is not a content signal.
+    return (str(path), db_stat.st_ino, db_stat.st_size, db_stat.st_mtime_ns, change_counter, wal_sig)
 
 
 def normalized_vectors(values, count, dimension):

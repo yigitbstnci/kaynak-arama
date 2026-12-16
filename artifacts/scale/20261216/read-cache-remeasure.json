@@ -1,0 +1,44 @@
+{
+  "schema_version": "1.0",
+  "measured_at_utc": "2026-12-16T18:49:25.682125+00:00",
+  "git_head": "93a8208d32b7110bcbf59b21fe01a2c33a881432",
+  "index_sqlite_bytes": 136507392,
+  "snapshot_id": "909446ae66ade10bc94fa93aa6827d8505ae6990cdd352b35b922082bb2b88cc",
+  "documents": 5480,
+  "chunks": 28477,
+  "warmups": 5,
+  "queries_n": 60,
+  "environment": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "python": "3.13.0",
+    "torch": "2.15.0",
+    "torch_num_threads": 4
+  },
+  "measurements": {
+    "read_source_uncached": {
+      "n": 60,
+      "min_ms": 801.843,
+      "mean_ms": 906.84,
+      "p50_ms": 906.852,
+      "p95_ms": 1229.907,
+      "max_ms": 1473.186
+    },
+    "read_source_catalog_cache": {
+      "n": 60,
+      "min_ms": 7.808,
+      "mean_ms": 8.609,
+      "p50_ms": 8.532,
+      "p95_ms": 9.166,
+      "max_ms": 10.343
+    },
+    "search_with_snapshot_cache": {
+      "n": 60,
+      "min_ms": 34.333,
+      "mean_ms": 40.789,
+      "p50_ms": 37.535,
+      "p95_ms": 43.504,
+      "max_ms": 121.723
+    }
+  }
+}

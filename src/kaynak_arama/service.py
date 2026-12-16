@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import math
 import re
+import threading
 
 from .errors import SourceSearchError
 from .index import encode_vectors, encoder_spec, read_snapshot, write_index
@@ -168,14 +169,47 @@ def _rank(snapshot, query, model_dir, encoder):
     return response
 
 
-def read_source(index_dir, source_id, *, expected_snapshot_id=None):
+class CatalogCache:
+    """Verified, model-free in-memory catalog cache for repeated read_source calls."""
+
+    def __init__(self):
+        self._lock = threading.Lock()
+        self._key = None
+        self._snapshot = None
+
+    def clear(self):
+        with self._lock:
+            self._key = None
+            self._snapshot = None
+
+    def get_or_load(self, index_dir):
+        from .index import index_file_signature, published_snapshot_id
+        with self._lock:
+            signature = index_file_signature(index_dir)
+            snap_id = published_snapshot_id(index_dir)
+            cache_key = (signature, snap_id)
+            if self._snapshot is not None and self._key == cache_key:
+                return self._snapshot
+            snapshot = read_snapshot(index_dir, with_vectors=False)
+            snapshot["_documents_by_id"] = {doc["source_id"]: doc for doc in snapshot["documents"]}
+            self._key = (index_file_signature(index_dir), snapshot["state"]["snapshot_id"])
+            self._snapshot = snapshot
+            return snapshot
+
+
+def read_source(index_dir, source_id, *, expected_snapshot_id=None, snapshot=None, catalog_cache=None):
     """Read current bytes of an indexed source without obtaining an encoder."""
     if not isinstance(source_id, str) or re.fullmatch(r"[a-f0-9]{64}", source_id) is None:
         raise SourceSearchError("INVALID_SOURCE_ID", "Source identity must be a lowercase SHA256 digest.")
-    snapshot = read_snapshot(index_dir)
+    if snapshot is None:
+        snapshot = catalog_cache.get_or_load(index_dir) if catalog_cache is not None else read_snapshot(index_dir)
     if expected_snapshot_id is not None and snapshot["state"]["snapshot_id"] != expected_snapshot_id:
         raise SourceSearchError("SNAPSHOT_CHANGED", "Index changed since this session started; start a new session.")
-    doc = next((doc for doc in snapshot["documents"] if doc["source_id"] == source_id), None)
+    by_id = snapshot.get("_documents_by_id")
+    if by_id is not None:
+        doc = by_id.get(source_id)
+    else:
+        doc = next((doc for doc in snapshot["documents"] if doc["source_id"] == source_id), None)
     if doc is None:
         raise SourceSearchError("SOURCE_NOT_FOUND", "Source identity is not present in this index.")
     root = _bound_root(snapshot["state"])

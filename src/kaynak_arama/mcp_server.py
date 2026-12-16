@@ -9,6 +9,7 @@ import argparse
 from collections.abc import Sequence
 from contextlib import asynccontextmanager
 from copy import deepcopy
+import functools
 from importlib.resources import files
 import json
 import logging
@@ -62,6 +63,9 @@ def _result(body, validator):
     )
 
 
+_DEFAULT_READ_SOURCE = service.read_source
+
+
 def get_server(index_dir, model_dir=None, idle_timeout=300, *, worker=None):
     """Build a server; an injected worker is for embedding and test harnesses.
 
@@ -91,11 +95,14 @@ def get_server(index_dir, model_dir=None, idle_timeout=300, *, worker=None):
                                               idempotent_hint=True, open_world_hint=False))
              for name in names]
 
+    catalog_cache = service.CatalogCache()
+
     @asynccontextmanager
     async def lifespan(server):
         try:
             yield worker
         finally:
+            catalog_cache.clear()
             # EOF or request cancellation must not abandon model cleanup.
             with anyio.CancelScope(shield=True):
                 await anyio.to_thread.run_sync(worker.close)
@@ -117,7 +124,12 @@ def get_server(index_dir, model_dir=None, idle_timeout=300, *, worker=None):
                 # lease until the synchronous operation has actually finished.
                 body = await anyio.to_thread.run_sync(ctx.lifespan_context.search, arguments["query"])
             else:
-                body = await anyio.to_thread.run_sync(service.read_source, index_dir, arguments["source_id"])
+                if service.read_source is _DEFAULT_READ_SOURCE:
+                    body = await anyio.to_thread.run_sync(
+                        functools.partial(service.read_source, index_dir, arguments["source_id"], catalog_cache=catalog_cache)
+                    )
+                else:
+                    body = await anyio.to_thread.run_sync(service.read_source, index_dir, arguments["source_id"])
         except SourceSearchError as exc:
             body = exc.to_dict()
         except Exception:
