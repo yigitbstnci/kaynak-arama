@@ -1,1 +1,0 @@
-Güney Kaliforniya'daki profesyonel spor takımları arasında NFL'den (Los Angeles Rams, San Diego Chargers); NBA'den (Los Angeles Lakers, Los Angeles Clippers); MLB'den (Los Angeles Dodgers, Los Angeles Angels of Anaheim, San Diego Padres); NHL'den (Los Angeles Kings, Anaheim Ducks) ve MLS'ten (LA Galaxy) takımlar bulunur.
