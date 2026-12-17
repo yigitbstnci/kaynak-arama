@@ -161,8 +161,8 @@ class CoreCostTests(unittest.TestCase):
         updated = cost.measure("unchanged", lambda: self.service.update_index(self.corpus, self.saved, encoder=self.encoder),
                                self.encoder, writes=self.saved)
         self.assertEqual(updated["encoded_rows"]["document"], 0)
-        # Preflight snapshot, existing-state probe, and writer snapshot: the probe must not vanish.
-        self.assertEqual(updated["bytes"]["index_read_column_payload_bytes"], 2 * expected + len(state.encode()))
+        # Read-only state preflight, existing-state probe, and single writer snapshot.
+        self.assertEqual(updated["bytes"]["index_read_column_payload_bytes"], expected + 2 * len(state.encode()))
         self.assertEqual(updated["bytes"]["index_write_column_payload_bytes"], expected)
         self.assertGreater(updated["index_disk_bytes"], 0)
         self.assertNotEqual(updated["index_disk_bytes"], updated["bytes"]["index_write_column_payload_bytes"])

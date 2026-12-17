@@ -208,6 +208,9 @@ def read_snapshot(index_dir, *, with_vectors=False):
 def published_snapshot_id(index_dir):
     """Detect concurrent publication only. Data must still come from read_snapshot."""
     with _reader(index_dir) as connection:
+        row = connection.execute("SELECT value FROM metadata WHERE key='snapshot_id'").fetchone()
+        if row is not None and isinstance(row[0], str) and row[0]:
+            return row[0]
         return _read_state(connection)["snapshot_id"]
 
 
@@ -319,13 +322,37 @@ def write_index(root, index_dir, encoder, *, settings=None, update=False):
                  "archive_root": str(root), "settings": settings,
                  "encoder_spec": spec, "representation_id": representation_id,
                  "snapshot_id": snapshot_id, "vector_hashes": hashes}
-        connection.execute("DELETE FROM documents")
-        connection.executemany("INSERT INTO documents VALUES(?,?,?,?,?)", [
-            (doc["source_id"], doc["relative_path"], doc["text"], doc["content_sha256"],
-             canonical({name: doc[name] for name in ("metadata", "metadata_source", "body_start")}).decode("utf-8")) for doc in documents])
-        connection.execute("DELETE FROM vectors")
-        connection.executemany("INSERT INTO vectors VALUES(?,?)", list(vectors.items()))
+        if old is not None:
+            old_docs = {doc["source_id"]: doc for doc in old["documents"]}
+            new_docs = {doc["source_id"]: doc for doc in documents}
+            removed_doc_ids = [(sid,) for sid in (old_docs.keys() - new_docs.keys())]
+            if removed_doc_ids:
+                connection.executemany("DELETE FROM documents WHERE source_id=?", removed_doc_ids)
+            upserted_docs = [
+                (doc["source_id"], doc["relative_path"], doc["text"], doc["content_sha256"],
+                 canonical({name: doc[name] for name in ("metadata", "metadata_source", "body_start")}).decode("utf-8"))
+                for doc in documents
+                if doc["source_id"] not in old_docs or old_docs[doc["source_id"]] != doc
+            ]
+            if upserted_docs:
+                connection.executemany("INSERT OR REPLACE INTO documents VALUES(?,?,?,?,?)", upserted_docs)
+            old_vec_keys = set(old["vectors"].keys())
+            new_vec_keys = set(vectors.keys())
+            removed_vec_keys = [(key,) for key in (old_vec_keys - new_vec_keys)]
+            if removed_vec_keys:
+                connection.executemany("DELETE FROM vectors WHERE key=?", removed_vec_keys)
+            added_vecs = [(key, vectors[key]) for key in (new_vec_keys - old_vec_keys)]
+            if added_vecs:
+                connection.executemany("INSERT OR REPLACE INTO vectors VALUES(?,?)", added_vecs)
+        else:
+            connection.execute("DELETE FROM documents")
+            connection.executemany("INSERT INTO documents VALUES(?,?,?,?,?)", [
+                (doc["source_id"], doc["relative_path"], doc["text"], doc["content_sha256"],
+                 canonical({name: doc[name] for name in ("metadata", "metadata_source", "body_start")}).decode("utf-8")) for doc in documents])
+            connection.execute("DELETE FROM vectors")
+            connection.executemany("INSERT INTO vectors VALUES(?,?)", list(vectors.items()))
         connection.execute("INSERT OR REPLACE INTO metadata VALUES('state',?)", (canonical(state).decode("utf-8"),))
+        connection.execute("INSERT OR REPLACE INTO metadata VALUES('snapshot_id',?)", (snapshot_id,))
         connection.commit()
         summary = {"schema_version": "1.0", "status": "ok", "snapshot_id": snapshot_id,
                    "documents": len(documents), "chunks": len(chunks), "encoded_chunks": len(missing),

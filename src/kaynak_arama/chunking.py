@@ -1,6 +1,7 @@
 """Heading/paragraph-aware raw spans with separate, deterministic index context."""
 from __future__ import annotations
 
+from bisect import bisect_right
 import re
 
 CONTEXT_POLICY = {"name": "markdown-heading-context", "version": 1,
@@ -66,7 +67,8 @@ def contextual_chunks(text, *, relative_path, metadata, body_start=0, words=60, 
             continue
         newline = r"(?:\r\n|\n|\r(?!\n))"
         paragraph_positions = [match.start() for match in re.finditer(newline + r"[ \t]*" + newline, raw)]
-        ends = sorted({sum(word.end() <= point for word in positions) for point in paragraph_positions})
+        word_ends = [word.end() for word in positions]
+        ends = sorted({bisect_right(word_ends, point) for point in paragraph_positions})
         start, previous_end = 0, 0
         while start < len(positions):
             end = min(start + words, len(positions))

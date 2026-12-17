@@ -17,8 +17,18 @@ def torch_num_threads(default: int = 4) -> int:
     return default
 
 
+_INTEROP_CONFIGURED = False
+
+
 def configure_torch_threads(torch_module, default: int = 4) -> int:
     """Apply consistent CPU thread count across E5, QA and Marian models."""
+    global _INTEROP_CONFIGURED
     threads = torch_num_threads(default)
     torch_module.set_num_threads(threads)
+    if not _INTEROP_CONFIGURED and hasattr(torch_module, "set_num_interop_threads"):
+        try:
+            torch_module.set_num_interop_threads(1)
+        except RuntimeError:
+            pass
+        _INTEROP_CONFIGURED = True
     return threads

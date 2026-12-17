@@ -19,6 +19,7 @@ Bu dizin **Kaynak Arama 0.4.0** için güncel kullanım, mimari, değerlendirme 
 - [Arama optimizasyonu (13 Aralık 2026)](ARAMA_OPTIMIZASYONU.md) — 40 geliştirme sorusunda sıcak arama iyileştirmesi
 - [Ek değerlendirme raporu (16 Aralık 2026)](EK_DEGERLENDIRME.md) — yön bazlı kalite analizi, `gelistirme-v1` ve 5.480 dosyalık ölçek deneyi
 - [`read_source` katalog önbelleği ve `-shm` düzeltmesi (16 Aralık 2026)](READ_SOURCE_ONBELLEK.md) — 5.480 dosyalık ölçekte önbellekli okuma ve arama düzeltmesi
+- [Senaryo B optimizasyon raporu (17 Aralık 2026)](SENARYO_B_OPTIMIZASYON.md) — MCP/oturum önbellekleri, dinamik QA padding, fark bazlı güncelleme ve `spawn` tabanlı E03 işçi bellek iadesi
 - [Sürümler ve deney geçmişi](SURUMLER_VE_GECMIS.md)
 
 ## Çekirdek sözleşme, protokoller ve veri kaynakları

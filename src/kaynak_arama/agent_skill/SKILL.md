@@ -61,8 +61,15 @@ ve alıntıyı denetle. Model hatasını yanıt yokluğu sayma.
    veya kaynak metnini tekrar sorgu yapma. Literal doğrulama, seçtiğin ilişkinin
    semantik olarak doğru olduğunu kanıtlamaz; bunu kaynaklardan sen denetle.
    Kayıt bu ayrımı `literal_verified: true` ve
-   `semantic_relation_verified: false` alanlarıyla gösterir.
-5. İkinci aramadan sonra dur. Her hopun `trace.steps[].response.best_answer`
+   `semantic_relation_verified: false` alanlarıyla gösterir. Örnek `bridge`:
+
+```json
+{"entity": "Chivas USA", "missing_information": "planlanan dönüş yılı", "reason": "İlk alıntı uzaklaştırma yılını veriyor, dönüş yılını doğrulamak gerekiyor.", "source_id": "<64-hex>", "content_sha256": "<64-hex>", "quote": {"text": "<birebir alıntı>", "start": 0, "end": 42}}
+```
+
+5. İkinci aramadan sonra dur. Çok parçalı sorularda her bir parçayı `(özne, ilişki, değer)`
+   olarak aynı alıntı içinde doğrula; farklı roldeki bir varlığı (ör. uzaklaştırılan takım
+   ile dönen takım) birbirine karıştırma. Her hopun `trace.steps[].response.best_answer`
    alanı kendi sorgusuna aittir; hoplar arasında QA skorlarını yarıştırma.
    Üst `results/best_answer`, `answer_query` sorgusunun son başarılı çıktısıdır.
    `evidence_sources` iki aramanın kaynaklarını ve ayrı `observations` kayıtlarını

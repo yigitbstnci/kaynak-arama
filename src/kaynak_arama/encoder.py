@@ -88,23 +88,49 @@ class E5Encoder:
         self._load()
         import torch
         prefix = self.spec["query_prefix"] if role == "query" else self.spec["document_prefix"]
-        vectors = []
+        max_tokens = self.spec["native_max_tokens"]
         batch_size = 1 if role == "query" else 32
+        order = list(range(len(texts)))
+        if role == "document" and len(texts) > batch_size:
+            # Group similar-length documents to cut quadratic padding attention on CPU.
+            order.sort(key=lambda idx: len(texts[idx]))
+        pad_id = self.tokenizer.pad_token_id
+        if pad_id is None:
+            pad_id = 0
+        vectors = []
         try:
-            for offset in range(0, len(texts), batch_size):
-                batch = [prefix + text for text in texts[offset:offset + batch_size]]
-                lengths = self.tokenizer(batch, truncation=False, padding=False,
-                                         return_length=True)["length"]
-                self.last_truncated += sum(length > self.spec["native_max_tokens"] for length in lengths)
-                encoded = self.tokenizer(batch, padding=True, truncation=True,
-                                         max_length=self.spec["native_max_tokens"], return_tensors="pt")
+            for offset in range(0, len(order), batch_size):
+                batch_indices = order[offset:offset + batch_size]
+                batch = [prefix + texts[idx] for idx in batch_indices]
+                raw_ids = self.tokenizer(batch, truncation=False, padding=False)["input_ids"]
+                trimmed = []
+                max_len = 1
+                for seq in raw_ids:
+                    if len(seq) > max_tokens:
+                        self.last_truncated += 1
+                        seq = seq[:max_tokens - 1] + [seq[-1]]
+                    if len(seq) > max_len:
+                        max_len = len(seq)
+                    trimmed.append(seq)
+                input_ids = torch.full((len(trimmed), max_len), pad_id, dtype=torch.long)
+                attention_mask = torch.zeros((len(trimmed), max_len), dtype=torch.long)
+                for row_idx, seq in enumerate(trimmed):
+                    seq_len = len(seq)
+                    input_ids[row_idx, :seq_len] = torch.tensor(seq, dtype=torch.long)
+                    attention_mask[row_idx, :seq_len] = 1
                 with torch.inference_mode():
-                    hidden = self.model(**encoded).last_hidden_state
-                    mask = encoded["attention_mask"].unsqueeze(-1)
+                    hidden = self.model(input_ids=input_ids, attention_mask=attention_mask).last_hidden_state
+                    mask = attention_mask.unsqueeze(-1)
                     pooled = (hidden * mask).sum(dim=1) / mask.sum(dim=1).clamp(min=1)
                     pooled = torch.nn.functional.normalize(pooled, p=2, dim=1)
                 vectors.append(pooled.cpu().numpy().astype(np.float32))
-            return np.concatenate(vectors, axis=0)
+            stacked = np.concatenate(vectors, axis=0)
+            if role == "document" and len(texts) > batch_size:
+                restored = np.empty_like(stacked)
+                for pos, orig_idx in enumerate(order):
+                    restored[orig_idx] = stacked[pos]
+                return restored
+            return stacked
         except SourceSearchError:
             raise
         except Exception as exc:

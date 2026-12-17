@@ -60,8 +60,9 @@ def _worker_main(connection, index_dir, model_dir, encoder_factory):
     os.dup2(2, 1)
     sys.stdout = sys.stderr
     try:
-        from .service import search_sources
+        from .service import SnapshotCache, search_with_snapshot
         encoder = _LazyEncoder(model_dir, encoder_factory)
+        snapshot_cache = SnapshotCache()
         while True:
             try:
                 message = connection.recv()
@@ -70,7 +71,8 @@ def _worker_main(connection, index_dir, model_dir, encoder_factory):
             if message["operation"] == "close":
                 return
             try:
-                result = search_sources(index_dir, message["query"], encoder=encoder)
+                result, _ = search_with_snapshot(
+                    index_dir, message["query"], encoder=encoder, snapshot_cache=snapshot_cache)
                 response = {"result": result}
             except SourceSearchError as exc:
                 response = {"error": {"code": exc.code, "message": exc.message,

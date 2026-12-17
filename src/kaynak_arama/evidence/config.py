@@ -107,7 +107,7 @@ def setup(path, *, archive=None, demo=False, download=False, e5_model_dir=None, 
             "models": models, "model_loaded": "E5 for indexing; QA remains lazy"}
 
 
-def doctor(path, *, verify_models=False):
+def doctor(path, *, verify_models=False, check_staleness=False):
     checks = []
     for name in ("kaynak-arama", "mcp", "torch", "transformers", "sentencepiece", "protobuf"):
         try:
@@ -132,7 +132,22 @@ def doctor(path, *, verify_models=False):
         snapshot = read_snapshot(config["index_dir"])
         if snapshot["state"]["archive_root"] != config["archive_root"]:
             raise SetupError("İndeks farklı bir arşive bağlı; setup komutunu yeniden çalıştırın.")
-        checks.append({"name": "index", "status": "ok", "documents": len(snapshot["documents"])})
+        index_entry = {"name": "index", "status": "ok", "documents": len(snapshot["documents"])}
+        if check_staleness:
+            from kaynak_arama.sources import scan_sources
+            current_docs, _, current_meta = scan_sources(
+                Path(config["archive_root"]), Path(config["index_dir"]), include_metadata_state=True)
+            old_hashes = {doc["source_id"]: doc["content_sha256"] for doc in snapshot["documents"]}
+            new_hashes = {doc["source_id"]: doc["content_sha256"] for doc in current_docs}
+            added = len(new_hashes.keys() - old_hashes.keys())
+            removed = len(old_hashes.keys() - new_hashes.keys())
+            modified = sum(1 for sid in (new_hashes.keys() & old_hashes.keys()) if new_hashes[sid] != old_hashes[sid])
+            meta_changed = current_meta["sidecar_sha256"] != snapshot["state"]["metadata_state"]["sidecar_sha256"]
+            index_entry["staleness"] = {
+                "stale": bool(added or removed or modified or meta_changed),
+                "added": added, "removed": removed, "modified": modified, "metadata_changed": meta_changed,
+            }
+        checks.append(index_entry)
     except (SetupError, PreparationError, SourceSearchError, OSError) as error:
         checks.append({"name": "configuration", "status": "missing", "message": str(error)})
     return {"status": "ready" if all(item["status"] == "ok" for item in checks) else "setup_required",

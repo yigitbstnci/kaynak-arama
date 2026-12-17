@@ -42,9 +42,10 @@ def search_output_schema(schemas):
 class _IdleState:
     """Track model activity so idle MCP sessions release CPU model memory."""
 
-    def __init__(self, engine, preserve, lock, timeout_seconds):
+    def __init__(self, engine, preserve, lock, timeout_seconds, sessions=None):
         self.engine = engine
         self.preserve = preserve
+        self.sessions = sessions
         self.lock = lock
         self.timeout_seconds = timeout_seconds
         self.last_model_activity = None
@@ -72,6 +73,8 @@ class _IdleState:
                 self.engine.unload()
             if callable(getattr(self.preserve, "unload", None)):
                 self.preserve.unload()
+            if self.sessions is not None and callable(getattr(self.sessions, "clear_cache", None)):
+                self.sessions.clear_cache()
             gc.collect()
             self.last_model_activity = None
             self.unload_count += 1
@@ -85,8 +88,13 @@ def get_server(engine, session_dir=None, translation_dir=None, *, idle_timeout_s
     inputs, outputs = schema["inputs"], schema["outputs"]
     names = tuple(inputs)
     sessions = SearchSessions(engine, session_dir)
-    from .preserve import PreserveSearch
-    preserve = PreserveSearch(engine, translation_dir)
+    if callable(getattr(engine, "preserve_search", None)):
+        preserve = None
+        preserve_op = engine.preserve_search
+    else:
+        from .preserve import PreserveSearch
+        preserve = PreserveSearch(engine, translation_dir)
+        preserve_op = preserve.search
     validators = {name: Draft202012Validator(schema) for name, schema in inputs.items()}
     output_validators = {name: Draft202012Validator(schema) for name, schema in outputs.items()}
     descriptions = {
@@ -104,7 +112,7 @@ def get_server(engine, session_dir=None, translation_dir=None, *, idle_timeout_s
                     idempotent_hint=name in ("search_sources", "get_search_session", "list_search_sessions"), open_world_hint=False))
              for name in names]
     lock = anyio.Lock()
-    idle = _IdleState(engine, preserve, lock, timeout)
+    idle = _IdleState(engine, preserve, lock, timeout, sessions=sessions)
 
     async def list_tools(ctx, params):
         return ListToolsResult(tools=tools)
@@ -117,7 +125,7 @@ def get_server(engine, session_dir=None, translation_dir=None, *, idle_timeout_s
             invalid = SourceSearchError("INVALID_ARGUMENTS", "Tool arguments do not match the input schema.")
             return _result(invalid.to_dict(), output_validators[params.name])
         try:
-            operations = {"preserve_search": preserve.search, "search_sources": engine.search, "read_source": sessions.read_source,
+            operations = {"preserve_search": preserve_op, "search_sources": engine.search, "read_source": sessions.read_source,
                 "start_search": sessions.start, "continue_search": sessions.continue_search,
                 "finish_search": sessions.finish, "get_search_session": sessions.get, "list_search_sessions": sessions.list}
             operation = partial(operations[params.name], **arguments)
@@ -178,13 +186,23 @@ def main(argv=None):
                         help="Son model çağrısından sonra yüklü modelleri boşaltma süresi (0 kapatır).")
     args = parser.parse_args(argv)
     logging.basicConfig(stream=sys.stderr, level=logging.INFO)
-    anyio.run(
-        serve,
-        E03Search(args.index, args.qa_model_dir, model_dir=args.model_dir),
-        None,
-        args.translation_model_dir,
-        args.idle_timeout_seconds,
+    from .worker import E03WorkerEngine
+    engine = E03WorkerEngine(
+        args.index,
+        args.qa_model_dir,
+        model_dir=args.model_dir,
+        translation_dir=args.translation_model_dir,
     )
+    try:
+        anyio.run(
+            serve,
+            engine,
+            None,
+            args.translation_model_dir,
+            args.idle_timeout_seconds,
+        )
+    finally:
+        engine.close()
     return 0
 
 
