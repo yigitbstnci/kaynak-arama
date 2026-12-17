@@ -90,7 +90,16 @@ def format_response(retrieval, snapshot, raw, *, threshold=0, as_of=None):
     indexed_sidecar = snapshot["state"]["metadata_state"]["sidecar_sha256"]
     metadata_state = {"status": "current" if current_sidecar == indexed_sidecar else "changed",
                       "indexed_sidecar_sha256": indexed_sidecar, "current_sidecar_sha256": current_sidecar}
-    validity = validity_catalog(snapshot["documents"], reference)
+    validity_cache = snapshot.get("_validity_by_as_of")
+    if isinstance(validity_cache, dict):
+        validity = validity_cache.get(reference)
+        if validity is None:
+            validity = validity_catalog(snapshot["documents"], reference)
+            if len(validity_cache) >= 16:
+                validity_cache.clear()
+            validity_cache[reference] = validity
+    else:
+        validity = validity_catalog(snapshot["documents"], reference)
     response = {"schema_version": "e03-context-1", "status": retrieval["status"],
                 "query": retrieval["query"], "snapshot_id": retrieval["snapshot_id"],
                 "as_of": reference, "index_metadata": metadata_state,
@@ -114,7 +123,10 @@ def format_response(retrieval, snapshot, raw, *, threshold=0, as_of=None):
             or raw.get("source_count") != len(ids)):
         _invalid("QA sources do not match retrieved sources.")
     per_source = {item["source_id"]: item for item in scored}
-    documents = {item["source_id"]: item for item in snapshot["documents"]}
+    documents = snapshot.get("_documents_by_id")
+    if documents is None:
+        documents = {item["source_id"]: item for item in snapshot["documents"]}
+    chunks_by_source_start = snapshot.get("_chunks_by_source_start")
     decision = decide(raw, threshold=threshold)
     response["decision"] = decision["status"]
     for item in candidates:
@@ -133,9 +145,13 @@ def format_response(retrieval, snapshot, raw, *, threshold=0, as_of=None):
         if not quote["start"] <= span["start"] < span["end"] <= quote["end"]:
             quotes.append({"kind": "qa_context", **_context(span, document)})
         source_decision = decide({"status": "scored", "score": source["margin"], "best_span": span}, threshold=threshold)
-        context = next((chunk["context"] for chunk in snapshot["chunks"]
-                        if chunk["source_id"] == item["source_id"] and chunk["start"] == item["start"]),
-                       {"document_title": None, "heading_path": [], "embedding_context": "", "prefix_truncated": False})
+        default_context = {"document_title": None, "heading_path": [], "embedding_context": "", "prefix_truncated": False}
+        if chunks_by_source_start is not None:
+            context = chunks_by_source_start.get((item["source_id"], item["start"]), default_context)
+        else:
+            context = next((chunk["context"] for chunk in snapshot["chunks"]
+                            if chunk["source_id"] == item["source_id"] and chunk["start"] == item["start"]),
+                           default_context)
         try:
             current_hash = sha256(read_bytes(root, item["relative_path"]))
             source_status = "current" if current_hash == item["content_sha256"] else "changed"
@@ -198,11 +214,21 @@ class E03Search:
         logger.info("E5 araması tamamlandı (%.3f s), %s aday", time.perf_counter() - started, len(retrieval["results"]))
         if published_snapshot_id(self.index_dir) != retrieval["snapshot_id"]:
             raise SourceSearchError("SNAPSHOT_CHANGED", "Index changed during E03 search; retry the query.", retryable=True)
-        documents = {item["source_id"]: item for item in snapshot["documents"]}
+        documents = snapshot.get("_documents_by_id")
+        if documents is None:
+            documents = {item["source_id"]: item for item in snapshot["documents"]}
         # Only question + literal indexed text reach QA. Paths and E5 scores
         # are joined after scoring and never become model input features.
-        contexts = [{"source_id": item["source_id"], "text": documents[item["source_id"]]["text"], "start": 0}
-                    for item in retrieval["results"]]
+        # Skip YAML frontmatter via body_start so metadata never enters QA windows.
+        contexts = []
+        for item in retrieval["results"]:
+            doc = documents[item["source_id"]]
+            body_start = doc.get("body_start", 0)
+            body_text = doc["text"][body_start:] if body_start else doc["text"]
+            if body_text.strip():
+                contexts.append({"source_id": item["source_id"], "text": body_text, "start": body_start})
+            else:
+                contexts.append({"source_id": item["source_id"], "text": doc["text"], "start": 0})
         started = time.perf_counter()
         logger.info("QA değerlendirmesi başladı")
         raw = self.scorer.score(query, contexts) if contexts else None

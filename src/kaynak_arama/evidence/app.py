@@ -59,6 +59,7 @@ def _build_parser():
     start.add_argument("--reconfigure", action="store_true")
     check = commands.add_parser("doctor", help="Kurulumu model yüklemeden kontrol et.")
     check.add_argument("--verify-models", action="store_true")
+    check.add_argument("--check-staleness", action="store_true", help="Arşivde indekslenmemiş değişiklik olup olmadığını modelsiz kontrol et.")
     commands.add_parser("index", help="Seçili arşivin indeksini oluştur.")
     commands.add_parser("update", help="Seçili arşivin değişikliklerini indekse işle.")
     search = commands.add_parser("search", help="Birden fazla kaynağı ve E03 en iyi cevap adayını getir.")
@@ -75,7 +76,9 @@ def _build_parser():
     bounded.add_argument("--max-searches", type=int, choices=[1, 2], default=2)
     follow = commands.add_parser("continue-search", help="Kanıtlı ara bilgi + eksik ilişkiyle tek hedefli arama yap.")
     follow.add_argument("session_id")
-    follow.add_argument("--bridge-file", required=True, help="entity, missing_information, reason, source_id, content_sha256, quote içeren JSON.")
+    bridge_group = follow.add_mutually_exclusive_group(required=True)
+    bridge_group.add_argument("--bridge-file", help="entity, missing_information, reason, source_id, content_sha256, quote içeren JSON dosyası.")
+    bridge_group.add_argument("--bridge-json", help="Aynı bridge nesnesini doğrudan satır içi JSON dizesi olarak ver.")
     finish = commands.add_parser("finish-search", help="Host değerlendirmesini kaydet ve oturumu bitir.")
     finish.add_argument("session_id")
     finish.add_argument("--decision", required=True, choices=["sufficient", "insufficient", "uncertain"])
@@ -115,7 +118,7 @@ def main(argv=None):
                          e5_model_dir=args.e5_model_dir, qa_model_dir=args.qa_model_dir,
                          reconfigure=args.reconfigure, preserve=args.preserve)
         elif args.command == "doctor":
-            body = doctor(path, verify_models=args.verify_models)
+            body = doctor(path, verify_models=args.verify_models, check_staleness=args.check_staleness)
         elif args.command == "agent-config":
             if args.format == "codex":
                 if args.json:
@@ -131,13 +134,23 @@ def main(argv=None):
             if args.command == "mcp":
                 import anyio
                 from .mcp import serve
-                anyio.run(
-                    serve,
-                    E03Search(config["index_dir"], config["qa_model_dir"], model_dir=config["e5_model_dir"]),
-                    path.parent / "search-sessions",
-                    config.get("translation_model_dir"),
-                    args.idle_timeout_seconds,
+                from .worker import E03WorkerEngine
+                worker_engine = E03WorkerEngine(
+                    config["index_dir"],
+                    config["qa_model_dir"],
+                    model_dir=config["e5_model_dir"],
+                    translation_dir=config.get("translation_model_dir"),
                 )
+                try:
+                    anyio.run(
+                        serve,
+                        worker_engine,
+                        path.parent / "search-sessions",
+                        config.get("translation_model_dir"),
+                        args.idle_timeout_seconds,
+                    )
+                finally:
+                    worker_engine.close()
                 return 0
             if args.command == "preserve-search":
                 from .preserve import PreserveSearch
@@ -152,7 +165,7 @@ def main(argv=None):
                 if args.command == "start-search":
                     body = sessions.start(args.query, as_of=args.as_of, max_searches=args.max_searches)
                 elif args.command == "continue-search":
-                    bridge = json.loads(Path(args.bridge_file).read_text(encoding="utf-8"))
+                    bridge = json.loads(args.bridge_json if args.bridge_json is not None else Path(args.bridge_file).read_text(encoding="utf-8"))
                     body = sessions.continue_search(args.session_id, bridge)
                 elif args.command == "finish-search":
                     body = sessions.finish(args.session_id, decision=args.decision, reason=args.reason, answer=args.answer, source_ids=args.source_id)

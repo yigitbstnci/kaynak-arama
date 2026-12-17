@@ -162,11 +162,15 @@ class SearchSessions:
     def __init__(self, engine, directory=None):
         self.engine = engine
         self.store = SessionStore(directory or Path(engine.index_dir).parent / "search-sessions")
+        self._catalog_cache = service.CatalogCache()
+
+    def clear_cache(self):
+        self._catalog_cache.clear()
 
     def _bound(self, body, *, verify_catalog=False):
         if body["index_dir"] != str(Path(self.engine.index_dir).resolve()):
             _fail("SNAPSHOT_CHANGED", "Session belongs to a different index.")
-        snapshot_id = (read_snapshot(self.engine.index_dir)["state"]["snapshot_id"] if verify_catalog
+        snapshot_id = (self._catalog_cache.get_or_load(self.engine.index_dir)["state"]["snapshot_id"] if verify_catalog
                        else published_snapshot_id(self.engine.index_dir))
         if snapshot_id != body["snapshot_id"]:
             _fail("SNAPSHOT_CHANGED", "Index changed since this session started; start a new session.")
@@ -187,7 +191,7 @@ class SearchSessions:
         if type(max_searches) is not int or max_searches not in (1, 2):
             _fail("INVALID_ARGUMENTS", "max_searches must be 1 or 2; default is 2.")
         reference = as_of_date(as_of)
-        snapshot_id = read_snapshot(self.engine.index_dir)["state"]["snapshot_id"]
+        snapshot_id = self._catalog_cache.get_or_load(self.engine.index_dir)["state"]["snapshot_id"]
         body = {"id": uuid.uuid4().hex, "original_question": query, "as_of": reference,
                 "max_searches": max_searches, "search_count": 0, "status": "pending", "stop_reason": None,
                 "snapshot_id": snapshot_id, "index_dir": str(Path(self.engine.index_dir).resolve()),
@@ -278,16 +282,23 @@ class SearchSessions:
                         and item["current_sha256"] == digest and item["status"] == "current")
             if not any(left <= start < end <= right for left, right in seen):
                 _fail("INVALID_BRIDGE", "Bridge must cite evidence actually returned by this session or read_source with its session_id.")
-            source = service.read_source(self.engine.index_dir, source_id, expected_snapshot_id=body["snapshot_id"])
+            source = service.read_source(
+                self.engine.index_dir, source_id, expected_snapshot_id=body["snapshot_id"],
+                catalog_cache=self._catalog_cache)
             if source["status"] != "current" or source["current_sha256"] != digest:
                 _fail("STALE_BRIDGE", "Bridge source changed or disappeared; update the index and start a new session.")
             if end > len(source["text"]) or source["text"][start:end] != quote["text"]:
                 _fail("INVALID_BRIDGE", "Bridge quote is not a literal slice of the cited source version.")
             # Entity proof is distinct from loose query repetition detection:
             # punctuation changes identities (C, C++, C#), so keep it literal.
+            # For alphabetic entities of >= 4 chars, allow Turkish agglutinative
+            # suffixes (e.g. "Kütüphane" in "Kütüphanede" or "Kütüphane'de").
             entity_literal = unicodedata.normalize("NFC", entity).casefold()
             quote_literal = unicodedata.normalize("NFC", " ".join(quote["text"].split())).casefold()
-            if not re.search(r"(?<!\w)" + re.escape(entity_literal) + r"(?!\w)", quote_literal):
+            exact_match = re.search(r"(?<!\w)" + re.escape(entity_literal) + r"(?!\w)", quote_literal)
+            if not exact_match and len(entity_literal) >= 4 and entity_literal[-1].isalpha():
+                exact_match = re.search(r"(?<!\w)" + re.escape(entity_literal) + r"(?:'|\u2019)?[a-zçğıöşü]{1,8}(?!\w)", quote_literal)
+            if not exact_match:
                 _fail("INVALID_BRIDGE", "Bridge entity must occur in the verified quote.")
             verified = {"entity": entity, "missing_information": missing, "reason": reason,
                         "source_id": source_id, "content_sha256": digest, "quote": deepcopy(quote),
@@ -298,10 +309,12 @@ class SearchSessions:
 
     def read_source(self, source_id, session_id=None):
         if session_id is None:
-            return service.read_source(self.engine.index_dir, source_id)
+            return service.read_source(self.engine.index_dir, source_id, catalog_cache=self._catalog_cache)
         with self.store.edit(session_id) as body:
             self._bound(body)
-            source = service.read_source(self.engine.index_dir, source_id, expected_snapshot_id=body["snapshot_id"])
+            source = service.read_source(
+                self.engine.index_dir, source_id, expected_snapshot_id=body["snapshot_id"],
+                catalog_cache=self._catalog_cache)
             body["reads"].append({key: source[key] for key in ("source_id", "path", "relative_path", "indexed_sha256", "current_sha256", "status")} |
                                  {"length": len(source["text"] or ""), "read_at": _now()})
         return source

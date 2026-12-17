@@ -73,25 +73,38 @@ def decode_window(start_logits, end_logits, offsets, context_mask, *, null_index
         if context_mask[i] and not 0 <= start <= end <= len(source_text):
             _error("INVALID_OFFSETS", "context offsets are outside source text")
         valid.append(bool(context_mask[i]) and i != null_index and end > start)
+    import numpy as np
     best = None
-    for start in range(size):
-        if not valid[start]:
+    run_start = 0
+    while run_start < size:
+        if not valid[run_start]:
+            run_start += 1
             continue
-        left = offsets[start][0]
-        for end in range(start, min(size, start + max_answer_tokens)):
-            if not valid[end]:
-                break
-            right = offsets[end][1]
-            if end > start and offsets[end][0] < offsets[end - 1][0]:
+        run_end = run_start + 1
+        while run_end < size and valid[run_end]:
+            if offsets[run_end][0] < offsets[run_end - 1][0]:
                 _error("INVALID_OFFSETS", "context token offsets are not ordered")
-            if right <= left:
-                continue
-            value = start_logits[start] + end_logits[end]
-            _finite(value, "span score")
-            # The source and its base offset are constant within a window.
-            # Break ties on local offsets and slice only the winning span.
-            if best is None or value > best[0] or (value == best[0] and (left, right) < best[1:]):
-                best = (value, left, right)
+            run_end += 1
+        run_len = run_end - run_start
+        s_arr = np.asarray(start_logits[run_start:run_end], dtype=np.float64)
+        e_arr = np.asarray(end_logits[run_start:run_end], dtype=np.float64)
+        lefts = np.asarray([offsets[k][0] for k in range(run_start, run_end)], dtype=np.int64)
+        rights = np.asarray([offsets[k][1] for k in range(run_start, run_end)], dtype=np.int64)
+        idx = np.arange(run_len)
+        diff = idx[None, :] - idx[:, None]
+        pair_mask = (diff >= 0) & (diff < max_answer_tokens) & (rights[None, :] > lefts[:, None])
+        if pair_mask.any():
+            sums = s_arr[:, None] + e_arr[None, :]
+            if not np.isfinite(sums[pair_mask]).all():
+                _error("INVALID_NUMBER", "span score must be a finite number")
+            masked = np.where(pair_mask, sums, -np.inf)
+            max_val = float(masked.max())
+            if best is None or max_val >= best[0]:
+                rows, cols = np.nonzero(masked == max_val)
+                cand_lr = min((int(lefts[r]), int(rights[c])) for r, c in zip(rows.tolist(), cols.tolist()))
+                if best is None or max_val > best[0] or cand_lr < best[1:]:
+                    best = (max_val, cand_lr[0], cand_lr[1])
+        run_start = run_end
     if best is None:
         _error("NO_CONTEXT_TOKENS", "window has no nonempty context token span")
     score, left, right = best
@@ -196,36 +209,57 @@ class LocalAnswerability:
             encoded = self.tokenizer([question] * len(sources), [source["text"] for source in sources],
                                      truncation="only_second", max_length=self.max_length, stride=self.stride,
                                      return_overflowing_tokens=True, return_offsets_mapping=True,
-                                     padding=True, return_tensors="pt")
-            mapping = encoded["overflow_to_sample_mapping"].tolist()
-            offsets = encoded["offset_mapping"].tolist()
-            ids = encoded["input_ids"].tolist()
-            attention = encoded["attention_mask"].tolist()
+                                     padding=False)
+            mapping = encoded["overflow_to_sample_mapping"]
+            offsets = encoded["offset_mapping"]
+            ids = encoded["input_ids"]
+            attention = encoded["attention_mask"]
+            has_token_type_ids = ("token_type_ids" in self.tokenizer.model_input_names
+                                  and "token_type_ids" in encoded)
+            token_type_ids = encoded["token_type_ids"] if has_token_type_ids else None
             null_id = self.tokenizer.cls_token_id
             if null_id is None:
                 null_id = self.tokenizer.bos_token_id
             if null_id is None:
                 _error("INVALID_TOKENIZER", "tokenizer lacks a CLS/BOS null token")
+            pad_id = self.tokenizer.pad_token_id
+            if pad_id is None:
+                pad_id = 0
+            # Sort windows by unpadded token length so each batch pads only to its local max.
+            order = sorted(range(len(mapping)), key=lambda idx: len(ids[idx]))
             windows = []
-            for begin in range(0, len(mapping), self.batch_size):
-                end = min(len(mapping), begin + self.batch_size)
-                inputs = {key: encoded[key][begin:end] for key in self.tokenizer.model_input_names if key in encoded}
+            for begin in range(0, len(order), self.batch_size):
+                batch_features = order[begin:begin + self.batch_size]
+                batch_max = max(len(ids[feature]) for feature in batch_features)
+                input_ids_t = self._torch.full((len(batch_features), batch_max), pad_id, dtype=self._torch.long)
+                attn_t = self._torch.zeros((len(batch_features), batch_max), dtype=self._torch.long)
+                ttype_t = self._torch.zeros((len(batch_features), batch_max), dtype=self._torch.long) if has_token_type_ids else None
+                for local, feature in enumerate(batch_features):
+                    seq_len = len(ids[feature])
+                    input_ids_t[local, :seq_len] = self._torch.tensor(ids[feature], dtype=self._torch.long)
+                    attn_t[local, :seq_len] = self._torch.tensor(attention[feature], dtype=self._torch.long)
+                    if ttype_t is not None:
+                        ttype_t[local, :seq_len] = self._torch.tensor(token_type_ids[feature], dtype=self._torch.long)
+                inputs = {"input_ids": input_ids_t, "attention_mask": attn_t}
+                if ttype_t is not None:
+                    inputs["token_type_ids"] = ttype_t
                 with self._torch.inference_mode():
                     output = self.model(**inputs)
                 starts = output.start_logits.detach().cpu().tolist()
                 ends = output.end_logits.detach().cpu().tolist()
-                if len(starts) != end - begin or len(ends) != end - begin:
+                if len(starts) != len(batch_features) or len(ends) != len(batch_features):
                     _error("INVALID_LOGITS", "model returned wrong window count")
-                for local, feature in enumerate(range(begin, end)):
+                for local, feature in enumerate(batch_features):
                     sample = mapping[feature]
                     if not isinstance(sample, int) or not 0 <= sample < len(sources):
                         _error("INVALID_TOKENIZER", "invalid overflow sample mapping")
                     source = sources[sample]
+                    seq_len = len(ids[feature])
                     sequence_ids = encoded.sequence_ids(feature)
                     mask = [seq == 1 and bool(attention[feature][i]) for i, seq in enumerate(sequence_ids)]
                     if null_id not in ids[feature]:
                         _error("INVALID_TOKENIZER", "window lacks CLS/BOS null token")
-                    windows.append(decode_window(starts[local], ends[local], offsets[feature], mask,
+                    windows.append(decode_window(starts[local][:seq_len], ends[local][:seq_len], offsets[feature], mask,
                                    null_index=ids[feature].index(null_id), source_id=source["source_id"],
                                    source_text=source["text"], source_start=source.get("start", 0),
                                    max_answer_tokens=self.max_answer_tokens, window_index=feature))

@@ -23,11 +23,15 @@ _EN_WORDS = frozenset({
 
 def detect_query_language(query: str) -> str:
     """Deterministic, offline TR/EN language heuristic for --language auto."""
-    if any(ch in _TR_CHARS for ch in query):
-        return "tr"
     words = re.findall(r"[a-z]+", query.lower())
     tr_hits = sum(word in _TR_WORDS for word in words)
     en_hits = sum(word in _EN_WORDS for word in words)
+    # English questions containing Turkish proper nouns (e.g. "What happened in İzmir?")
+    # have multiple English function words and zero Turkish ones.
+    if en_hits >= 2 and tr_hits == 0:
+        return "en"
+    if any(ch in _TR_CHARS for ch in query):
+        return "tr"
     return "tr" if tr_hits > en_hits else "en"
 
 
@@ -37,8 +41,10 @@ class PreserveSearch:
         self.translation_dir = translation_dir
         self.translator = translator
         self._owns_translator = False
+        self._catalog_cache = service.CatalogCache()
 
     def unload(self):
+        self._catalog_cache.clear()
         if self.translator is not None and callable(getattr(self.translator, "unload", None)):
             self.translator.unload()
         if self._owns_translator:
@@ -94,7 +100,9 @@ class PreserveSearch:
         if any(s["snapshot_id"] != snapshot for s in searches.values()) or published_snapshot_id(self.engine.index_dir) != snapshot:
             raise SourceSearchError("SNAPSHOT_CHANGED", "Index changed across preserve queries.", True)
         if selected:
-            current = service.read_source(self.engine.index_dir, selected["source_id"], expected_snapshot_id=snapshot)
+            current = service.read_source(
+                self.engine.index_dir, selected["source_id"],
+                expected_snapshot_id=snapshot, catalog_cache=self._catalog_cache)
             if (current["status"] != "current" or current["current_sha256"] != selected["content_sha256"]
                     or current["text"][selected["start"]:selected["end"]] != selected["text"]):
                 raise SourceSearchError("SOURCE_UNREADABLE", "Answer source changed. Update the index and retry.")

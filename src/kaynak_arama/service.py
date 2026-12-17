@@ -36,8 +36,10 @@ def build_index(root, index_dir, *, model_dir=None, encoder=None, settings=None)
 
 def update_index(root, index_dir, *, model_dir=None, encoder=None):
     """Refresh a bound archive, reusing unchanged chunk representations."""
-    # A missing index is an error, and must not create an empty database.
-    read_snapshot(index_dir)
+    # Reject missing or incompatible indexes in read-only mode before opening WAL.
+    from .index import _read_state, _reader
+    with _reader(index_dir) as connection:
+        _read_state(connection)
     try:
         return write_index(root, index_dir, _encoder(model_dir, encoder), update=True)
     except SourceSearchError as exc:
@@ -71,39 +73,50 @@ class SnapshotCache:
     """Verified in-memory snapshot and matrix cache for long-lived search sessions."""
 
     def __init__(self):
+        self._lock = threading.Lock()
         self._key = None
         self._snapshot = None
 
     def clear(self):
-        self._key = None
-        self._snapshot = None
+        with self._lock:
+            self._key = None
+            self._snapshot = None
 
     def get_or_load(self, index_dir):
         from .index import index_file_signature, published_snapshot_id
-        signature = index_file_signature(index_dir)
-        snap_id = published_snapshot_id(index_dir)
-        cache_key = (signature, snap_id)
-        if self._snapshot is not None and self._key == cache_key:
-            return self._snapshot
-        snapshot = read_snapshot(index_dir, with_vectors=True)
-        if snapshot["chunks"]:
-            keys, matrix = _validated_matrix(snapshot)
-            snapshot["_vector_index"] = {key: i for i, key in enumerate(keys)}
-            snapshot["_vector_matrix"] = matrix
-        snapshot["vectors"] = {}
-        self._key = (index_file_signature(index_dir), snapshot["state"]["snapshot_id"])
-        self._snapshot = snapshot
-        return snapshot
+        with self._lock:
+            signature = index_file_signature(index_dir)
+            snap_id = published_snapshot_id(index_dir)
+            cache_key = (signature, snap_id)
+            if self._snapshot is not None and self._key == cache_key:
+                return self._snapshot
+            snapshot = read_snapshot(index_dir, with_vectors=True)
+            if snapshot["chunks"]:
+                keys, matrix = _validated_matrix(snapshot)
+                snapshot["_vector_index"] = {key: i for i, key in enumerate(keys)}
+                snapshot["_vector_matrix"] = matrix
+            snapshot["_documents_by_id"] = {doc["source_id"]: doc for doc in snapshot["documents"]}
+            snapshot["_chunks_by_source_start"] = {
+                (chunk["source_id"], chunk["start"]): chunk["context"]
+                for chunk in snapshot["chunks"]
+            }
+            snapshot["_validity_by_as_of"] = {}
+            snapshot["vectors"] = {}
+            self._key = (index_file_signature(index_dir), snapshot["state"]["snapshot_id"])
+            self._snapshot = snapshot
+            return snapshot
 
 
 def _validated_matrix(snapshot):
     import numpy as np
     dimension = snapshot["state"]["encoder_spec"]["dimension"]
-    keys = list(snapshot["vectors"])
+    vectors = snapshot["vectors"]
+    keys = list(vectors)
     if not keys:
         return keys, np.empty((0, dimension), dtype=np.float32)
-    raw = b"".join(snapshot["vectors"][key] for key in keys)
-    matrix = np.frombuffer(raw, dtype="<f4").reshape(len(keys), dimension)
+    matrix = np.empty((len(keys), dimension), dtype="<f4")
+    for idx, key in enumerate(keys):
+        matrix[idx] = np.frombuffer(vectors[key], dtype="<f4", count=dimension)
     norms = np.linalg.norm(matrix, axis=1)
     if (not np.isfinite(matrix).all() or not np.isfinite(norms).all()
             or bool((np.abs(norms - 1.0) > 1e-5).any())):
@@ -153,7 +166,9 @@ def _rank(snapshot, query, model_dir, encoder):
         previous = best.get(chunk["source_id"])
         if previous is None or (-score, chunk["start"]) < (-previous[0], previous[1]["start"]):
             best[chunk["source_id"]] = (score, chunk)
-    documents = {doc["source_id"]: doc for doc in snapshot["documents"]}
+    documents = snapshot.get("_documents_by_id")
+    if documents is None:
+        documents = {doc["source_id"]: doc for doc in snapshot["documents"]}
     ranked = sorted(best.items(), key=lambda item: (-item[1][0], documents[item[0]]["relative_path"]))[:5]
     for rank, (source_id, (score, chunk)) in enumerate(ranked, start=1):
         doc = documents[source_id]
