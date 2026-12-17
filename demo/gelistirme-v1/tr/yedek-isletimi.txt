@@ -1,0 +1,16 @@
+---
+{
+  "title": "Gezgin yedekleme yönergesi",
+  "summary": "Yerel defterin harici diske kopyalanması ve ayrı dizinde geri yükleme denemesi."
+}
+---
+
+Gezgin — işletim yönergesi
+
+Yedek alınmadan önce defter uygulamasını kapat. Açık dosyanın bir bölümünü kopyalamak, son gözlemleri eksik bırakabilir. Harici diskte günün tarihiyle yeni klasör oluştur ve gezgin.db dosyasını bu klasöre kopyala.
+
+Yedekleme her cuma saat 18.00'de başlatılır. Disk işlem bitince çıkarılır; aynı bilgisayara sürekli bağlı bırakılmaz.
+
+Ayın ilk yedeğinde kopyayı boş bir deneme dizininde aç. Son gözlemin metni ve kayıt sayısını asıl defterle karşılaştır; başarılı ya da başarısız sonucu yedek günlüğüne yaz. Bu kontrol asıl dosyayı değiştirmemeli.
+
+Uygulamanın hangi veri deposunu neden seçtiği bu yönergede açıklanmaz. Disk kaybolursa izlenecek bildirim yolu ayrıca belirlenecek.

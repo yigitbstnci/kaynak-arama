@@ -58,15 +58,26 @@ def setup(path, *, archive=None, demo=False, download=False, e5_model_dir=None, 
     if demo:
         if archive:
             raise SetupError("--demo ve --archive birlikte kullanılamaz.")
-        archive = data / "demo"
-        archive.mkdir(parents=True, exist_ok=True)
-        for source in resources.files("kaynak_arama").joinpath("examples").iterdir():
-            if source.is_file():
-                target = archive / source.name
-                payload = source.read_bytes()
-                if target.exists() and target.read_bytes() != payload:
-                    raise SetupError(f"Değiştirilmiş demo dosyası korunuyor: {target}")
-                target.write_bytes(payload)
+        # Prefer the single repo-level demo/ directory directly without making a second copy.
+        repo_demo = data.parent / "demo"
+        if repo_demo.is_dir():
+            archive = repo_demo
+        else:
+            archive = data / "demo"
+            archive.mkdir(parents=True, exist_ok=True)
+            def _copy_demo_tree(source_node, target_dir):
+                for child in source_node.iterdir():
+                    if child.is_dir():
+                        child_dir = target_dir / child.name
+                        child_dir.mkdir(parents=True, exist_ok=True)
+                        _copy_demo_tree(child, child_dir)
+                    elif child.is_file():
+                        target = target_dir / child.name
+                        payload = child.read_bytes()
+                        if target.exists() and target.read_bytes() != payload:
+                            raise SetupError(f"Değiştirilmiş demo dosyası korunuyor: {target}")
+                        target.write_bytes(payload)
+            _copy_demo_tree(resources.files("kaynak_arama").joinpath("examples"), archive)
     elif archive is None:
         if path.exists():
             archive = load_config(path)["archive_root"]

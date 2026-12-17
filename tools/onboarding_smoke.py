@@ -63,7 +63,7 @@ def main():
         raise ValueError("Timeout must be positive")
     if args.output.exists():
         raise ValueError("Output exists; choose a new path to preserve earlier evidence.")
-    report = {"scope": "installation and output transport, existing public four-document demo; not quality evaluation",
+    report = {"scope": "installation and output transport, unified public demo; not quality evaluation",
               "created_utc": datetime.now(timezone.utc).isoformat(), "system": platform.system(),
               "machine": platform.machine(), "python": sys.version, "product_version": None,
               "installed_package": None, "python_executable": sys.executable,
@@ -116,7 +116,7 @@ def main():
         assert completed.returncode == 0, completed.stderr + completed.stdout
         cli = json.loads(completed.stdout)
         report["cli"] = cli
-        assert cli["status"] == "ok" and len(cli["results"]) == 4
+        assert cli["status"] == "ok" and len(cli["results"]) == 5
         assert cli["best_answer"] is not None
         for source in cli["results"]:
             raw = Path(source["path"]).read_bytes()

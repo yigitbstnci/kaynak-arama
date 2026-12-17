@@ -1,0 +1,1 @@
+Tibet Budizmi'nde Tibet'teki Dharma hocaları en yaygın biçimde Lama olarak adlandırılır. Bodhisattva yeminlerini sürdürmek için Phowa ve siddhi üzerinden bilinçli olarak çoğu zaman birçok kez yeniden doğmaya kararlı olan Lama'ya Tulku adı verilir.

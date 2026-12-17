@@ -8,7 +8,7 @@ Türkçe bir soru sorduğunuzda yanıt İngilizce bir notta kalmış olabilir. K
 
 Aynı cümlede iki yıl geçiyor. Alıntıyı görebilmek, 2014’ün uzaklaştırma sezonunu, 2018’in ise başka bir takımın planlanan dönüşünü anlattığını ayırt etmeyi sağlıyor.
 
-[Örneğin Türkçe kaynağı](src/kaynak_arama/examples/xquad-paragraph-00af272d86fb00fb542d-tr.md) · [İngilizce kaynağı](src/kaynak_arama/examples/xquad-paragraph-00af272d86fb00fb542d-en.md)
+[Örneğin Türkçe kaynağı](fixtures/xquad/corpus/tr/xquad-paragraph-00af272d86fb00fb542d-tr.md) · [İngilizce kaynağı](fixtures/xquad/corpus/en/xquad-paragraph-00af272d86fb00fb542d-en.md)
 
 [İsteğe bağlı preserve araması](docs/PRESERVE.md), Türkçe soruyu İngilizce de arar ve özgün ret kararını korur.
 
@@ -30,7 +30,7 @@ py -3.13 kurulum.py --demo --yes
 py -3.13 calistir.py search "Chivas USA hangi sezonun ardından uzaklaştırıldı?"
 ```
 
-Windows’ta Python 3.12 kuruluysa `py -3.12` kullanın. Kurulum örnek arşivdeki dört dosyayı indeksler. Daha sonra yalnızca ikinci komutu çalıştırmanız yeterli. Arama ve metinden yanıt seçimi bilgisayarınızda çalışır. API anahtarı gerekmez.
+Windows’ta Python 3.12 kuruluysa `py -3.12` kullanın. Kurulum tek birleşik `demo/` arşivindeki 520 dosyayı (`demo/xquad/` 480 XQuAD, `demo/gelistirme-v1/` 16 proje notu ve `demo/senaryolar/` 24 tarihli/çapraz dilli/iki adımlı 0.4.0 senaryosu) doğrudan indeksler. Daha sonra yalnızca ikinci komutu çalıştırmanız yeterli. Arama ve metinden yanıt seçimi bilgisayarınızda çalışır. API anahtarı gerekmez.
 
 ## Kendi dosyalarınızda arama
 

@@ -28,7 +28,7 @@ Deneyler farklı soruları ve farklı kararları ölçtü. Bu sayılarla modelle
 
 ## Örnek bir hata
 
-“Los Angeles’a ikinci MLS takımının dönmesi hangi yıla planlanmıştı ve takımın adı neydi?” sorusunda [kaynak metin](../src/kaynak_arama/examples/xquad-paragraph-00af272d86fb00fb542d-tr.md) 2018 yılını veriyor. İkinci arama için “Los Angeles 2018 ikinci MLS takımının adı” sorgusunu kullandık. Model **Chivas** ifadesini seçti. Metni okuyunca Chivas’ın uzaklaştırılan takım olduğunu gördük. Dönecek takımın adı bu kaynaklarda yazmıyordu.
+“Los Angeles’a ikinci MLS takımının dönmesi hangi yıla planlanmıştı ve takımın adı neydi?” sorusunda [kaynak metin](../fixtures/xquad/corpus/tr/xquad-paragraph-00af272d86fb00fb542d-tr.md) 2018 yılını veriyor. İkinci arama için “Los Angeles 2018 ikinci MLS takımının adı” sorgusunu kullandık. Model **Chivas** ifadesini seçti. Metni okuyunca Chivas’ın uzaklaştırılan takım olduğunu gördük. Dönecek takımın adı bu kaynaklarda yazmıyordu.
 
 Bu örnekte doğru yanıtın sınırı açık. Dönüş 2018 için planlanmıştı. Adını doğrulamak için başka bir kaynak gerekiyor.
 
@@ -134,5 +134,5 @@ Mevcut varsayılan **E5-base** daha düşük bellek (**1.706 MiB**) ve gecikmeyl
 
 - Arama modeli [intfloat/multilingual-e5-base](https://huggingface.co/intfloat/multilingual-e5-base) (MIT). Kullanılan sürüm ve dosya özetleri [model kaydında](../src/kaynak_arama/model_spec.json).
 - Soru yanıtlama modeli [deepset/xlm-roberta-base-squad2](https://huggingface.co/deepset/xlm-roberta-base-squad2) (CC BY 4.0). [Model kaydı](../src/kaynak_arama/evidence/qa_model_spec.json).
-- Örnek paragraflar Mikel Artetxe, Sebastian Ruder ve Dani Yogatama’nın [XQuAD](https://github.com/google-deepmind/xquad) veri kümesinden alındı. Dört örneği özgün metinleriyle ayrı Markdown dosyalarına aktardık. [Atıf ve lisans](../src/kaynak_arama/examples/LICENSE), [dosya kökenleri](../src/kaynak_arama/examples/provenance.json) ve [CC BY-SA 4.0 metni](CC-BY-SA-4.0.txt).
+- Örnek paragraflar Mikel Artetxe, Sebastian Ruder ve Dani Yogatama’nın [XQuAD](https://github.com/google-deepmind/xquad) veri kümesinden alındı (`fixtures/xquad/corpus/`). [Atıf ve lisans](../src/kaynak_arama/examples/LICENSE), [dosya kökenleri](../src/kaynak_arama/examples/provenance.json) ve [CC BY-SA 4.0 metni](CC-BY-SA-4.0.txt).
 - Ayrıntılı kayıtlar proje deposunda bulunuyor. Erişim gerektiren bu bağlantılar kurulum için gerekli değildir. [İlk sürüm](https://github.com/yigitbstnci/kaynak-arama/blob/3fae995355457d0d5eb203b9184bb1f4b90776f6/docs/NIHAI_SONUCLAR.md), [E01](https://github.com/yigitbstnci/kaynak-arama/blob/75a1a26c69755f3191e823314fbfe2a8b33611d5/experiments/insufficient_evidence/RESULTS.md), [E02](https://github.com/yigitbstnci/kaynak-arama/blob/ec7ac0c4af5498553f5dd400e98af01eacc48685/experiments/llm_evidence/RESULTS.md), [E03](https://github.com/yigitbstnci/kaynak-arama/blob/d384bc13939a09ed117f8f0b5dace23f59539cf2/experiments/decision_model/LOCAL_RESULTS.md) ve [0.4.0 doğrulaması](https://github.com/yigitbstnci/kaynak-arama/blob/d0771013bea0c8af041b29049e846a418875a606/docs/BAGLAMLI_ARAMA_DOGRULAMA.md).

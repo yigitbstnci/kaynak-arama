@@ -1,0 +1,14 @@
+---
+{
+  "title": "Masa laboratuvarı ağ kopması",
+  "summary": "Masa laboratuvarındaki kablolu bağlantı için yerel kayıt ve destek adımları."
+}
+---
+
+Masa laboratuvarı — sorun kaydı
+
+Masa, kurgu bir yerel çizim denemesinin adıdır. Ağ kablosu çıkarılıp tekrar takıldıktan sonra çizim aracı sunucuyu bulamadı. Bu olay internet yüklemesi veya bir HTTP hata kodu ile ilgili değil.
+
+Önce kablo yuvasındaki ışığın yanıp yanmadığını kontrol et. Işık yanıyorsa uygulamayı kapatıp yeniden aç; yerel sunucu adresi oturum açılışında okunuyor. Işık yanmıyorsa başka bir kabloyla dene ve hangi yuvayı kullandığını destek notuna yaz.
+
+Bu not kablosuz ağ parolası, yönetici hesabı ya da satın alma bilgisi içermiyor. Sunucudaki bir arıza doğrulanmadı.
