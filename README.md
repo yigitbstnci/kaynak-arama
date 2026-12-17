@@ -30,7 +30,7 @@ py -3.13 kurulum.py --demo --yes
 py -3.13 calistir.py search "Chivas USA hangi sezonun ardından uzaklaştırıldı?"
 ```
 
-Windows’ta Python 3.12 kuruluysa `py -3.12` kullanın. Kurulum tek birleşik `demo/` arşivindeki 520 dosyayı (`demo/xquad/` 480 XQuAD, `demo/gelistirme-v1/` 16 proje notu ve `demo/senaryolar/` 24 tarihli/çapraz dilli/iki adımlı 0.4.0 senaryosu) doğrudan indeksler. Daha sonra yalnızca ikinci komutu çalıştırmanız yeterli. Arama ve metinden yanıt seçimi bilgisayarınızda çalışır. API anahtarı gerekmez.
+Windows’ta Python 3.12 kuruluysa `py -3.12` kullanın. Kurulum doğrudan tek `fixtures/` dizinini (`fixtures/xquad/corpus/` 480 XQuAD, `fixtures/gelistirme-v1/corpus/` 16 proje notu ve `fixtures/senaryolar/` 24 tarihli/çapraz dilli/iki adımlı 0.4.0 senaryosu) indeksler. Daha sonra yalnızca ikinci komutu çalıştırmanız yeterli. Arama ve metinden yanıt seçimi bilgisayarınızda çalışır. API anahtarı gerekmez.
 
 ## Kendi dosyalarınızda arama
 

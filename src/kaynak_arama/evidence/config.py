@@ -58,10 +58,10 @@ def setup(path, *, archive=None, demo=False, download=False, e5_model_dir=None, 
     if demo:
         if archive:
             raise SetupError("--demo ve --archive birlikte kullanılamaz.")
-        # Prefer the single repo-level demo/ directory directly without making a second copy.
-        repo_demo = data.parent / "demo"
-        if repo_demo.is_dir():
-            archive = repo_demo
+        # Index the single repo-level fixtures/ directory directly with zero duplicate copies.
+        repo_fixtures = data.parent / "fixtures"
+        if repo_fixtures.is_dir():
+            archive = repo_fixtures
         else:
             archive = data / "demo"
             archive.mkdir(parents=True, exist_ok=True)

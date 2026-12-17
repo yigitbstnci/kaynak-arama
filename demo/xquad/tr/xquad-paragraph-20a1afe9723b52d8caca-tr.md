@@ -1,1 +1,0 @@
-1402 ve 1405 yılları arasında Norman soylusu Jean de Bethencourt ve Poitevine Gadifer de la Salle önderliğindeki sefer, Afrika'nın Atlantik kıyılarındaki El Hierro, Fuerteventura ve Lanzarote'nin Kanarya adalarını ele geçirdi. Birlikleri Normandiya, Gascony'de toplandı ve daha sonra Kastilya kolonileri tarafından takviye edildi.
