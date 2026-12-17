@@ -35,7 +35,7 @@ sayısını karşılaştırmak gerekir. Burada otomatik anlam denetimi eklenmedi
 
 **Gerçek örnek.** Dört demo metninde ikinci MLS takımının dönüş yılı ve
 adı soruldu. İkinci arama `Los Angeles 2018 ikinci MLS takımının adı`
-oldu. Model İngilizce metinden `Chivas` seçti. [Paragrafta](../src/kaynak_arama/examples/xquad-paragraph-00af272d86fb00fb542d-en.md)
+oldu. Model İngilizce metinden `Chivas` seçti. [Paragrafta](../fixtures/xquad/corpus/en/xquad-paragraph-00af272d86fb00fb542d-en.md)
 Chivas uzaklaştırılan takım. Dönüş 2018 için planlanmış, dönecek takımın adı
 bu kaynaklarda belirtilmemiş. İkinci arama aynı dosyaları getirdi.
 Oturuma bu gerekçeyle elle `insufficient` ve desteklenen yıl kaydedildi.

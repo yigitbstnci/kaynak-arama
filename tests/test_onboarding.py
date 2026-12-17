@@ -115,9 +115,9 @@ class PortableSetupTests(unittest.TestCase):
 
     def test_demo_does_not_overwrite_a_modified_source(self):
         demo = self.config.parent / "demo"
-        demo.mkdir()
+        demo.mkdir(parents=True)
         from importlib.resources import files
-        source = next(item for item in files("kaynak_arama").joinpath("examples").iterdir() if item.name.endswith(".md"))
+        source = next(item for item in files("kaynak_arama").joinpath("examples").iterdir() if item.is_file())
         target = demo / source.name
         target.write_text("Personal modification")
         with self.assertRaises(app.SetupError):

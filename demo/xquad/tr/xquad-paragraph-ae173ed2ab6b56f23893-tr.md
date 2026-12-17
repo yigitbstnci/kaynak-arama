@@ -1,0 +1,1 @@
+Hinduizm'de ruhsal öğretmen guru olarak bilinir ve Hinduizmin çoğu geleneğinde, özellikle de Batı'da yaygın olanlarda ruhsal akıl hocalığına yapılan vurgu son derece yüksektir ve gurular sıklıkla talebelerinin yaşamlarında epey kontrole sahiptir.
