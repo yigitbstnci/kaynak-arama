@@ -1,4 +1,4 @@
-"""Configuration persistence, setup and model-free health checks for E03/0.4.0."""
+"""Configuration persistence, setup and model-free health checks."""
 from __future__ import annotations
 
 import hashlib
@@ -19,14 +19,19 @@ class SetupError(ValueError):
 
 
 def config_path(value=None):
-    return Path(value or os.environ.get("KAYNAK_ARAMA_CONFIG") or Path.cwd() / ".kaynak-arama" / "config.json").expanduser().resolve()
+    if value:
+        return Path(value).expanduser().resolve()
+    env_value = os.environ.get("KAYNAK_ARAMA_CONFIG")
+    if env_value:
+        return Path(env_value).expanduser().resolve()
+    return (Path.home() / ".kaynak-arama" / "config.json").resolve()
 
 
 def load_config(path):
     try:
         config = json.loads(Path(path).read_text(encoding="utf-8"))
     except (OSError, ValueError) as error:
-        raise SetupError("Kurulum dosyası okunamadı. Önce kurulum.py çalıştırın veya --config ile doğru yolu verin. Dosya bozuksa silmeden config.eski.json olarak yeniden adlandırıp aynı kurulum komutunu tekrarlayın.") from error
+        raise SetupError("Kurulum dosyası okunamadı. Önce `kaynak-arama setup` veya `kurulum.py` çalıştırın ya da --config ile doğru yolu verin. Dosya bozuksa silmeden config.eski.json olarak yeniden adlandırıp aynı kurulum komutunu tekrarlayın.") from error
     if not isinstance(config, dict):
         raise SetupError("Kurulum dosyası bir JSON nesnesi olmalı. Dosyayı silmeden config.eski.json olarak yeniden adlandırıp aynı kurulum komutunu tekrarlayın.")
     required = ("archive_root", "index_dir", "e5_model_dir", "qa_model_dir")
@@ -58,26 +63,21 @@ def setup(path, *, archive=None, demo=False, download=False, e5_model_dir=None, 
     if demo:
         if archive:
             raise SetupError("--demo ve --archive birlikte kullanılamaz.")
-        # Index the single repo-level fixtures/ directory directly with zero duplicate copies.
-        repo_fixtures = data.parent / "fixtures"
-        if repo_fixtures.is_dir():
-            archive = repo_fixtures
-        else:
-            archive = data / "demo"
-            archive.mkdir(parents=True, exist_ok=True)
-            def _copy_demo_tree(source_node, target_dir):
-                for child in source_node.iterdir():
-                    if child.is_dir():
-                        child_dir = target_dir / child.name
-                        child_dir.mkdir(parents=True, exist_ok=True)
-                        _copy_demo_tree(child, child_dir)
-                    elif child.is_file():
-                        target = target_dir / child.name
-                        payload = child.read_bytes()
-                        if target.exists() and target.read_bytes() != payload:
-                            raise SetupError(f"Değiştirilmiş demo dosyası korunuyor: {target}")
-                        target.write_bytes(payload)
-            _copy_demo_tree(resources.files("kaynak_arama").joinpath("examples"), archive)
+        archive = data / "demo"
+        archive.mkdir(parents=True, exist_ok=True)
+        def _copy_demo_tree(source_node, target_dir):
+            for child in source_node.iterdir():
+                if child.is_dir():
+                    child_dir = target_dir / child.name
+                    child_dir.mkdir(parents=True, exist_ok=True)
+                    _copy_demo_tree(child, child_dir)
+                elif child.is_file():
+                    target = target_dir / child.name
+                    payload = child.read_bytes()
+                    if target.exists() and target.read_bytes() != payload:
+                        raise SetupError(f"Değiştirilmiş demo dosyası korunuyor: {target}")
+                    target.write_bytes(payload)
+        _copy_demo_tree(resources.files("kaynak_arama").joinpath("examples"), archive)
     elif archive is None:
         if path.exists():
             archive = load_config(path)["archive_root"]
@@ -97,7 +97,7 @@ def setup(path, *, archive=None, demo=False, download=False, e5_model_dir=None, 
         # Reuse is limited to an explicit directory; old environments are never referenced.
         models[model] = prepare(destination, download=download, model=model)
     index = data / "indexes" / hashlib.sha256(str(root).encode()).hexdigest()[:16]
-    config = {"schema_version": 1, "product_version": __version__, "mode": "e03",
+    config = {"schema_version": 1, "product_version": __version__, "mode": "standard",
               "archive_root": str(root), "index_dir": str(index),
               "e5_model_dir": models["e5"]["model_dir"], "qa_model_dir": models["qa"]["model_dir"]}
     if previous and previous.get("translation_model_dir"):

@@ -16,7 +16,7 @@ from kaynak_arama.errors import SourceSearchError
 from kaynak_arama.evidence.contracts import contracts
 from kaynak_arama.evidence.search import E03Search
 from kaynak_arama.evidence.sessions import SearchSessions
-from test_local_multi_source import FixtureQA
+from fakes import FixtureQA
 
 
 class Encoder:

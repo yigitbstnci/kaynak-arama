@@ -1,6 +1,6 @@
 # E03 tabanlı bağlamlı arama — 0.4.0
 
-0.4.0 sürümünü E03’ün 0.3.0 paketi üzerine geliştirdik. [Önceki sürümler ve deneyler](SURUMLER_VE_GECMIS.md) ayrı dallarda duruyor. Bu sürümdeki kontroller uygulamanın işleyişini ve veri bütünlüğünü kapsıyor.
+Bağlamlı arama, tarihli geçerlilik ve en fazla iki aramalı oturum tasarımı bu belgede özetlenir. Önceki deney sürümlerinin geçmişi [`archive/academic-0.4.0`](https://github.com/yigitbstnci/kaynak-arama/tree/archive/academic-0.4.0) etiketindedir.
 
 ## Parçalama ve indeks geçişi
 

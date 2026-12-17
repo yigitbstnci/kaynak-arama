@@ -1,0 +1,27 @@
+Kaynak Arama — Third-Party Model & Dependency Notices
+=====================================================
+
+Kaynak Arama itself is licensed under the MIT License (see LICENSE).
+
+The software does not bundle pretrained model weights in this repository or in
+distributed wheels. On explicit user setup (`kaynak-arama setup --download-models`
+or `kurulum.py`), the following open-weight models are downloaded directly from
+Hugging Face and verified against pinned SHA-256 manifests:
+
+1. intfloat/multilingual-e5-base
+   - Purpose: Multilingual semantic retrieval embeddings (TR/EN)
+   - License: MIT License
+   - Source: https://huggingface.co/intfloat/multilingual-e5-base
+   - Manifest: src/kaynak_arama/model_spec.json
+
+2. deepset/xlm-roberta-base-squad2
+   - Purpose: Local extractive answer candidate selection with abstention
+   - License: Creative Commons Attribution 4.0 International (CC-BY-4.0)
+   - Source: https://huggingface.co/deepset/xlm-roberta-base-squad2
+   - Manifest: src/kaynak_arama/evidence/qa_model_spec.json
+
+3. Helsinki-NLP/opus-mt-tr-en (optional, used only when Preserve is enabled)
+   - Purpose: Local Turkish-to-English query translation for bilingual Preserve search
+   - License: Apache License 2.0
+   - Source: https://huggingface.co/Helsinki-NLP/opus-mt-tr-en
+   - Manifest: src/kaynak_arama/evidence/translation.json

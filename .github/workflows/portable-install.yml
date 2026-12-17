@@ -17,7 +17,7 @@ on:
 permissions:
   contents: read
 jobs:
-  installed-e03:
+  installed-product:
     strategy:
       fail-fast: false
       max-parallel: 2
@@ -40,7 +40,7 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: .kaynak-arama/models
-          key: e03-e5-d128750-qa-a5fab990-tr-en-19c6542-v2
+          key: kaynak-arama-e5-d128750-qa-a5fab990-tr-en-19c6542-v3
       - name: Run the documented installer
         run: |
           if ($IsWindows -and '${{ matrix.python }}' -eq '3.13') {
@@ -49,10 +49,10 @@ jobs:
             python -B kurulum.py --demo --yes --preserve
           }
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-      - name: Check installed package, tests and real E03 CLI/MCP
+      - name: Check installed package, tests and real CLI/MCP
         run: |
           $ErrorActionPreference = 'Stop'
-          $InstalledPython = if ($IsWindows) { './.venv-e03/Scripts/python.exe' } else { './.venv-e03/bin/python' }
+          $InstalledPython = if ($IsWindows) { './.venv/Scripts/python.exe' } else { './.venv/bin/python' }
           & $InstalledPython -B -m pip check
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $env:PYTHONPATH = "$PWD/src$([IO.Path]::PathSeparator)$PWD$([IO.Path]::PathSeparator)$PWD/tests"
@@ -67,7 +67,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with:
-          name: e03-installation-${{ matrix.os }}-py${{ matrix.python }}
+          name: kaynak-arama-installation-${{ matrix.os }}-py${{ matrix.python }}
           path: |
             .kaynak-arama/kurulum.log
             .kaynak-arama/validation/

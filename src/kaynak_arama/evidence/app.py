@@ -1,4 +1,4 @@
-"""Portable E03 user commands and project-scoped agent setup."""
+"""Kaynak Arama user commands and project-scoped agent setup."""
 from __future__ import annotations
 
 import argparse
@@ -39,13 +39,19 @@ def codex_config(path):
     return _integrations.codex_config(path, agent_config_fn=agent_config)
 
 
+def connect_config(client, path, *, project=None, platform_name=None):
+    return _integrations.connect_config(
+        client, path, project=project, executable=sys.executable, platform_name=platform_name
+    )
+
+
 def install_skill(project, path, *, replace=False):
     return _integrations.install_skill(project, path, replace=replace, executable=sys.executable)
 
 
 def _build_parser():
     parser = argparse.ArgumentParser(description="Kaynak Arama: kurulum, kontrol, arama ve ajan bağlantısı.")
-    parser.add_argument("--config", help="Yerel config.json; varsayılan .kaynak-arama/config.json.")
+    parser.add_argument("--config", help="Yapılandırma dosyası; varsayılan ~/.kaynak-arama/config.json.")
     parser.add_argument("--json", action="store_true", help="Makine tarafından okunabilir JSON çıktı.")
     parser.add_argument("--diagnostics", action="store_true", help="Aşama sürelerini stderr'e yaz.")
     commands = parser.add_subparsers(dest="command", required=True)
@@ -62,7 +68,7 @@ def _build_parser():
     check.add_argument("--check-staleness", action="store_true", help="Arşivde indekslenmemiş değişiklik olup olmadığını modelsiz kontrol et.")
     commands.add_parser("index", help="Seçili arşivin indeksini oluştur.")
     commands.add_parser("update", help="Seçili arşivin değişikliklerini indekse işle.")
-    search = commands.add_parser("search", help="Birden fazla kaynağı ve E03 en iyi cevap adayını getir.")
+    search = commands.add_parser("search", help="Birden fazla kaynağı ve en iyi yanıt adayını getir.")
     search.add_argument("query")
     search.add_argument("--as-of", help="Geçerlilik değerlendirmesi için YYYY-MM-DD; varsayılan bugün.")
     preserve = commands.add_parser("preserve-search", help="Özgün ret kararını koruyan çift dilli arama.")
@@ -97,6 +103,9 @@ def _build_parser():
                          help="Son model çağrısından sonra yüklü modelleri boşaltma süresi (0 kapatır).")
     connection = commands.add_parser("agent-config", help="Host'a eklenebilecek hazır MCP yapılandırmasını yaz.")
     connection.add_argument("--format", choices=["json", "codex"], default="json")
+    connect = commands.add_parser("connect", help="Seçilen MCP istemcisi için salt okunur bağlantı yolu ve yapılandırma bloğunu göster.")
+    connect.add_argument("client", choices=list(_integrations.CONNECT_CLIENTS))
+    connect.add_argument("--project", help="Proje içi yapılandırma yolu üret (cursor, codex, vscode).")
     skill = commands.add_parser("install-skill", help="Kullanım skill'ini seçilen projeye kur.")
     skill.add_argument("--project", required=True)
     skill.add_argument("--replace", action="store_true")
@@ -126,6 +135,8 @@ def main(argv=None):
                 print(codex_config(path), end="")
                 return 0
             body = agent_config(path)
+        elif args.command == "connect":
+            body = connect_config(args.client, path, project=args.project)
         elif args.command == "install-skill":
             load_config(path)
             body = install_skill(args.project, path, replace=args.replace)

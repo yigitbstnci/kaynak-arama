@@ -1,20 +1,32 @@
-# Bir dil modelinden arama yapmak
+# Bir dil modelinden arama yapmak (MCP)
 
-Terminalden arama yapmak için [normal kurulum](README.md) yeterli. Model Context Protocol (MCP) destekleyen bir uygulama kullanıyorsanız aynı arşivi sohbet içinden de arayabilirsiniz.
+Terminalden arama yapmak için [normal kurulum](README.md) yeterli. Model Context Protocol (MCP) destekleyen bir uygulama (Claude Desktop, Cursor, Codex, VS Code vb.) kullanıyorsanız aynı arşivi sohbet içinden de arayabilirsiniz.
 
 ## Bağlantıyı kurma
 
+Önce kurulumun hazır olduğunu doğrulayın, ardından kullandığınız istemci için salt okunur bağlantı komutunu çalıştırın:
+
 ```sh
-python3 calistir.py --json doctor
-python3 calistir.py --json agent-config
+kaynak-arama --json doctor
+kaynak-arama connect claude-desktop
 ```
 
-Windows’ta `python3` yerine `py -3.13` veya `py -3.12` yazın. İlk komut `ready` döndürdüğünde ikinci komutun ürettiği `mcpServers` kaydını uygulamanızın MCP ayarlarına ekleyin. Kayıtta Python ve yapılandırma dosyasının bu bilgisayardaki yolları bulunur. Kurulumu taşırsanız bağlantıyı yeniden oluşturun.
-
-Codex kullanıyorsanız `python3 calistir.py agent-config --format codex` komutu proje ayarlarına eklenebilecek TOML metnini gösterir. İsterseniz kullanım yönergesini de çalışacağınız projeye kopyalayabilirsiniz.
+Desteklenen istemciler: `claude-desktop`, `cursor`, `codex`, `vscode`. Proje düzeyinde yapılandırma için `cursor`, `codex` ve `vscode` ile `--project "/tam/yol/proje"` verebilirsiniz:
 
 ```sh
-python3 calistir.py install-skill --project "/tam/yol/proje"
+kaynak-arama connect cursor --project "/tam/yol/proje"
+kaynak-arama connect codex --project "/tam/yol/proje"
+kaynak-arama connect vscode --project "/tam/yol/proje"
+```
+
+`connect` komutu **harici hiçbir dosyaya yazmaz**; işletim sisteminize göre hedef dosya yolunu ve kopyala-yapıştır JSON/TOML bloğunu gösterir. Makine-okunur çıktı için `--json`, ham genel JSON için `kaynak-arama --json agent-config` kullanabilirsiniz.
+
+*(Taşınabilir kurulumda `kaynak-arama` yerine `python3 calistir.py` veya Windows'ta `py -3.13 calistir.py` yazın.)*
+
+İsterseniz kullanım yönergesini (agent skill) de çalışacağınız projeye kopyalayabilirsiniz:
+
+```sh
+kaynak-arama install-skill --project "/tam/yol/proje"
 ```
 
 Bu komut [kullanım yönergesini](src/kaynak_arama/agent_skill/SKILL.md) yalnızca seçilen projeye kurar. Mevcut bir yönergeyi değiştirmek istiyorsanız önce farkları inceleyin, ardından komuta `--replace` ekleyin.
@@ -23,13 +35,17 @@ Arama modelleri yerel çalışır. Bağladığınız uygulama, araçlardan döne
 
 ## İlk deneme
 
-Örnek arşiv seçiliyken uygulamanıza şu soruyu yöneltin.
+Demo arşivi seçiliyken uygulamanıza şu soruyu yöneltin:
 
-> Chivas USA hangi sezonun ardından uzaklaştırıldı? Kaynak Arama ile bulduğun cümleyi ve dosyanın yolunu göster.
+> Atlas projesi 2025'te hangi veritabanını seçti? Kaynak Arama ile bulduğun cümleyi ve dosyanın yolunu göster.
 
-Uygulama `start_search` ile bir oturum açar. İlk sonuç soruyu yanıtlıyorsa `finish_search` ile gerekçesini kaydeder. Bu örnekte kaynakta “2014 MLS sezonunun ardından” ifadesi geçer.
+Uygulama `start_search` ile bir oturum açar. İlk sonuç soruyu yanıtlıyorsa `finish_search` ile gerekçesini kaydeder.
 
-İkinci denemede “Los Angeles’a ikinci MLS takımının dönmesi hangi yıla planlanmıştı ve takımın adı neydi?” diye sorun. İlk kaynak yıl bilgisini veriyor, takımın adını vermiyor. Uygulama gerekirse `read_source` ile kaynağı açıp alıntıdaki “Los Angeles” ifadesiyle eksik olan takım adını birleştirir. `continue_search` yalnızca bu kısa sorguyu arar. Aynı kaynaklar tekrar gelirse oturum durur. Dil modeli son yanıtta hangi kısmın eksik kaldığını açıklar.
+İki adımlı bir deneme için şu soruyu sorun:
+
+> Atlas projesini yürüten araştırma grubu hangi yılda kuruldu?
+
+İlk kaynak (`proje-atlas-ozet.md`) grubun adının **Poyraz** olduğunu gösterir ancak kuruluş yılını vermez. Uygulama `continue_search` ile doğrulanan `"Poyraz"` alıntısını kullanarak ikinci aramayı yapar ve `poyraz-grubu-notu.md` içinden 2021 bilgisini bulur.
 
 ## Hangi çağrı ne yapar?
 
@@ -37,7 +53,7 @@ Uygulama `start_search` ile bir oturum açar. İlk sonuç soruyu yanıtlıyorsa 
 |---|---|---|
 | `preserve_search` | `preserve-search` | [Preserve](docs/PRESERVE.md) ile özgün ret kararını korur. Türkçe sorguda en fazla iki arama kullanır. |
 | `search_sources` | `search` | Tek sorguyla dosyaları ve kısa yanıt adayını getirir. |
-| `read_source` | `read-source` | Kimliği verilen kaynağın güncel metnini okur. |
+| `read_source` | `read-source` | Kimliği verilen kaynağın güncel metnini modelsiz okur. |
 | `start_search` | `start-search` | Birinci aramayı yapar ve oturum kimliği verir. |
 | `continue_search` | `continue-search` | Alıntıyı ve dosya sürümünü doğrulayıp ikinci aramayı yapar. |
 | `finish_search` | `finish-search` | Dil modelinin değerlendirmesini ve gerekçesini kaydeder. |
@@ -46,6 +62,6 @@ Uygulama `start_search` ile bir oturum açar. İlk sonuç soruyu yanıtlıyorsa 
 
 Bir oturumda en fazla iki arama yapılır. Tek başına `search` komutu ikinci aramayı başlatmaz. Her sorgunun ayrı bir `best_answer` değeri vardır. Dil modelinin son değerlendirmesi `trace.assessment` içinde yer alır.
 
-Sorgular ve kaynak alıntıları yerel `.kaynak-arama/search-sessions/sessions.sqlite3` dosyasında kalır. İlk çağrı zaman aşımına uğrarsa yeni bir oturum açmadan önce `search-sessions` ile durumunu kontrol edin. Bir deneme hata verirse de arama sayısına dahildir.
+Sorgular ve kaynak alıntıları yapılandırma klasörünün yanındaki `search-sessions/sessions.sqlite3` dosyasında kalır. İlk çağrı zaman aşımına uğrarsa yeni bir oturum açmadan önce `search-sessions` ile durumunu kontrol edin.
 
-[JSON şemaları](schemas/e03/tools.json) · [Dosyalar ve tarihler](docs/KULLANIM.md)
+[JSON şemaları](schemas/e03/tools.json) · [Dosyalar ve tarihler](docs/KULLANIM.md) · [MCP teknik ayrıntıları](docs/MCP.md)

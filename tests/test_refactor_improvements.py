@@ -21,7 +21,7 @@ from kaynak_arama.evidence.contracts import contracts
 from kaynak_arama.evidence.mcp import get_server
 from kaynak_arama.evidence.preserve import PreserveSearch, detect_query_language
 from kaynak_arama.evidence.search import E03Search
-from test_local_multi_source import FixtureEncoder, FixtureQA
+from fakes import FixtureEncoder, FixtureQA
 
 
 class RuntimeThreadTests(unittest.TestCase):

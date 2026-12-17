@@ -7,6 +7,15 @@ import json
 def emit(body, as_json):
     if as_json:
         print(json.dumps(body, ensure_ascii=False, allow_nan=False))
+    elif body.get("schema_version") == "connect-1":
+        print(f"İstemci: {body['client']} ({body['scope']})")
+        print(f"Hedef dosya: {body['target_path']}")
+        print("Not: Hiçbir harici dosya değiştirilmedi (salt okunur çıktı).")
+        print("\nAşağıdaki yapılandırmayı hedef dosyaya ekleyin:\n")
+        print(body["snippet"].rstrip("\n"))
+        print("\nAdımlar:")
+        for index, step in enumerate(body["steps"], start=1):
+            print(f"{index}. {step}")
     elif body.get("schema_version") == "preserve-1":
         best = body["best_answer"]
         print("Preserve yanıt adayı: " + (best["text"] if best else "Getirilen kaynaklardan yanıt seçilemedi."))

@@ -4,34 +4,60 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kaynak-arama"
-version = "0.4.0"
-description = "Yerel Türkçe/İngilizce arşivler için modüler kaynak dosyası arama aracı"
+version = "1.0.0"
+description = "Local semantic source search for Turkish and English Markdown/text archives (CLI & MCP)"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{name = "Yiğit Bostancı"}]
 requires-python = ">=3.12,<3.14"
+keywords = [
+  "semantic-search",
+  "mcp",
+  "turkish",
+  "bilingual",
+  "local-first",
+  "markdown",
+  "e5",
+]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Intended Audience :: End Users/Desktop",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Topic :: Text Processing :: Indexing",
+]
 dependencies = [
-  "mcp==2.3.0",
-  "jsonschema==4.23.0",
-  "PyYAML==6.0.4",
-  "numpy==2.5.5",
-  "torch==2.15.0",
-  "transformers==5.25.1",
-  "tokenizers==0.23.3",
-  "safetensors==0.8.0",
-  "huggingface-hub==2.5.0",
-  "sentencepiece==0.2.3",
-  "protobuf==7.37.0",
+  "mcp>=2.3.0,<3",
+  "jsonschema>=4.23.0,<5",
+  "PyYAML>=6.0,<7",
+  "numpy>=2.0,<3",
+  "torch>=2.5,<3",
+  "transformers>=5.0,<6",
+  "tokenizers>=0.21,<1",
+  "safetensors>=0.4,<1",
+  "huggingface-hub>=2.0,<3",
+  "sentencepiece>=0.2,<1",
+  "protobuf>=5.0,<8",
 ]
 
+[project.urls]
+Homepage = "https://github.com/yigitbstnci/kaynak-arama"
+Repository = "https://github.com/yigitbstnci/kaynak-arama"
+Issues = "https://github.com/yigitbstnci/kaynak-arama/issues"
+Documentation = "https://github.com/yigitbstnci/kaynak-arama/tree/main/docs"
+
 [project.optional-dependencies]
-dev = ["jsonschema==4.23.0"]
-e03 = []
+dev = ["jsonschema>=4.23.0,<5"]
 preserve = ["sacremoses>=0.1.1"]
 
 [project.scripts]
-kaynak-arama = "kaynak_arama.cli:main"
-kaynak-arama-mcp = "kaynak_arama.mcp_server:main"
-kaynak-arama-e03 = "kaynak_arama.evidence.app:main"
-kaynak-arama-e03-mcp = "kaynak_arama.evidence.mcp:main"
+kaynak-arama = "kaynak_arama.evidence.app:main"
+kaynak-arama-mcp = "kaynak_arama.evidence.mcp:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

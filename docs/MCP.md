@@ -1,27 +1,27 @@
-# Yerel MCP stdio kullanımı — 0.4.0
+# Yerel MCP stdio kullanımı — 1.0.0
 
 Kaynak Arama, Model Context Protocol (MCP) üzerinden yerel stdio sunucusu sunar.
-Güncel **`0.4.0`** sunucusu ([evidence/mcp.py](../src/kaynak_arama/evidence/mcp.py))
+Güncel **`1.0.0`** sunucusu ([evidence/mcp.py](../src/kaynak_arama/evidence/mcp.py))
 sekiz araçla arama, kısa yanıt adayı, geçerlilik tarihi, iki aramalı oturum ve
 Preserve çift dilli aramasını sağlar. Hızlı ajan bağlantısı için
 [AGENT_KURULUM.md](../AGENT_KURULUM.md) rehberini izleyin.
 
-## 1. Sunucuyu başlatma (`0.4.0` — önerilen)
+## 1. Sunucuyu başlatma
 
-Önce [kurulum](KURULUM.md) ile arşivi indeksleyip `doctor` kontrolünü geçin:
+Önce [kurulum](KURULUM.md) ile arşivi indeksleyip `doctor` kontrolünü geçin, ardından kullandığınız istemci için salt okunur `connect` komutunu çalıştırın:
 
 ```sh
-python3 calistir.py --json doctor
-python3 calistir.py --json agent-config
+kaynak-arama --json doctor
+kaynak-arama connect claude-desktop
 ```
 
-`agent-config` komutu host'un MCP ayarlarına doğrudan eklenebilecek yapılandırmayı üretir:
+`agent-config` komutu da genel `mcpServers` JSON bloğunu üretir:
 
 ```json
 {
   "mcpServers": {
     "kaynak-arama": {
-      "command": "/tam/yol/kaynak-arama/.venv-e03/bin/python",
+      "command": "/tam/yol/kaynak-arama/.venv/bin/python",
       "args": [
         "-B", "-m", "kaynak_arama.evidence.app",
         "--config", "/tam/yol/kaynak-arama/.kaynak-arama/config.json",
@@ -32,16 +32,10 @@ python3 calistir.py --json agent-config
 }
 ```
 
-Bağımsız giriş noktası olarak `kaynak-arama-e03-mcp` / `python -m kaynak_arama.evidence.mcp`
-de kullanılabilir:
+Bağımsız giriş noktası olarak `kaynak-arama-mcp` (varsayılan `~/.kaynak-arama/config.json` veya `--config` ile) ya da düşük seviye bayraklarla `python -m kaynak_arama.evidence.mcp` kullanılabilir:
 
 ```sh
-.venv-e03/bin/python -m kaynak_arama.evidence.mcp \
-  --index "/tam/yol/indeks" \
-  --qa-model-dir "/tam/yol/qa-model" \
-  --model-dir "/tam/yol/e5-model" \
-  --translation-model-dir "/tam/yol/tr-en-model" \
-  --idle-timeout-seconds 300
+kaynak-arama-mcp --idle-timeout-seconds 300
 ```
 
 | Başlangıç seçeneği | Davranış |
@@ -55,7 +49,7 @@ de kullanılabilir:
 Tanı mesajları `stderr`'e, MCP JSON-RPC mesajları `stdout`'a yazılır. `stdin`
 kapanınca sunucu temiz şekilde çıkar.
 
-## 2. Sekiz MCP aracı (`0.4.0`)
+## 2. Sekiz MCP aracı
 
 Tüm giriş/çıkış JSON Schema Draft 2020-12 tanımları [schemas/e03/tools.json](../schemas/e03/tools.json)
 içindedir.
@@ -91,23 +85,21 @@ serbest bırakır ve hafif MCP süreci açık kalır; sonraki arama modelleri ye
 ## 4. Çekirdek 2 araçlı MCP sunucusu (`v1.0` sözleşme)
 
 Yalnızca E5 dosya sıralaması (`search_sources`) ve `read_source` gerektiren hafif
-entegrasyonlar için `0.2.0` çekirdek sunucusu (`kaynak-arama-mcp` /
-`python -m kaynak_arama.mcp_server`) ayrı bir işçi süreci ([worker.py](../src/kaynak_arama/worker.py))
+entegrasyonlar için 2 araçlı çekirdek sunucusu (`python -m kaynak_arama.mcp_server`)
+ayrı bir işçi süreci ([worker.py](../src/kaynak_arama/worker.py))
 ve `1.0` şemalarıyla ([schemas/README.md](../schemas/README.md)) korunur:
 
 ```sh
-.venv-e03/bin/python -m kaynak_arama.mcp_server --index "/tam/yol/indeks" --model-dir "/tam/yol/e5-model" --idle-timeout-seconds 300
+.venv/bin/python -m kaynak_arama.mcp_server --index "/tam/yol/indeks" --model-dir "/tam/yol/e5-model" --idle-timeout-seconds 300
 ```
 
 ## 5. SDK, protokol ve doğrulama
 
-Adaptörler resmi Python SDK **`mcp==2.3.0`** (modern `2026-07-28` ve `2025-11-25`
-el sıkışmaları) üzerine kuruludur. MCP testleri:
+Adaptörler resmi Python SDK **`mcp>=2.3.0,<3`** üzerine kuruludur. MCP testleri:
 
 ```sh
-PYTHONPATH=src:.:tests .venv-e03/bin/python -B -m unittest discover -s tests -p "test_*mcp*.py" -v
-PYTHONPATH=src:.:tests .venv-e03/bin/python -B -m unittest discover -s tests -p "test_context_transport.py" -v
+PYTHONPATH=src:.:tests .venv/bin/python -B -m unittest discover -s tests -p "test_*mcp*.py" -v
+PYTHONPATH=src:.:tests .venv/bin/python -B -m unittest discover -s tests -p "test_context_transport.py" -v
 ```
 
-Gerçek kurulu CLI/MCP eşitlik doğrulaması [BAGLAMLI_ARAMA_DOGRULAMA.md](BAGLAMLI_ARAMA_DOGRULAMA.md)
-ve [DOGRULAMA_MCP.md](arsiv/DOGRULAMA_MCP.md) kayıtlarındadır.
+Önceki sürümlere ait gerçek kurulu CLI/MCP doğrulama kayıtları [`archive/academic-0.4.0`](https://github.com/yigitbstnci/kaynak-arama/tree/archive/academic-0.4.0) etiketinde saklanır.

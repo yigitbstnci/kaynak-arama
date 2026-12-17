@@ -43,7 +43,7 @@ Apache 2.0 lisanslıdır. Arama sırasında metinler bilgisayarda kalır.
 
 ```sh
 python3 kurulum.py --demo --yes --preserve
-python3 calistir.py --json preserve-search "Chivas USA hangi sezonun ardından uzaklaştırıldı?" --language tr
+python3 calistir.py --json preserve-search "Atlas uygulaması çevrimdışı erişimde telemetri gönderiyor mu?" --language tr
 ```
 
 Kendi arşivinizi kullanırken ilk komutta `--demo` yerine `--archive "/notlar"`
@@ -66,9 +66,9 @@ Yanıt kaynak dilinde kalır. Model yükleme hatası ret sayılmaz.
 
 **Örnek.** 480 dosyalık deney arşivinde “1964 yılında hangi kale inşa edildi?”
 sorusuna özgün arama “St. Johns Nehri”, Preserve “Fort Caroline” yanıtını
-seçti. [Paragrafın](../fixtures/xquad/corpus/en/xquad-paragraph-50fe07444291e7ac7463-en.md)
-son cümlesine göre 1964’te kalenin bir kopyası inşa edildi. Dört dosyalık
-demoda bu paragraf yok.
+seçti. [Paragrafın](https://github.com/yigitbstnci/kaynak-arama/blob/archive/academic-0.4.0/fixtures/xquad/corpus/en/xquad-paragraph-50fe07444291e7ac7463-en.md)
+son cümlesine göre 1964’te kalenin bir kopyası inşa edildi. Paket içi mini
+demoda bu paragraf yoktur.
 
 ## Neyi optimize ettik?
 

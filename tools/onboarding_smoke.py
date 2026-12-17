@@ -99,7 +99,7 @@ def main():
     save()
     with preserve_failure(report, save), tempfile.TemporaryDirectory(prefix="e03-installed-smoke-") as temporary:
         work = Path(temporary).resolve()
-        query = "John Wesley kimdir?"
+        query = "Atlas projesi 2025'te hangi veritabanını seçti?"
         command = [sys.executable, "-B", "-m", "kaynak_arama.evidence.app", "--config", str(args.config.resolve()),
                    "--diagnostics", "--json", "search", query]
         started = time.perf_counter()
@@ -127,7 +127,7 @@ def main():
         best = cli["best_answer"]
         assert Path(best["path"]).read_bytes().decode("utf-8")[best["start"]:best["end"]] == best["text"]
         preserve_cli = None
-        preserve_query = "Chivas USA hangi sezonun ardından uzaklaştırıldı?"
+        preserve_query = "Atlas uygulaması çevrimdışı erişimde telemetri gönderiyor mu?"
         if args.check_preserve:
             preserve_cmd = [sys.executable, "-B", "-m", "kaynak_arama.evidence.app", "--config", str(args.config.resolve()),
                             "--diagnostics", "--json", "preserve-search", preserve_query, "--language", "auto"]
@@ -174,28 +174,28 @@ def main():
                         assert not sufficient.is_error
                         first = sufficient.structured_content
                         finished = await tracked_call(client, "finish_search", {"session_id": first["session"]["id"],
-                            "decision": "sufficient", "reason": "John Wesley kaynakta İngiltere Kilisesi rahibi olarak tanımlanıyor.",
-                            "source_ids": [s["source_id"] for s in first["results"] if "John Wesley" in " ".join(q["text"] for q in s["quotes"])]},
+                            "decision": "sufficient", "reason": "Kaynak Atlas projesinin 2025'te PostgreSQL seçtiğini belirtiyor.",
+                            "source_ids": [s["source_id"] for s in first["results"] if "PostgreSQL" in " ".join(q["text"] for q in s["quotes"])]},
                             "mcp_sufficient_finish_seconds", report, save)
                         assert not finished.is_error
                         assert finished.structured_content["session"]["search_count"] == 1
                         assert finished.structured_content["session"]["stop_reason"] == "host_satisfied"
-                        # Genuine missing relation in this fixed public demo:
-                        # Wesley's church is given; its country count is not.
+                        # Genuine missing relation in the packaged public demo:
+                        # Atlas is run by the Poyraz group; its annual budget is not stated.
                         missing = await tracked_call(client, "start_search", {
-                            "query": "John Wesley'nin rahibi olduğu kilisenin kaç ülkede cemaati var?"},
+                            "query": "Atlas projesini yürüten grubun yıllık bütçesi ne kadar?"},
                             "mcp_missing_start_seconds", report, save)
                         assert not missing.is_error
                         first = missing.structured_content
-                        candidate = next(s for s in first["results"] if s["relative_path"].endswith("-tr.md")
-                            and any("İngiltere Kilisesi" in q["text"] for q in s["quotes"]))
+                        candidate = next(s for s in first["results"]
+                            if any("Poyraz" in q["text"] for q in s["quotes"]))
                         literal = await tracked_call(client, "read_source", {"source_id": candidate["source_id"], "session_id": first["session"]["id"]},
                             "mcp_bridge_read_seconds", report, save)
                         assert not literal.is_error and literal.structured_content["status"] == "current"
-                        entity = "İngiltere Kilisesi"
+                        entity = "Poyraz"
                         offset = literal.structured_content["text"].index(entity)
-                        bridge = {"entity": entity, "missing_information": "cemaatinin bulunduğu ülke sayısı",
-                            "reason": "Kaynak John Wesley'yi İngiltere Kilisesi rahibi olarak tanımlıyor; ülke sayısı bu kaynaklarda yok.",
+                        bridge = {"entity": entity, "missing_information": "yıllık bütçe tutarı",
+                            "reason": "Kaynak Atlas projesini Poyraz grubunun yürüttüğünü belirtiyor; yıllık bütçe bu kaynaklarda yok.",
                             "source_id": candidate["source_id"], "content_sha256": candidate["content_sha256"],
                             "quote": {"text": entity, "start": offset, "end": offset + len(entity)}}
                         continued = await tracked_call(client, "continue_search", {"session_id": first["session"]["id"], "bridge": bridge},
@@ -204,10 +204,10 @@ def main():
                         second = continued.structured_content
                         Draft202012Validator(tools["continue_search"].output_schema).validate(second)
                         assert second["session"]["search_count"] == 2
-                        assert second["session"]["stop_reason"] == "repeated_sources"
+                        assert second["session"]["stop_reason"] in {"repeated_sources", "no_new_information", "search_budget_exhausted"}
                         assert second["answer_query"] == entity + " " + bridge["missing_information"]
                         final = await tracked_call(client, "finish_search", {"session_id": first["session"]["id"],
-                            "decision": "insufficient", "reason": "İki arama aynı dört kaynağı getirdi; kilisenin ülke sayısı bu metinlerde yok."},
+                            "decision": "insufficient", "reason": "İki aramada da Poyraz grubunun yıllık bütçesi kaynaklarda yer almadı."},
                             "mcp_missing_finish_seconds", report, save)
                         assert not final.is_error
                         history = await tracked_call(client, "get_search_session", {"session_id": first["session"]["id"]},

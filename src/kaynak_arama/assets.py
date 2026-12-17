@@ -16,6 +16,7 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 import re
 import sys
 import tempfile
+import time
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 
@@ -125,6 +126,25 @@ def _matches(path: Path, entry: dict) -> bool:
     return _sha256(path) == entry["sha256"]
 
 
+def _format_progress(name: str, downloaded: int, expected: int | None) -> str:
+    mb = downloaded / (1024 * 1024)
+    if expected and expected > 0:
+        total_mb = expected / (1024 * 1024)
+        percent = min(100, int(downloaded * 100 / expected))
+        return f"[indir] {name}: {mb:.1f}/{total_mb:.1f} MB (%{percent})"
+    return f"[indir] {name}: {mb:.1f} MB"
+
+
+def _emit_progress(message: str, *, final: bool = False) -> None:
+    is_tty = bool(getattr(sys.stderr, "isatty", lambda: False)())
+    if is_tty and not final:
+        sys.stderr.write("\r" + message)
+    else:
+        prefix = "\r" if is_tty else ""
+        sys.stderr.write(prefix + message + "\n")
+    sys.stderr.flush()
+
+
 def _download(spec: dict, entry: dict, destination: Path, *, opener=None, timeout: int = 180) -> int:
     name = entry["repository_path"]
     url = (f"https://huggingface.co/{spec['repo']}/resolve/{spec['revision']}/"
@@ -141,13 +161,26 @@ def _download(spec: dict, entry: dict, destination: Path, *, opener=None, timeou
                                              delete=False) as output:
                 temporary = Path(output.name)
                 total = 0
+                last_percent = -5
+                last_report = time.monotonic()
                 for block in iter(lambda: source.read(1024 * 1024), b""):
                     total += len(block)
                     if expected is not None and total > expected:
                         raise PreparationError(f"İndirilen dosya beklenen boyutu aştı: {name}")
                     output.write(block)
+                    now = time.monotonic()
+                    if expected and expected > 0:
+                        percent = int(total * 100 / expected)
+                        if percent - last_percent >= 5 or now - last_report >= 0.5:
+                            _emit_progress(_format_progress(name, total, expected))
+                            last_percent = percent
+                            last_report = now
+                    elif now - last_report >= 0.5:
+                        _emit_progress(_format_progress(name, total, expected))
+                        last_report = now
                 output.flush()
                 os.fsync(output.fileno())
+                _emit_progress(_format_progress(name, total, expected), final=True)
         if not _matches(temporary, entry):
             raise PreparationError(f"İndirilen dosyanın boyutu/SHA256 değeri uyuşmuyor: {name}")
         os.replace(temporary, destination)

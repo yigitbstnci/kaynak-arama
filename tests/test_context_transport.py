@@ -19,12 +19,12 @@ from kaynak_arama.errors import SourceSearchError
 from kaynak_arama.evidence import app
 from kaynak_arama.evidence.search import E03Search
 from kaynak_arama.evidence.contracts import contracts
-from test_local_multi_source import FixtureEncoder, FixtureQA
+from fakes import FixtureEncoder, FixtureQA
 
 ROOT = Path(__file__).resolve().parents[1]
 SERVER = """
 import anyio, sys
-from test_local_multi_source import FixtureEncoder, FixtureQA
+from fakes import FixtureEncoder, FixtureQA
 from kaynak_arama.evidence.search import E03Search
 from kaynak_arama.evidence.mcp import serve
 anyio.run(serve, E03Search(sys.argv[1], 'missing', encoder=FixtureEncoder(), scorer=FixtureQA()), sys.argv[2])
@@ -64,7 +64,8 @@ class ContextTransportTests(unittest.TestCase):
             with (self.base / "stderr.log").open("w", encoding="utf-8") as stderr:
                 async with stdio_client(params, errlog=stderr) as (read, write):
                     async with ClientSession(read, write, read_timeout_seconds=20) as client:
-                        await client.initialize()
+                        init = await client.initialize()
+                        self.assertEqual(init.server_info.name, "kaynak-arama")
                         tools = {t.name: t for t in (await client.list_tools()).tools}
                         self.assertEqual(set(tools), {"preserve_search", "search_sources", "read_source", "start_search", "continue_search", "finish_search", "get_search_session", "list_search_sessions"})
                         self.assertFalse(tools["start_search"].annotations.idempotent_hint)

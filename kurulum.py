@@ -23,18 +23,43 @@ def child_environment():
     return env
 
 
-def install_commands(executable, root, *, wheelhouse=None, system=None):
+def install_commands(executable, root, *, wheelhouse=None, system=None, preserve=False):
     system = sys.platform if system is None else system
     common = [str(executable), "-B", "-m", "pip", "install", "--disable-pip-version-check", "--upgrade"]
     commands = []
     if not wheelhouse and system in {"linux", "win32"}:
-        commands.append([*common, "torch==2.15.0", "--index-url", "https://download.pytorch.org/whl/cpu"])
+        commands.append([*common, "torch>=2.5,<3", "--index-url", "https://download.pytorch.org/whl/cpu"])
     project = list(common)
     if wheelhouse:
         project.extend(["--no-index", "--find-links", str(Path(wheelhouse).expanduser().resolve())])
-    project.append(str(root) + "[e03]")
+    target = str(root) + ("[preserve]" if preserve else "")
+    project.append(target)
     commands.append(project)
     return commands
+
+
+def _run_streaming_progress(command, *, cwd, env, log):
+    process = subprocess.Popen(
+        command,
+        cwd=cwd,
+        env=env,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        bufsize=1,
+    )
+    assert process.stdout is not None
+    for line in process.stdout:
+        log.write(line)
+        log.flush()
+        stripped = line.strip()
+        if stripped.startswith("[indir]") or stripped.startswith("İndiriliyor:"):
+            print(stripped, file=sys.stderr, flush=True)
+    code = process.wait()
+    if code != 0:
+        raise subprocess.CalledProcessError(code, command)
 
 
 def main(argv=None):
@@ -43,10 +68,10 @@ def main(argv=None):
             stream.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description="Kaynak Arama'yı yalnız bu klasöre kur.")
     parser.add_argument("--archive", help="Kendi .md/.txt arşivinizin klasörü.")
-    parser.add_argument("--demo", action="store_true", help="Depodaki dört açık örnek kaynakla başla.")
+    parser.add_argument("--demo", action="store_true", help="Paket içi örnek TR/EN notlarla başla.")
     parser.add_argument("--yes", action="store_true", help="Soruları atla; arşiv verilmezse demo kullan.")
     parser.add_argument("--check", action="store_true", help="Yalnız Python uyumluluğunu kontrol et; kurulum yapma.")
-    parser.add_argument("--venv", help="Varsayılan .venv-e03 yerine ayrı bir kurulum dizini.")
+    parser.add_argument("--venv", help="Varsayılan .venv yerine ayrı bir kurulum dizini.")
     parser.add_argument("--config", help="Varsayılan .kaynak-arama/config.json yerine kurulum dosyası.")
     parser.add_argument("--e5-model-dir", help="Varsa önceden indirilmiş sabit E5 dosyaları.")
     parser.add_argument("--preserve", action="store_true", help="Yerel Türkçe-İngilizce çeviriyi etkinleştir.")
@@ -66,7 +91,7 @@ def main(argv=None):
         return 2
     root = Path(__file__).resolve().parent
     if not (root / "pyproject.toml").is_file():
-        print("Bu dosyayı indirilen kaynak-arama deposunun içinden çalıştırın.", file=sys.stderr)
+        print("Bu dosyayı indirilen kaynak-arama klasörünün içinden çalıştırın.", file=sys.stderr)
         return 2
     if args.demo and args.archive:
         parser.error("--demo ve --archive birlikte kullanılamaz")
@@ -81,7 +106,7 @@ def main(argv=None):
     if archive and not Path(archive).expanduser().is_dir():
         print(f"Arşiv klasörü bulunamadı: {archive}", file=sys.stderr)
         return 2
-    directory = Path(args.venv).expanduser().absolute() if args.venv else root / ".venv-e03"
+    directory = Path(args.venv).expanduser().absolute() if args.venv else root / ".venv"
     config = Path(args.config).expanduser().absolute() if args.config else root / ".kaynak-arama" / "config.json"
     config.parent.mkdir(parents=True, exist_ok=True)
     marker = directory / ".kaynak-arama-installer"
@@ -103,7 +128,7 @@ def main(argv=None):
         with log_path.open("a", encoding="utf-8") as log:
             if not args.skip_install:
                 print("2/3 Python paketleri kuruluyor; ilerleme kurulum.log dosyasına yazılıyor…", flush=True)
-                for command in install_commands(executable, root, wheelhouse=args.wheelhouse):
+                for command in install_commands(executable, root, wheelhouse=args.wheelhouse, preserve=args.preserve):
                     subprocess.run(command, cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
             print("3/3 Modeller hazırlanıyor ve seçili arşiv indeksleniyor…", flush=True)
             command = [str(executable), "-B", "-m", "kaynak_arama.evidence.app", "--config", str(config), "setup"]
@@ -117,14 +142,14 @@ def main(argv=None):
                 command.append("--preserve")
             if args.reconfigure:
                 command.append("--reconfigure")
-            subprocess.run(command, cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
+            _run_streaming_progress(command, cwd=root, env=env, log=log)
             subprocess.run([str(executable), "-B", "-m", "kaynak_arama.evidence.app", "--config", str(config), "doctor"],
                            cwd=root, env=env, stdout=log, stderr=subprocess.STDOUT, check=True)
         installation = {"schema_version": 1, "python": str(executable), "config": str(config)}
         (root / ".kaynak-arama").mkdir(exist_ok=True)
         (root / ".kaynak-arama" / "installation.json").write_text(json.dumps(installation, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print("Hazır. Aramak için: python calistir.py search \"John Wesley kimdir?\"")
-        print("Ajan bağlantısı için: python calistir.py --json agent-config")
+        print('Hazır. Aramak için: python3 calistir.py search "Atlas projesi 2025\'te hangi veritabanını seçti?"')
+        print("Ajan bağlantısı için: python3 calistir.py connect claude-desktop")
         print(f"Kurulum kaydı: {log_path}")
         return 0
     except (OSError, RuntimeError, subprocess.CalledProcessError) as error:

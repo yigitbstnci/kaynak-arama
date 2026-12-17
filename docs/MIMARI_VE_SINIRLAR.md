@@ -48,18 +48,18 @@ flowchart LR
 
 | Modül | Sorumluluk |
 |---|---|
-| [app.py](../src/kaynak_arama/evidence/app.py), [config.py](../src/kaynak_arama/evidence/config.py), [formatting.py](../src/kaynak_arama/evidence/formatting.py), [integrations.py](../src/kaynak_arama/evidence/integrations.py) | `calistir.py` / `kaynak-arama-e03` CLI akışı, `setup`/`doctor`, terminal çıktısı, `agent-config` ve proje içi skill kurulumu. |
+| [app.py](../src/kaynak_arama/evidence/app.py), [config.py](../src/kaynak_arama/evidence/config.py), [formatting.py](../src/kaynak_arama/evidence/formatting.py), [integrations.py](../src/kaynak_arama/evidence/integrations.py) | `kaynak-arama` / `calistir.py` CLI akışı, `setup`/`doctor`, terminal çıktısı, salt okunur `connect`/`agent-config` ve proje içi skill kurulumu. |
 | [search.py](../src/kaynak_arama/evidence/search.py), [qa.py](../src/kaynak_arama/evidence/qa.py) | `E03Search` (E5 sıralama + XLM-R tam metin örtüşen pencere QA yanıt seçimi), alıntı/ofset/hash doğrulaması ve tarihsel geçerlilik işaretlemesi. |
 | [sessions.py](../src/kaynak_arama/evidence/sessions.py) | Host LLM güdümlü en fazla 2 aramalı oturumlar, literal alıntılı `bridge` doğrulaması ve kalıcı `sessions.sqlite3` günlüğü. |
 | [preserve.py](../src/kaynak_arama/evidence/preserve.py), [translation.py](../src/kaynak_arama/evidence/translation.py), [fetch_translation.py](../src/kaynak_arama/evidence/fetch_translation.py) | Özgün ret kararını koruyan çift dilli `preserve-search`, yerel Marian (`Helsinki-NLP/opus-mt-tr-en`) çevirisi ve sıra cezalı aday yeniden sıralaması. |
-| [mcp.py](../src/kaynak_arama/evidence/mcp.py), [contracts.py](../src/kaynak_arama/evidence/contracts.py) | 8 araçlı `0.4.0` stdio MCP sunucusu, boşta model bırakma (`--idle-timeout-seconds`) ve JSON Schema Draft 2020-12 sözleşmeleri. |
+| [mcp.py](../src/kaynak_arama/evidence/mcp.py), [contracts.py](../src/kaynak_arama/evidence/contracts.py) | 8 araçlı stdio MCP sunucusu (`kaynak-arama-mcp`), boşta model bırakma (`--idle-timeout-seconds`) ve JSON Schema Draft 2020-12 sözleşmeleri. |
 
 Parçalar varsayılan olarak **60 sözcük / 12 örtüşme** ile oluşturulur; Markdown
 başlık zinciri arama temsiline eklenir ama alıntı metnine katılmaz. Dosyanın en yüksek
 parça puanı dosya puanıdır; eşit parçada küçük başlangıç ofseti, eşit dosya puanında
 POSIX göreli yolun Unicode sırası seçilir. Kesit en fazla **600 Unicode kod noktasıdır**.
-Çekirdek tasarım gerekçeleri [ADR 001](arsiv/ADR_001_CEKIRDEK.md) ve
-[ADR 002](arsiv/ADR_002_ISCI.md), `0.4.0` bağlam/oturum kuralları
+Çekirdek tasarım gerekçeleri arşivdeki [ADR 001](https://github.com/yigitbstnci/kaynak-arama/blob/archive/academic-0.4.0/docs/arsiv/ADR_001_CEKIRDEK.md) ve
+[ADR 002](https://github.com/yigitbstnci/kaynak-arama/blob/archive/academic-0.4.0/docs/arsiv/ADR_002_ISCI.md), bağlam/oturum kuralları
 [BAGLAMLI_ARAMA.md](BAGLAMLI_ARAMA.md), Preserve tasarımı [PRESERVE.md](PRESERVE.md)
 içindedir.
 
@@ -114,37 +114,25 @@ dosya yollarının hangi sağlayıcıya gönderileceği seçilen host'a bağlıd
 
 ## Skor, kalite ve platform kapsamı
 
-- **E5 dosya sıralaması ([KALITE_SONUCLARI.md](arsiv/KALITE_SONUCLARI.md)):** 480 karışık
+- **E5 dosya sıralaması ([arşiv kalite sonuçları](https://github.com/yigitbstnci/kaynak-arama/blob/archive/academic-0.4.0/docs/arsiv/KALITE_SONUCLARI.md)):** 480 karışık
   XQuAD dosyasında 60 final sorusunun **60/60'ında (%100)** bilinen kaynak ilk 5'te
   bulundu (hedef ≥54/60); 240/235 kaynaklı 4 yönlü tarihsel panelde **120/120 (%100)**.
   Yeni indekste `weak_threshold=None` (`match_status: uncalibrated`) varsayılandır;
   puanlar doğruluk olasılığı değildir ve düşük puanlı adaylar gizlenmez.
 - **XLM-R kısa yanıt ve Preserve ([PROJE.md](PROJE.md), [PRESERVE.md](PRESERVE.md)):**
-  Aynı 60 final sorusunda standart E03 birebir eşleşme **38/60 (%63,3)** (ek anlam
+  Aynı 60 final sorusunda standart birebir eşleşme **38/60 (%63,3)** (ek anlam
   incelemesi **48/60**), Preserve **39/60 (%65,0)**; ek 60 Türkçe soruda Preserve
   birebir eşleşmeyi **14 → 20/60**'a taşıdı. Tüm XQuAD verisi önceden görülmüştür;
   kişisel arşiv başarısına doğrudan genellenmez.
-- **Platform ve maliyet:** `0.2.0` E5 çekirdek maliyeti
-  [MALIYET_SONUCLARI.md](arsiv/MALIYET_SONUCLARI.md) içinde; `0.4.0` kurulum/işlev
-  doğrulaması Mac ARM64 ile Ubuntu/Windows Python 3.12 ve 3.13 CI matrisinde
-  ([BAGLAMLI_ARAMA_DOGRULAMA.md](BAGLAMLI_ARAMA_DOGRULAMA.md)) kayıtlıdır.
-  `0.4.0` sonrası sıcak arama süresi optimizasyonu [ARAMA_OPTIMIZASYONU.md](ARAMA_OPTIMIZASYONU.md)
-  raporundadır.
+- **Platform ve maliyet:** Tarihsel maliyet, platform ve optimizasyon raporları
+  [`archive/academic-0.4.0`](https://github.com/yigitbstnci/kaynak-arama/tree/archive/academic-0.4.0)
+  etiketinde saklanır.
 
 ## Köken, lisans ve atıf
 
-- **E5 arama modeli:** [model_spec.json](../src/kaynak_arama/model_spec.json) ve
-  [provenance/e5-base.json](../provenance/e5-base.json) (`intfloat/multilingual-e5-base`, MIT).
-- **QA modeli:** [qa_model_spec.json](../src/kaynak_arama/evidence/qa_model_spec.json)
-  (`deepset/xlm-roberta-base-squad2`, CC BY 4.0).
-- **Çeviri modeli:** [translation.json](../src/kaynak_arama/evidence/translation.json)
-  (`Helsinki-NLP/opus-mt-tr-en`, Apache 2.0).
-- **Veri:** [XQuAD kökeni](../fixtures/xquad/provenance.json),
-  [atıf/dönüşüm notu](../fixtures/xquad/corpus_license.txt),
-  [upstream LICENSE](../fixtures/xquad/raw/xquad/LICENSE) ve
-  [CC BY-SA 4.0 metni](../fixtures/xquad/raw/xquad/CC-BY-SA4.0.txt).
-- **Kod:** [TEKNIK_DEVIR.md](arsiv/TEKNIK_DEVIR.md) ve
-  [provenance/import-manifest.json](../provenance/import-manifest.json). Veri lisansı
-  kod lisansı olarak uygulanmaz. `experiments/decision_model/` altındaki dosyalar
-  dondurulmuş tarihsel deney kanıtı olarak korunur; aktif ürün kodu `src/kaynak_arama/`
-  altındadır.
+- **Ürün kodu:** [MIT Lisansı](../LICENSE).
+- **E5 arama modeli:** [model_spec.json](../src/kaynak_arama/model_spec.json) (`intfloat/multilingual-e5-base`, MIT).
+- **QA modeli:** [qa_model_spec.json](../src/kaynak_arama/evidence/qa_model_spec.json) (`deepset/xlm-roberta-base-squad2`, CC BY 4.0).
+- **Çeviri modeli:** [translation.json](../src/kaynak_arama/evidence/translation.json) (`Helsinki-NLP/opus-mt-tr-en`, Apache 2.0).
+- **Model atıfları:** [NOTICE](../NOTICE).
+- **Örnek demo notları:** [examples/LICENSE](../src/kaynak_arama/examples/LICENSE) ve [examples/provenance.json](../src/kaynak_arama/examples/provenance.json).

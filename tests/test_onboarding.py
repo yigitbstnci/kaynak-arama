@@ -16,8 +16,7 @@ from kaynak_arama import service
 from kaynak_arama.assets import PreparationError, _load_spec, _manifest_path, prepare_model
 from kaynak_arama.evidence import app
 from kaynak_arama.evidence.search import E03Search
-from experiments.decision_model.multi_source import E03Search as LegacyE03Search
-from test_local_multi_source import FixtureEncoder, FixtureQA
+from fakes import FixtureEncoder, FixtureQA
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -39,17 +38,14 @@ class PortableSetupTests(unittest.TestCase):
                          "e5_model_dir": str(self.base / "e5"), "qa_model_dir": str(self.base / "qa")}
         app.save_config(self.config, self.settings)
 
-    def test_packaged_e03_preserves_existing_output_without_experiment_import(self):
+    def test_packaged_search_returns_expected_contract_without_experiment_import(self):
         packaged = E03Search(self.index, "unused", encoder=self.encoder, scorer=FixtureQA()).search("Tarih?")
-        previous = LegacyE03Search(self.index, "unused", encoder=self.encoder, scorer=FixtureQA()).search("Tarih?")
-        # New contextual/temporal annotations leave the E03 decisions and
-        # literal provenance unchanged. The historical experiment stays intact.
-        for key in ("query", "snapshot_id", "decision", "threshold", "warnings", "evidence_scope", "semantic_evidence_verified"):
-            self.assertEqual(packaged[key], previous[key])
-        self.assertEqual({key: packaged["best_answer"][key] for key in previous["best_answer"]}, previous["best_answer"])
-        self.assertEqual([{key: row[key] for key in old} for row, old in zip(packaged["results"], previous["results"])], previous["results"])
-        self.assertEqual(len(packaged["results"]), len(previous["results"]))
+        self.assertEqual(packaged["status"], "ok")
+        self.assertEqual(packaged["query"], "Tarih?")
+        self.assertEqual(packaged["decision"], "sufficient_evidence")
         self.assertEqual(packaged["best_answer"]["text"], "2010")
+        self.assertEqual(len(packaged["results"]), 2)
+        self.assertFalse(packaged["semantic_evidence_verified"])
 
     def test_model_manifests_are_packaged_with_both_pinned_revisions(self):
         for name, repo in (("e5", "intfloat/multilingual-e5-base"), ("qa", "deepset/xlm-roberta-base-squad2")):
@@ -199,7 +195,10 @@ class PortableSetupTests(unittest.TestCase):
         for system in ("linux", "win32"):
             plan = installer.install_commands("venv-python", ROOT, system=system)
             self.assertEqual(len(plan), 2)
-            self.assertEqual(plan[0][-3:], ["torch==2.15.0", "--index-url", "https://download.pytorch.org/whl/cpu"])
+            self.assertEqual(plan[0][-3:], ["torch>=2.5,<3", "--index-url", "https://download.pytorch.org/whl/cpu"])
+            self.assertEqual(plan[1][-1], str(ROOT))
+            preserve_plan = installer.install_commands("venv-python", ROOT, system=system, preserve=True)
+            self.assertEqual(preserve_plan[1][-1], str(ROOT) + "[preserve]")
             offline = installer.install_commands("venv-python", ROOT, system=system, wheelhouse=self.base)
             self.assertEqual(len(offline), 1)
             self.assertIn("--no-index", offline[0])

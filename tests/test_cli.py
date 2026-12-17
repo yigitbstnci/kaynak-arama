@@ -211,10 +211,8 @@ raise SystemExit(main(["read-source", "--index", "index", "--source-id", "a" * 6
 class OfflineModelPreparationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        path = Path(__file__).resolve().parents[1] / "tools" / "prepare_model.py"
-        spec = importlib.util.spec_from_file_location("prepare_model_test", path)
-        cls.helper = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(cls.helper)
+        from kaynak_arama import assets
+        cls.helper = assets
 
     def fixture(self, root, payload=b"small verification fixture"):
         model = root / "model"
@@ -324,10 +322,9 @@ class OfflineModelPreparationTests(unittest.TestCase):
             self.assertEqual(outside.read_bytes(), b"unchanged")
 
     def test_prepare_helper_import_does_not_import_model_libraries(self):
-        code = ("import runpy, sys; runpy.run_path(sys.argv[1]); "
+        code = ("import sys; import kaynak_arama.assets; "
                 "assert not {'torch','transformers','sentence_transformers'} & set(sys.modules)")
-        path = Path(__file__).resolve().parents[1] / "tools" / "prepare_model.py"
-        subprocess.run([sys.executable, "-c", code, str(path)], check=True, capture_output=True, text=True)
+        subprocess.run([sys.executable, "-c", code], check=True, capture_output=True, text=True)
 
 
 if __name__ == "__main__":

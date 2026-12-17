@@ -1,9 +1,7 @@
 # Ürün ve araç sözleşmesi
 
-**Sürüm:** 1.0 · **Tarih:** 7 Aralık 2026 · **Durum:** Uygulama öncesi sözleşme.
-Bu belge çalışan ürün veya geçmiş test sonucu değildir.
-[Yol haritası](arsiv/YOL_HARITASI.md) ve [kapsam](arsiv/KAPSAM.md) esas alınır.
-Kabul kanıtları [kabul ve teslim matrisinde](arsiv/KABUL_VE_TESLIM.md) tutulur.
+**Sürüm:** 1.0 · **Durum:** Çekirdek arayüz sözleşmesi.
+Tarihsel yol haritası, kapsam ve kabul matrisi kayıtları [`archive/academic-0.4.0`](https://github.com/yigitbstnci/kaynak-arama/tree/archive/academic-0.4.0) etiketinde saklanır.
 
 ## 1. Ortak çekirdek
 
@@ -121,8 +119,8 @@ istemciyle doğrulanır; bu sözleşme bir SDK'nin desteklemediği sürümü des
 normalizasyon, önek sahipliği (`query: ` / `passage: `), parçalama/tarama ayarları,
 kaynak hash'leri ve şema sürümünü taşır. Temsil uyumsuzluğunda açık hata ve
 yeniden indeksleme gerekir; iki vektör uzayı karıştırılmaz. Başlangıç referansı
-CPU/FP32, maskeli mean pooling ve L2 normalizasyondur; kaynak kayıtları
-[teknik devirde](arsiv/TEKNIK_DEVIR.md) bulunur.
+CPU/FP32, maskeli mean pooling ve L2 normalizasyondur; tarihsel aktarım kayıtları
+[`archive/academic-0.4.0`](https://github.com/yigitbstnci/kaynak-arama/tree/archive/academic-0.4.0) etiketinde bulunur.
 
 Güncelleme tamamlanmadan yeni snapshot etkinleşmez. Kesilen/başarısız güncelleme
 önceki geçerli snapshot'ı korur. Bir indeks için aynı anda tek yazar bulunur;

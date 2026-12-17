@@ -1,6 +1,8 @@
 # Türkçe ve İngilizce notlarda kaynak arama
 
-**BİL 4129 Doğal Dil İşlemeye Giriş, Kaynak Arama 0.4.0**
+**Kaynak Arama — Yöntem, Deney Özeti ve Sınırlar**
+
+*(Bu belge, ürünün geliştirme sürecinde yapılan yöntem seçimlerini ve deneysel ölçümleri özetler. Tam değerlendirme verileri, XQuAD örnekleri ve deney kayıtları Git geçmişinde [`archive/academic-0.4.0`](https://github.com/yigitbstnci/kaynak-arama/tree/archive/academic-0.4.0) etiketinde korunmaktadır.)*
 
 Bir kararın neden alındığını hatırlıyorsunuz ama hangi notta yazdığını bilmiyorsunuz. Üstelik notta “çevrimdışı erişim” yerine “offline access” yazıyor olabilir. Projede iki soruyu ayrı ayrı ele aldık. Hangi dosyalar konuyla ilgili? Bu dosyalarda sorulan bilgiyi destekleyen bir ifade var mı?
 
@@ -28,7 +30,7 @@ Deneyler farklı soruları ve farklı kararları ölçtü. Bu sayılarla modelle
 
 ## Örnek bir hata
 
-“Los Angeles’a ikinci MLS takımının dönmesi hangi yıla planlanmıştı ve takımın adı neydi?” sorusunda [kaynak metin](../fixtures/xquad/corpus/tr/xquad-paragraph-00af272d86fb00fb542d-tr.md) 2018 yılını veriyor. İkinci arama için “Los Angeles 2018 ikinci MLS takımının adı” sorgusunu kullandık. Model **Chivas** ifadesini seçti. Metni okuyunca Chivas’ın uzaklaştırılan takım olduğunu gördük. Dönecek takımın adı bu kaynaklarda yazmıyordu.
+“Los Angeles’a ikinci MLS takımının dönmesi hangi yıla planlanmıştı ve takımın adı neydi?” sorusunda [kaynak metin](https://github.com/yigitbstnci/kaynak-arama/blob/archive/academic-0.4.0/fixtures/xquad/corpus/tr/xquad-paragraph-00af272d86fb00fb542d-tr.md) 2018 yılını veriyor. İkinci arama için “Los Angeles 2018 ikinci MLS takımının adı” sorgusunu kullandık. Model **Chivas** ifadesini seçti. Metni okuyunca Chivas’ın uzaklaştırılan takım olduğunu gördük. Dönecek takımın adı bu kaynaklarda yazmıyordu.
 
 Bu örnekte doğru yanıtın sınırı açık. Dönüş 2018 için planlanmıştı. Adını doğrulamak için başka bir kaynak gerekiyor.
 
@@ -44,13 +46,13 @@ Chivas örneğinden yola çıkarak ek bir kontrol denedik. Mevcut sistem, her ad
 | Yanıt metni ve başlangıç konumu birebir eşleşti | **38/60 (%63,3)** | **26/60 (%43,3)** |
 | Model yanıt seçmedi | 3 | 16 |
 
-**Aynı kaynaktan iki farklı yanıt.** İngilizce sorulardan biri Dudley Simpson’ın hangi bölümde orkestra şefi rolünde göründüğünü soruyordu. Mevcut sistem *The Talons of Weng-Chiang* yanıtını verdi. Ek kontrol *Blake’s 7* ifadesini seçti. [Paragrafın ilk cümlesi](../fixtures/xquad/corpus/en/xquad-paragraph-3ac5e69d1a4a2b133d51-en.md) Simpson’ın *Blake’s 7* için müzik yaptığını, son cümlesi ise hangi bölümde şef rolünde göründüğünü anlatıyor.
+**Aynı kaynaktan iki farklı yanıt.** İngilizce sorulardan biri Dudley Simpson’ın hangi bölümde orkestra şefi rolünde göründüğünü soruyordu. Mevcut sistem *The Talons of Weng-Chiang* yanıtını verdi. Ek kontrol *Blake’s 7* ifadesini seçti. [Paragrafın ilk cümlesi](https://github.com/yigitbstnci/kaynak-arama/blob/archive/academic-0.4.0/fixtures/xquad/corpus/en/xquad-paragraph-3ac5e69d1a4a2b133d51-en.md) Simpson’ın *Blake’s 7* için müzik yaptığını, son cümlesi ise hangi bölümde şef rolünde göründüğünü anlatıyor.
 
 Ek kontrol bir soruda birebir eşleşmeyi sağlarken mevcut sistemin eşleştirdiği 13 soruda bunu başaramadı. İlgili makaleleri iki dilde de çıkarıp aynı soruları yeniden sorduğumuzda iki yöntem de birer kez yanıt verdi. Bu nedenle tek soruda mevcut yanıt seçimini koruduk.
 
 İki bilgi isteyen 24 yapay soruda ise tek sorgu 12, ek doğrulama 14 doğru sonuç verdi. Mevcut sisteme iki alt soruyu ayrı ayrı sorduğumuz ek denemede 17 doğru sonuç aldık. Bu küçük grupta en iyi sonucu soruyu ikiye bölerek elde ettik.
 
-[E04 ölçüm yöntemi, soru bazında sonuçlar ve sınırlamalar](../artifacts/verification/README.md)
+[E04 ölçüm yöntemi, soru bazında sonuçlar ve sınırlamalar](https://github.com/yigitbstnci/kaynak-arama/blob/archive/academic-0.4.0/artifacts/verification/README.md)
 
 ## Preserve ile Türkçe sorguları iyileştirme
 
@@ -79,17 +81,17 @@ gösteriyoruz. [Gerekçe, ölçümler ve kullanım](PRESERVE.md).
 
 0.4.0 sürümünde tam depodaki 255 test geçti. macOS’ta ve Windows ile Linux’un Python 3.12 ve 3.13 kurulumlarında gerçek modellerle arama ve dosya okuma denendi. Ayrıca başlıkları değişen parçaların yeniden kodlandığını ve yalnız geçerlilik tarihi değiştiğinde mevcut vektörlerin kullanılabildiğini kontrol ettik. E04 karşılaştırmasını bu sürümün tesliminden sonra, yerel optimizasyonları içeren kodla macOS üzerinde yaptık. Daha önce gördüğümüz 30 sorunun Türkçe ve İngilizce biçimlerini kullandık.
 
-Dağıtım paketindeki [çekirdek testleri](../tests/test_core.py) ile [bağlam ve tarih testleri](../tests/test_context_metadata.py) tam test grubundan seçilen 30 testi içerir. Kurulumdan sonra macOS ve Linux’ta aşağıdaki komutla çalıştırabilirsiniz.
+Dağıtım paketindeki [çekirdek testleri](../tests/test_core.py) ile [bağlam ve tarih testleri](../tests/test_context_metadata.py) dahil tüm ürün testlerini kurulumdan sonra macOS ve Linux’ta aşağıdaki komutla çalıştırabilirsiniz.
 
 ```sh
-.venv-e03/bin/python -B -m unittest discover -s tests
+PYTHONPATH=src:.:tests .venv/bin/python -B -m unittest discover -s tests
 ```
 
-Windows’ta aynı komutun başında `.venv-e03\Scripts\python.exe` kullanılır.
+Windows’ta aynı komutun başında `.venv\Scripts\python.exe` kullanılır.
 
 ## Ek değerlendirmeler ve teknik kararlar
 
-Aşağıdaki özetlerin tam tabloları, sınırlılıkları ve yeniden üretim komutları [ek değerlendirme raporunda](EK_DEGERLENDIRME.md) yer alır.
+Aşağıdaki özetlerin tam tabloları, sınırlılıkları ve yeniden üretim komutları arşivdeki [ek değerlendirme raporunda](https://github.com/yigitbstnci/kaynak-arama/blob/archive/academic-0.4.0/docs/EK_DEGERLENDIRME.md) yer alır.
 
 ### Dil yönlerine göre sonuçlar
 
@@ -111,7 +113,7 @@ Genel Hit@5 büyük ölçüde korundu (`1.0000 → 0.9833`), ancak karışık ar
 
 ### Eşleşme yok davranışı
 
-Başlangıç proje tanımında (`PROJE_TANIMI.md`), ilgili kaynak bulunmadığında sistemin açıkça eşleşme olmadığını bildirmesi hedeflenmişti. Deneylerde tek bir benzerlik eşiğinin doğru kaynakları da elediği görüldü (E01 ve çapraz dil puan düşüşü). Bu nedenle [yol haritasında](arsiv/YOL_HARITASI.md) düşük puanlı adayların gizlenmemesi kararlaştırıldı: ürün en fazla beş adayı `candidate` veya `weak` etiketiyle döndürür; nihai karar okuyucuya veya bağlamı kullanan dil modeline bırakılır.
+Başlangıç proje tanımında (`PROJE_TANIMI.md`), ilgili kaynak bulunmadığında sistemin açıkça eşleşme olmadığını bildirmesi hedeflenmişti. Deneylerde tek bir benzerlik eşiğinin doğru kaynakları da elediği görüldü (E01 ve çapraz dil puan düşüşü). Bu nedenle [yol haritasında](https://github.com/yigitbstnci/kaynak-arama/blob/archive/academic-0.4.0/docs/arsiv/YOL_HARITASI.md) düşük puanlı adayların gizlenmemesi kararlaştırıldı: ürün en fazla beş adayı `candidate` veya `weak` etiketiyle döndürür; nihai karar okuyucuya veya bağlamı kullanan dil modeline bırakılır.
 
 ### Neden BM25+RRF eklemedik?
 
@@ -119,7 +121,7 @@ Başlangıç proje tanımında (`PROJE_TANIMI.md`), ilgili kaynak bulunmadığı
 
 ### Sonraki adım: model seçenekleri
 
-Çapraz dil ilk sıra başarısını artırmak için daha büyük iki model daha önce aynı 120 sorguluk final bölümünde ölçülmüştü ([nihai model tablosu](arsiv/NIHAI_MODEL_TABLOSU.md)):
+Çapraz dil ilk sıra başarısını artırmak için daha büyük iki model daha önce aynı 120 sorguluk final bölümünde ölçülmüştü ([nihai model tablosu](https://github.com/yigitbstnci/kaynak-arama/blob/archive/academic-0.4.0/docs/arsiv/NIHAI_MODEL_TABLOSU.md)):
 
 - **BGE-M3 (`a-bge-m3.json`):** Genel Hit@1 **113/120 (0.9417)** (`en-en` `0.9667`, `en-tr` `0.9333`, `tr-en` `0.8667`, `tr-tr` `1.0000`); p95 **56,88 ms**, tepe RAM **2.582 MiB**, doğru kabul 107/120, yanlış kabul 9/120.
 - **E5-large (`a-e5-large.json`):** Genel Hit@1 **118/120 (0.9833)** (`en-en` `1.0000`, `en-tr` `0.9667`, `tr-en` `0.9667`, `tr-tr` `1.0000`); p95 **60,38 ms**, tepe RAM **2.642 MiB**, doğru kabul 92/120, yanlış kabul 13/120.
@@ -134,5 +136,5 @@ Mevcut varsayılan **E5-base** daha düşük bellek (**1.706 MiB**) ve gecikmeyl
 
 - Arama modeli [intfloat/multilingual-e5-base](https://huggingface.co/intfloat/multilingual-e5-base) (MIT). Kullanılan sürüm ve dosya özetleri [model kaydında](../src/kaynak_arama/model_spec.json).
 - Soru yanıtlama modeli [deepset/xlm-roberta-base-squad2](https://huggingface.co/deepset/xlm-roberta-base-squad2) (CC BY 4.0). [Model kaydı](../src/kaynak_arama/evidence/qa_model_spec.json).
-- Örnek paragraflar Mikel Artetxe, Sebastian Ruder ve Dani Yogatama’nın [XQuAD](https://github.com/google-deepmind/xquad) veri kümesinden alındı (`fixtures/xquad/corpus/`). [Atıf ve lisans](../src/kaynak_arama/examples/LICENSE), [dosya kökenleri](../src/kaynak_arama/examples/provenance.json) ve [CC BY-SA 4.0 metni](CC-BY-SA-4.0.txt).
+- Özgün demo notları [MIT lisansı](../src/kaynak_arama/examples/LICENSE) ile paketlenir ([köken kaydı](../src/kaynak_arama/examples/provenance.json)). Değerlendirme deneylerinde kullanılan XQuAD veri kümesi [arşiv etiketinde](https://github.com/yigitbstnci/kaynak-arama/tree/archive/academic-0.4.0/fixtures/xquad) yer alır.
 - Ayrıntılı kayıtlar proje deposunda bulunuyor. Erişim gerektiren bu bağlantılar kurulum için gerekli değildir. [İlk sürüm](https://github.com/yigitbstnci/kaynak-arama/blob/3fae995355457d0d5eb203b9184bb1f4b90776f6/docs/NIHAI_SONUCLAR.md), [E01](https://github.com/yigitbstnci/kaynak-arama/blob/75a1a26c69755f3191e823314fbfe2a8b33611d5/experiments/insufficient_evidence/RESULTS.md), [E02](https://github.com/yigitbstnci/kaynak-arama/blob/ec7ac0c4af5498553f5dd400e98af01eacc48685/experiments/llm_evidence/RESULTS.md), [E03](https://github.com/yigitbstnci/kaynak-arama/blob/d384bc13939a09ed117f8f0b5dace23f59539cf2/experiments/decision_model/LOCAL_RESULTS.md) ve [0.4.0 doğrulaması](https://github.com/yigitbstnci/kaynak-arama/blob/d0771013bea0c8af041b29049e846a418875a606/docs/BAGLAMLI_ARAMA_DOGRULAMA.md).

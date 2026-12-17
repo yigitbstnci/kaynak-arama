@@ -22,7 +22,7 @@ class PreserveTests(unittest.TestCase):
         self.assertEqual(body["as_of"], "2026-12-15")
 
     def test_rejection_is_preserved_without_translation(self):
-        from test_local_multi_source import FixtureQA
+        from fakes import FixtureQA
         self.engine.scorer = FixtureQA(margin=0)
         translator = Mock()
         body = PreserveSearch(self.engine, translator=translator).search("Q", "tr")
@@ -54,7 +54,7 @@ class PreserveTests(unittest.TestCase):
         self.assertEqual(self.cli("preserve-search", "Q", "--language", "en")["best_answer"]["text"], body["best_answer"]["text"])
 
     def test_translation_abstention_uses_reranked_original(self):
-        from test_local_multi_source import FixtureQA
+        from fakes import FixtureQA
         score = self.engine.scorer.score
         self.engine.scorer.score = lambda q, docs: (FixtureQA(0).score(q, docs) if q == "When?" else score(q, docs))
         translator = Mock()

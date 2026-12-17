@@ -8,6 +8,8 @@ import sys
 
 from .config import SetupError, config_path, load_config
 
+CONNECT_CLIENTS = ("claude-desktop", "cursor", "codex", "vscode")
+
 
 def agent_config(path, *, executable=None):
     load_config(path)
@@ -25,6 +27,95 @@ def codex_config(path, *, agent_config_fn=None):
             + "command = " + json.dumps(server["command"], ensure_ascii=False) + "\n"
             + "args = " + json.dumps(server["args"], ensure_ascii=False) + "\n"
             + "tool_timeout_sec = 600.0\n")
+
+
+def _target_path(client: str, *, project: Path | None, platform_name: str) -> str:
+    if project is not None:
+        if client == "cursor":
+            return str(project / ".cursor" / "mcp.json")
+        if client == "codex":
+            return str(project / ".codex" / "config.toml")
+        if client == "vscode":
+            return str(project / ".vscode" / "mcp.json")
+    if client == "claude-desktop":
+        if platform_name == "darwin":
+            return "~/Library/Application Support/Claude/claude_desktop_config.json"
+        if platform_name == "win32":
+            return r"%APPDATA%\Claude\claude_desktop_config.json"
+        return "~/.config/Claude/claude_desktop_config.json"
+    if client == "cursor":
+        return "~/.cursor/mcp.json"
+    if client == "codex":
+        return "~/.codex/config.toml"
+    if client == "vscode":
+        if platform_name == "darwin":
+            return "~/Library/Application Support/Code/User/mcp.json"
+        if platform_name == "win32":
+            return r"%APPDATA%\Code\User\mcp.json"
+        return "~/.config/Code/User/mcp.json"
+    raise SetupError(f"Desteklenmeyen istemci: {client}")
+
+
+def connect_config(client: str, path, *, project=None, executable=None, platform_name=None):
+    """Return read-only MCP connection instructions and pasteable snippet for a client."""
+    if client not in CONNECT_CLIENTS:
+        raise SetupError(f"Desteklenmeyen istemci: {client}. Seçenekler: {', '.join(CONNECT_CLIENTS)}.")
+    load_config(path)
+    resolved_project = None
+    if project is not None:
+        if client == "claude-desktop":
+            raise SetupError("claude-desktop yalnızca kullanıcı düzeyinde yapılandırmayı destekler; --project kullanmayın.")
+        resolved_project = Path(project).expanduser().resolve()
+        if not resolved_project.is_dir():
+            raise SetupError(f"Proje klasörü bulunamadı: {project}")
+    platform_key = sys.platform if platform_name is None else platform_name
+    target = _target_path(client, project=resolved_project, platform_name=platform_key)
+    base = agent_config(path, executable=executable)
+    server = base["mcpServers"]["kaynak-arama"]
+    if client == "codex":
+        fmt = "toml"
+        config_object = {
+            "mcp_servers": {
+                "kaynak-arama": {
+                    "command": server["command"],
+                    "args": server["args"],
+                    "tool_timeout_sec": 600.0,
+                }
+            }
+        }
+        snippet = codex_config(path, agent_config_fn=lambda _: base)
+    elif client == "vscode":
+        fmt = "json"
+        config_object = {
+            "servers": {
+                "kaynak-arama": {
+                    "type": "stdio",
+                    "command": server["command"],
+                    "args": server["args"],
+                }
+            }
+        }
+        snippet = json.dumps(config_object, ensure_ascii=False, indent=2) + "\n"
+    else:
+        fmt = "json"
+        config_object = base
+        snippet = json.dumps(config_object, ensure_ascii=False, indent=2) + "\n"
+    steps = [
+        f"Hedef dosyayı açın (yoksa oluşturun): {target}",
+        "Aşağıdaki bloğu mevcut sunucularınızı koruyarak dosyaya ekleyin.",
+        f"Değişiklikten sonra {client} uygulamasını yeniden başlatın veya MCP sunucularını yenileyin.",
+    ]
+    return {
+        "schema_version": "connect-1",
+        "client": client,
+        "scope": "project" if resolved_project is not None else "user",
+        "target_path": target,
+        "format": fmt,
+        "files_modified": False,
+        "config_object": config_object,
+        "snippet": snippet,
+        "steps": steps,
+    }
 
 
 def install_skill(project, path, *, replace=False, executable=None):

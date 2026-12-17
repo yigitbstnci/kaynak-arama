@@ -1,68 +1,108 @@
 # Kaynak Arama
 
-Türkçe bir soru sorduğunuzda yanıt İngilizce bir notta kalmış olabilir. Kaynak Arama, seçtiğiniz klasördeki Markdown ve düz metin dosyalarını anlam benzerliğine göre arar. Her sonuçta dosyanın yolunu ve soruyla ilgili bölümü gösterir. Böylece bir bilgiyi hangi belgeden aldığınızı kontrol edebilirsiniz.
+[Türkçe](README.md) · [English](README.en.md)
 
-Örnek arşivde **“Chivas USA hangi sezonun ardından uzaklaştırıldı?”** diye sorduğumuzda program **2014 MLS** ifadesini seçti. Türkçe kaynaktaki cümleyi de yanıtın yanında gösterdi.
+Türkçe bir soru sorduğunuzda yanıt İngilizce bir notta kalmış olabilir. **Kaynak Arama**, bilgisayarınızdaki Markdown (`.md`) ve düz metin (`.txt`) arşivlerinde anlam benzerliğine göre tamamen yerel arama yapar. Her sonuçta dosya yolunu, birebir alıntıyı, geçerlilik durumunu ve modelin seçtiği kısa yanıt adayını gösterir. API anahtarı gerekmez; belgeleriniz bilgisayarınızdan çıkmaz.
 
-> Ancak Chivas, 2014 MLS sezonunun ardından uzaklaştırıldı ve ikinci bir MLS takımının 2018'de dönmesi programlandı.
+## Özellikler
 
-Aynı cümlede iki yıl geçiyor. Alıntıyı görebilmek, 2014’ün uzaklaştırma sezonunu, 2018’in ise başka bir takımın planlanan dönüşünü anlattığını ayırt etmeyi sağlıyor.
+- **Türkçe ve İngilizce çapraz dilli arama:** `multilingual-e5-base` ile yerel kalıcı vektör indeksi (SQLite).
+- **Doğrulanabilir alıntılar ve kısa yanıt adayı:** `xlm-roberta-base-squad2` ile yanıt seçimi, ham dosya SHA-256 özeti ve birebir Unicode ofsetleri.
+- **Tarihli geçerlilik (`--as-of`):** YAML frontmatter veya yan metadata ile `active`, `future`, `expired`, `superseded`, `unknown` ayrımı.
+- **Preserve çift dilli arama (isteğe bağlı):** Özgün ret kararını koruyarak Türkçe sorgularda yerel İngilizce yedek arama ([docs/PRESERVE.md](docs/PRESERVE.md)).
+- **MCP sunucusu ve salt okunur bağlantı yardımcısı:** Claude Desktop, Cursor, Codex ve VS Code için hazır yapılandırma üreten `kaynak-arama connect` ([AGENT_KURULUM.md](AGENT_KURULUM.md)).
 
-[Örneğin Türkçe kaynağı](fixtures/xquad/corpus/tr/xquad-paragraph-00af272d86fb00fb542d-tr.md) · [İngilizce kaynağı](fixtures/xquad/corpus/en/xquad-paragraph-00af272d86fb00fb542d-en.md)
+## Kurulum
 
-[İsteğe bağlı preserve araması](docs/PRESERVE.md), Türkçe soruyu İngilizce de arar ve özgün ret kararını korur.
+Python **3.12** veya **3.13** gerekir. İlk kurulumda iki açık model (toplam ~2,25 GB) Hugging Face üzerinden indirilir ve SHA-256 özetleriyle doğrulanır; sonrasında arama tamamen çevrimdışı çalışır.
 
-## İlk arama
+### Seçenek 1: Paket olarak kur (`pipx` / `uv` / `pip`)
 
-Python 3.12 veya 3.13 gerekir. ZIP’i bir klasöre çıkarın ve terminali `kurulum.py` dosyasının bulunduğu klasörde açın. İlk kurulumda paketleri ve iki modeli indirmek için internet bağlantısı gerekir. Model dosyaları yaklaşık 2,25 GB yer tutar. Python paketleri ve arama indeksi için ek alan gerekir.
+```sh
+pipx install "git+https://github.com/yigitbstnci/kaynak-arama.git"
+# veya uv ile:
+uv tool install "git+https://github.com/yigitbstnci/kaynak-arama.git"
+```
 
-**macOS veya Linux**
+> Linux ve Windows'ta daha küçük CPU-only PyTorch kurulumu için kurulum öncesi `pip install torch --index-url https://download.pytorch.org/whl/cpu` veya aşağıdaki taşınabilir kurucuyu kullanabilirsiniz.
+
+Paket kurulumunda ayarlar, modeller ve indeksler varsayılan olarak `~/.kaynak-arama/` altında tutulur (`--config` veya `KAYNAK_ARAMA_CONFIG` ile değiştirilebilir):
+
+```sh
+kaynak-arama setup --demo --download-models
+kaynak-arama search "Atlas projesi 2025'te hangi veritabanını seçti?"
+```
+
+### Seçenek 2: Tek komutla klasör içi taşınabilir kurulum
+
+Depoyu veya [GitHub Releases](https://github.com/yigitbstnci/kaynak-arama/releases) taşınabilir ZIP paketini açın ve klasörde çalıştırın (yalnız bu klasör içine `.venv` ve `.kaynak-arama` kurar):
+
+**macOS / Linux** (veya macOS'ta `Kur.command` dosyasına çift tıklayın):
 
 ```sh
 python3 kurulum.py --demo --yes
-python3 calistir.py search "Chivas USA hangi sezonun ardından uzaklaştırıldı?"
+python3 calistir.py search "Atlas projesi 2025'te hangi veritabanını seçti?"
 ```
 
-**Windows PowerShell**
+**Windows PowerShell** (veya `Kur.ps1` çalıştırın):
 
 ```powershell
 py -3.13 kurulum.py --demo --yes
-py -3.13 calistir.py search "Chivas USA hangi sezonun ardından uzaklaştırıldı?"
+py -3.13 calistir.py search "Atlas projesi 2025'te hangi veritabanını seçti?"
 ```
-
-Windows’ta Python 3.12 kuruluysa `py -3.12` kullanın. Kurulum doğrudan tek `fixtures/` dizinini (`fixtures/xquad/corpus/` 480 XQuAD, `fixtures/gelistirme-v1/corpus/` 16 proje notu ve `fixtures/senaryolar/` 24 tarihli/çapraz dilli/iki adımlı 0.4.0 senaryosu) indeksler. Daha sonra yalnızca ikinci komutu çalıştırmanız yeterli. Arama ve metinden yanıt seçimi bilgisayarınızda çalışır. API anahtarı gerekmez.
 
 ## Kendi dosyalarınızda arama
 
-Örneklerden kendi arşivinize geçmek için ilk komutta notlarınızın bulunduğu klasörü belirtin. Program alt klasörlerdeki UTF-8 kodlu `.md` ve `.txt` dosyalarını da okur. Kaynak dosyalarınızı değiştirmez.
+Notlarınızın bulunduğu klasörü vererek kendi arşivinizi indeksleyin. Alt klasörlerdeki UTF-8 `.md` ve `.txt` dosyaları okunur; kaynak dosyalarınız asla değiştirilmez.
 
 ```sh
-python3 calistir.py setup --archive "/notlarimin/tam/yolu" --reconfigure
-python3 calistir.py search "Veritabanı seçimini neden değiştirdik?"
+kaynak-arama setup --archive "/notlarimin/tam/yolu" --reconfigure
+kaynak-arama search "Veritabanı seçimini neden değiştirdik?"
 ```
 
-Program arşivi indekslerken oluşturduğu vektörleri sonraki aramalarda yeniden kullanır. Dosya eklediğinizde, sildiğinizde veya bir notu düzenlediğinizde indeksi güncelleyin.
+Dosya eklediğinizde, düzenlediğinizde veya sildiğinizde indeksi artımlı olarak güncelleyin:
 
 ```sh
-python3 calistir.py update
+kaynak-arama update
 ```
 
-## Sonuçları okuma
-
-Program en fazla beş farklı dosya gösterir. Bir dosyanın üst sırada yer alması, sorunun yanıtını içerdiği anlamına gelmez. Model kısa bir yanıt seçemediğinde de ilgili alıntıları inceleyebilirsiniz.
-
-Bir notun değişip değişmediğini dosya içeriğinden, bir kararın hangi tarihte geçerli olduğunu ise belgede belirtilen tarihlerden kontrol ederiz. Geçerlilik bilgisi yoksa durum `unknown` görünür. Belirli bir gün için arama yaparken `--as-of` kullanabilirsiniz.
+Belirli bir tarih için geçerlilik değerlendirmesi yapın:
 
 ```sh
-python3 calistir.py --json search "Hangi veritabanını kullanıyorduk?" --as-of 2026-12-01
+kaynak-arama --json search "Atlas hangi veritabanını kullanıyor?" --as-of 2027-01-01
 ```
 
-JSON çıktısında `results` dosyaları ve alıntıları, `best_answer` ise modelin seçtiği metni ve kaynağını içerir. Tarih seçimi arşivde tuttuğunuz belgeleri o güne göre değerlendirir. Silinmiş dosyaların eski hâllerini geri getirmez.
+*(Taşınabilir kurulumda `kaynak-arama` yerine `python3 calistir.py` yazın.)*
 
-## Yöntem ve kullanım
+## Dil modelleriyle (MCP) kullanım
 
-[Proje raporu](docs/PROJE.md) aramanın nasıl çalıştığını, denediğimiz yöntemleri ve sonuçların sınırlarını anlatıyor. [Kullanım kılavuzunda](docs/KULLANIM.md) tarih bilgisi ekleme, dosya okuma ve kurulum sorunlarını çözme örnekleri var.
+Claude Desktop, Cursor, Codex veya VS Code için hedef dosya yolunu ve kopyala-yapıştır yapılandırma bloğunu **harici hiçbir dosyaya yazmadan** görebilirsiniz:
 
-Bir dil modeliyle çalışıyorsanız [MCP bağlantı kılavuzunu](AGENT_KURULUM.md) kullanabilirsiniz. Model, ilk aramada eksik kalan bir ayrıntı için kaynakta geçen bir ifadeyle ikinci bir arama yapabilir. Yukarıdaki `search` komutu tek arama yapar.
+```sh
+kaynak-arama connect claude-desktop
+kaynak-arama connect cursor --project "/proje/yolu"
+kaynak-arama connect codex
+kaynak-arama connect vscode --project "/proje/yolu"
+```
 
-**Sürüm 0.4.0** · BİL 4129 Doğal Dil İşlemeye Giriş · [Modeller ve örnek verinin kaynakları](docs/PROJE.md#kaynaklar)
+Ayrıntılar için [MCP bağlantı kılavuzu](AGENT_KURULUM.md) ve [docs/MCP.md](docs/MCP.md) belgelerine bakın.
+
+## Belgeler
+
+- [Belgeler dizini](docs/README.md)
+- [Kullanım ve tarih bilgisi](docs/KULLANIM.md)
+- [Kurulum ve CLI referansı](docs/KURULUM.md) · [Sorun giderme](docs/KOLAY_KURULUM.md)
+- [Preserve çift dilli araması](docs/PRESERVE.md)
+- [Mimari ve sınırlar](docs/MIMARI_VE_SINIRLAR.md) · [Yöntem ve deney özeti](docs/PROJE.md)
+- [Katkıda bulunma](CONTRIBUTING.md) · [Değişiklik günlüğü](CHANGELOG.md)
+
+## Yol haritası (v1.1+)
+
+- `.pdf` ve `.docx` belge formatı desteği
+- Yerel Web arayüzü (`127.0.0.1` üzerinde tarayıcıdan arama ve alıntı önizleme)
+- Çoklu arşiv / koleksiyon yönetimi ve otomatik dosya izleme (`watch`)
+- Apple Silicon (MPS) ve CUDA donanım hızlandırma (CPU geri dönüşüyle)
+
+## Lisans ve model kaynakları
+
+Ürün kodu [MIT Lisansı](LICENSE) ile dağıtılır. Runtime'da indirilen açık modellerin lisans ve kaynak atıfları [NOTICE](NOTICE) dosyasında yer alır. 0.4.0 akademik araştırma ve değerlendirme arşivi Git geçmişinde [`archive/academic-0.4.0`](https://github.com/yigitbstnci/kaynak-arama/tree/archive/academic-0.4.0) etiketiyle korunmaktadır.
