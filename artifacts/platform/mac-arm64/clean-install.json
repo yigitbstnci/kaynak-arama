@@ -1,8 +1,0 @@
-{
-  "status": "passed",
-  "started_at_utc": "2026-12-08T05:19:14.502277+00:00",
-  "finished_at_utc": "2026-12-08T05:20:02.501433+00:00",
-  "environment_created_from_scratch": true,
-  "wheel": "kaynak_arama-0.2.0-py3-none-any.whl",
-  "scope": "Fresh package installation only; platform inference smoke pending"
-}

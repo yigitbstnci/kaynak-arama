@@ -1,1 +1,0 @@
-{"status":"failed","observed_at_utc":"2026-12-08T19:38:13.359822+00:00","scope":"Checker API attribute mismatch after installation/CLI; not an accepted product result","exit_code":1,"error":"AttributeError: CallToolResult has no attribute isError; official MCP 2.3 Python API uses is_error/structured_content","original_checker":".runtime/delivery-package-check-v1.py"}

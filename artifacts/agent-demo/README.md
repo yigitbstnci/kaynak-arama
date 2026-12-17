@@ -1,5 +1,0 @@
-# Gerçek ajan demosu kanıtı
-
-Codex CLI 0.174.0, GPT-6.1 Sol/high ile kamuya açık dört XQuAD paragrafında gerçek MCP arama→okuma yaptı. `events.jsonl` native istemci olayları; `wire.jsonl` şeffaf stdio denetiminin gerçek istek/yanıtlarıdır. `invocation.json` yönerge/istemci ayarını, `run.json` exit/zaman kaydını, `corpus-manifest.json` açık kaynak/CC-BY-SA-4.0 kökenini, `index-state.json` temsil/snapshot kimliğini, `audit.json` koordinatör kontrollerini taşır. Bağımsız inceleme nihai raporda ayrıdır.
-
-Yalnız özel makine yol metaverileri `<PROJECT>`/`<HOME>` olarak değiştirildi. Kamuya açık geçici arşiv yolları ve kaynak metinleri aynen korundu. `export-catalog.json` ham ve yayın dosyalarının ayrı hash/bayt değerlerini eşler; iç hash referansları ham dosyaları tanımlar. Bunlar okuma kopyalarıdır; proxy/harness, model ağırlığı, indeks DB, auth ve global config dosyaları yayımlanmaz. Kullanıcı belgeleri modele aktarılmadı. Dört belgeli demo kalite benchmark'ı veya tüm host'lar için davranış garantisi değildir.

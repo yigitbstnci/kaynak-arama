@@ -1,1 +1,0 @@
-{"argv":["tools/measure_costs.py","run","--freeze","artifacts/local/p07-freeze.json","--output","artifacts/local/p07-run-001"],"freeze":{"path":"<PROJECT>/artifacts/local/p07-freeze.json","sha256":"02c03613e9fdad396c7423a3f8040f68f77a5932f03578a75889474e05cb16c8"},"started_at_utc":"2026-12-08T11:35:40.449055+00:00"}

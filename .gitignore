@@ -3,6 +3,7 @@
 .codex/
 .agents/
 .venv/
+.venv-e03/
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -13,13 +14,5 @@ dist/
 .runtime/
 .models/
 .index/
-.venv-e03/
 .kaynak-arama/
 *.local.json
-artifacts/local/
-
-# Evaluation working corpora and SQLite vector caches are local only.
-artifacts/quality/**/views/
-
-# Immutable local operational quality evidence; portable copies are published separately.
-artifacts/quality/
