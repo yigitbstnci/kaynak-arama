@@ -43,8 +43,21 @@ Apache 2.0 lisanslıdır. Arama sırasında metinler bilgisayarda kalır.
 
 ```sh
 python3 kurulum.py --demo --yes --preserve
-python3 calistir.py --json preserve-search "Atlas uygulaması çevrimdışı erişimde telemetri gönderiyor mu?" --language tr
+python3 calistir.py --json preserve-search "Atlas 2.0 ne zaman yayınlandı?" --language tr
 ```
+
+Demo sürüm takvimindeki `March 2026` ifadesi yanıt adayında yer alır.
+`search_count=2` ve `searches.english` çeviri yolunun çalıştığını gösterir.
+
+“Atlas uygulaması çevrimdışı erişimde telemetri gönderiyor mu?” sorusunda
+ilk sıradaki `en-offline-access-policy.md` dosyası **yerel arama sırasında**
+telemetri gönderilmediğini söylüyor. Model bu olumsuz cümleden kısa yanıt
+seçemeyebilir. Bu durumda `best_answer=null` ve `original_rejected=true`
+döner. Çeviri yapılmaz. `searches.original.results` içindeki alıntıları
+kontrol edin. Bu sonuç arşivde cevap bulunmadığını göstermez.
+
+[24 soruluk demo incelemesi](PRESERVE_DEMO.md) aynı davranışın başka hangi
+sorularda görüldüğünü ve bağımsız çeviri denemesini açıklar.
 
 Kendi arşivinizi kullanırken ilk komutta `--demo` yerine `--archive "/notlar"`
 verin. Mevcut kurulumda paketi güncelledikten sonra arşivi değiştirmeden

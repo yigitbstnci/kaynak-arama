@@ -28,7 +28,8 @@ def install_commands(executable, root, *, wheelhouse=None, system=None, preserve
     common = [str(executable), "-B", "-m", "pip", "install", "--disable-pip-version-check", "--upgrade"]
     commands = []
     if not wheelhouse and system in {"linux", "win32"}:
-        commands.append([*common, "torch>=2.5,<3", "--index-url", "https://download.pytorch.org/whl/cpu"])
+        torch_spec = "torch>=2.6,<2.16" if preserve else "torch>=2.5,<3"
+        commands.append([*common, torch_spec, "--index-url", "https://download.pytorch.org/whl/cpu"])
     project = list(common)
     if wheelhouse:
         project.extend(["--no-index", "--find-links", str(Path(wheelhouse).expanduser().resolve())])

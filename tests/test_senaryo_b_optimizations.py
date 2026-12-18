@@ -163,22 +163,24 @@ class SenaryoBOptimizationTests(unittest.TestCase):
         self.assertEqual(ctx.exception.code, "INVALID_OFFSETS")
 
     def test_frontmatter_body_start_skipped_for_qa(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp) / "archive"
-            root.mkdir()
-            content = "---\ntitle: Test Note\nvalid_from: 2026-01-01\n---\nGerçek gövde metni burada."
-            (root / "note.md").write_text(content, encoding="utf-8")
-            idx_dir = Path(tmp) / "index"
-            enc = _DeterministicEncoder()
-            service.build_index(root, idx_dir, encoder=enc)
-            scorer = _RecordingScorer()
-            engine = E03Search(idx_dir, Path(tmp), encoder=enc, scorer=scorer)
-            resp = engine.search("gövde metni")
-            ctx = scorer.seen_contexts[0][0]
-            self.assertFalse(ctx["text"].startswith("---"))
-            self.assertGreater(ctx["start"], 0)
-            ba = resp["best_answer"]
-            self.assertEqual(content[ba["start"]:ba["end"]], ba["text"])
+        for newline in ("\n", "\r\n"):
+            with self.subTest(newline=newline), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp) / "archive"
+                root.mkdir()
+                content = "---\ntitle: Test Note\nvalid_from: 2026-01-01\n---\nGerçek gövde metni burada."
+                content = content.replace("\n", newline)
+                (root / "note.md").write_bytes(content.encode("utf-8"))
+                idx_dir = Path(tmp) / "index"
+                enc = _DeterministicEncoder()
+                service.build_index(root, idx_dir, encoder=enc)
+                scorer = _RecordingScorer()
+                engine = E03Search(idx_dir, Path(tmp), encoder=enc, scorer=scorer)
+                resp = engine.search("gövde metni")
+                ctx = scorer.seen_contexts[0][0]
+                self.assertFalse(ctx["text"].startswith("---"))
+                self.assertEqual(ctx["start"], content.index("Gerçek"))
+                ba = resp["best_answer"]
+                self.assertEqual(content[ba["start"]:ba["end"]], ba["text"])
 
     def test_detect_query_language_mixed_proper_nouns(self):
         self.assertEqual(detect_query_language("What happened in İzmir in 1922?"), "en")

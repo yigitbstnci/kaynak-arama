@@ -59,8 +59,8 @@ class CatalogCacheTests(unittest.TestCase):
         self.base = Path(self.temp.name).resolve()
         self.archive = self.base / "archive"
         self.archive.mkdir()
-        (self.archive / "note.md").write_text("# Baslik\nIlk icerik.\n", encoding="utf-8")
-        (self.archive / "other.txt").write_text("Ikinci belge.\n", encoding="utf-8")
+        (self.archive / "note.md").write_text("# Baslik\nIlk icerik.\n", encoding="utf-8", newline="\n")
+        (self.archive / "other.txt").write_text("Ikinci belge.\n", encoding="utf-8", newline="\n")
         self.index_dir = self.base / "index"
         self.encoder = DummyEncoder()
         service.build_index(self.archive, self.index_dir, encoder=self.encoder)
@@ -92,15 +92,16 @@ class CatalogCacheTests(unittest.TestCase):
         first = service.read_source(self.index_dir, self.note_id, catalog_cache=cache)
         self.assertEqual(first["status"], "current")
 
-        (self.archive / "added.md").write_text("# Yeni\nEklenen not.\n", encoding="utf-8")
-        (self.archive / "note.md").write_text("# Baslik\nGuncellenmis icerik.\n", encoding="utf-8")
+        added_text = "# Yeni\r\nEklenen not.\r\n"
+        (self.archive / "added.md").write_bytes(added_text.encode("utf-8"))
+        (self.archive / "note.md").write_text("# Baslik\nGuncellenmis icerik.\n", encoding="utf-8", newline="\n")
         service.update_index(self.archive, self.index_dir, encoder=self.encoder)
 
         added_id = hashlib.sha256(b"added.md").hexdigest()
         added = service.read_source(self.index_dir, added_id, catalog_cache=cache)
         updated = service.read_source(self.index_dir, self.note_id, catalog_cache=cache)
         self.assertEqual(added["status"], "current")
-        self.assertEqual(added["text"], "# Yeni\nEklenen not.\n")
+        self.assertEqual(added["text"], added_text)
         self.assertEqual(updated["status"], "current")
         self.assertNotEqual(updated["indexed_sha256"], first["indexed_sha256"])
 

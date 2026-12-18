@@ -127,7 +127,8 @@ def main():
         best = cli["best_answer"]
         assert Path(best["path"]).read_bytes().decode("utf-8")[best["start"]:best["end"]] == best["text"]
         preserve_cli = None
-        preserve_query = "Atlas uygulaması çevrimdışı erişimde telemetri gönderiyor mu?"
+        preserve_query = "Atlas 2.0 ne zaman yayınlandı?"
+        policy_query = "Atlas uygulaması çevrimdışı erişimde telemetri gönderiyor mu?"
         if args.check_preserve:
             preserve_cmd = [sys.executable, "-B", "-m", "kaynak_arama.evidence.app", "--config", str(args.config.resolve()),
                             "--diagnostics", "--json", "preserve-search", preserve_query, "--language", "auto"]
@@ -138,10 +139,37 @@ def main():
             assert preserve_done.returncode == 0, preserve_done.stderr + preserve_done.stdout
             preserve_cli = json.loads(preserve_done.stdout)
             assert preserve_cli["status"] == "ok" and preserve_cli["language"] == "tr"
-            assert preserve_cli["best_answer"] is not None
-            pbest = preserve_cli["best_answer"]
-            assert Path(pbest["path"]).read_bytes().decode("utf-8")[pbest["start"]:pbest["end"]] == pbest["text"]
             report["preserve_cli"] = preserve_cli
+            assert preserve_cli["search_count"] == 2 and "english" in preserve_cli["searches"]
+            pbest = preserve_cli["best_answer"]
+            assert pbest and pbest["relative_path"] == "en-release-schedule.md"
+            assert "March 2026" in pbest["text"] and pbest["route"] == "english"
+            assert Path(pbest["path"]).read_bytes().decode("utf-8")[pbest["start"]:pbest["end"]] == pbest["text"]
+            # The policy is evidence, even when no short answer clears the QA threshold.
+            policy_cmd = [*preserve_cmd[:-3], policy_query, "--language", "auto"]
+            policy_done = subprocess.run(policy_cmd, cwd=work, env=env, capture_output=True,
+                                         encoding="utf-8", timeout=args.timeout_seconds)
+            assert policy_done.returncode == 0, policy_done.stderr + policy_done.stdout
+            policy = json.loads(policy_done.stdout)
+            report["policy_cli"] = policy
+            assert policy["status"] == "ok" and policy["language"] == "tr"
+            original = policy["searches"]["original"]
+            assert policy["original_rejected"] == (original["best_answer"] is None)
+            first = original["results"][0]
+            assert first["relative_path"] == "en-offline-access-policy.md"
+            raw = Path(first["path"]).read_bytes()
+            assert hashlib.sha256(raw).hexdigest() == first["content_sha256"]
+            text = raw.decode("utf-8")
+            clause = "does **not** send telemetry"
+            assert any(clause in q["text"] and text[q["start"]:q["end"]] == q["text"]
+                       for q in first["quotes"])
+            if policy["original_rejected"]:
+                assert policy["best_answer"] is None
+                assert policy["search_count"] == 1 and set(policy["searches"]) == {"original"}
+            else:
+                answer = policy["best_answer"]
+                assert answer["relative_path"] == first["relative_path"]
+                assert clause in answer["text"] == text[answer["start"]:answer["end"]]
         report.update(all_quotes_literal=True, phase="mcp")
         save()
 
@@ -234,6 +262,12 @@ def main():
                             assert json.loads(pres_mcp.content[0].text) == pres_body
                             assert pres_body == preserve_cli
                             report["mcp"]["preserve_cli_equal"] = True
+                            policy_mcp = await tracked_call(client, "preserve_search",
+                                                            {"query": policy_query, "language": "auto"},
+                                                            "mcp_policy_seconds", report, save)
+                            assert not policy_mcp.is_error and policy_mcp.structured_content == policy
+                            Draft202012Validator(tools["preserve_search"].output_schema).validate(policy)
+                            report["mcp"]["policy_cli_equal"] = True
         try:
             anyio.run(scenario)
         finally:
