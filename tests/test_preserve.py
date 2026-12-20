@@ -1,5 +1,8 @@
 """Preserve routing and provenance, using deterministic fixtures."""
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
+from kaynak_arama.evidence.formatting import emit
 from unittest.mock import Mock
 from jsonschema import Draft202012Validator
 import test_context_transport as fixtures
@@ -30,6 +33,10 @@ class PreserveTests(unittest.TestCase):
         self.assertTrue(body["original_rejected"])
         self.assertEqual(body["search_count"], 1)
         translator.english.assert_not_called()
+        with redirect_stdout(StringIO()) as output:
+            emit(body, False)
+        self.assertIn("çeviri yapılmadı", output.getvalue())
+        self.assertIn(body["searches"]["original"]["results"][0]["quotes"][0]["text"], output.getvalue())
 
     def test_translation_error_is_not_a_successful_rejection(self):
         translator = Mock()

@@ -19,6 +19,9 @@ def emit(body, as_json):
     elif body.get("schema_version") == "preserve-1":
         best = body["best_answer"]
         print("Preserve yanıt adayı: " + (best["text"] if best else "Getirilen kaynaklardan yanıt seçilemedi."))
+        if body["original_rejected"] and body["language"] == "tr":
+            print("İlk aramada kısa yanıt seçilemediği için çeviri yapılmadı. "
+                  "Aşağıdaki kaynak alıntılarını inceleyin.")
         if best:
             print("Kaynak: " + best["path"])
             print("Bildirilen geçerlilik: " + best["validity"]["status"])

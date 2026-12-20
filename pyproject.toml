@@ -53,7 +53,8 @@ Documentation = "https://github.com/yigitbstnci/kaynak-arama/tree/main/docs"
 
 [project.optional-dependencies]
 dev = ["jsonschema>=4.23.0,<5"]
-preserve = ["sacremoses>=0.1.1"]
+# The pinned Marian .bin uses legacy serialization, rejected by torch 2.16 weights_only.
+preserve = ["sacremoses>=0.1.1", "torch>=2.6,<2.16"]
 
 [project.scripts]
 kaynak-arama = "kaynak_arama.evidence.app:main"

@@ -1,5 +1,6 @@
 name: Kurulum ve kullanım testleri
 on:
+  workflow_call:
   workflow_dispatch:
   push:
     branches: [main]

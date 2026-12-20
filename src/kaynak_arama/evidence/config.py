@@ -122,12 +122,24 @@ def doctor(path, *, verify_models=False, check_staleness=False):
     checks = []
     for name in ("kaynak-arama", "mcp", "torch", "transformers", "sentencepiece", "protobuf"):
         try:
-            checks.append({"name": name, "status": "ok", "version": metadata.version(name)})
+            version = metadata.version(name)
+            entry = {"name": name, "status": "ok", "version": version}
+            if name == "kaynak-arama" and version != __version__:
+                entry.update(status="mismatch", expected=__version__,
+                             message="Paket sürümü çalışan kodla uyuşmuyor. Kurulumu güncelleyin.")
+            checks.append(entry)
         except metadata.PackageNotFoundError:
             checks.append({"name": name, "status": "missing"})
     try:
         config = load_config(path)
-        checks.append({"name": "archive", "status": "ok" if Path(config["archive_root"]).is_dir() else "missing"})
+        archive = Path(config["archive_root"])
+        archive_check = {"name": "archive", "status": "ok" if archive.is_dir() else "missing"}
+        if archive_check["status"] == "missing":
+            archive_check.update(path=str(archive), message=(
+                "Arşiv bulunamadı. Yolu kontrol edin. Yeni bir arşiv seçmek için setup --archive "
+                "<klasör> --reconfigure, paket örneklerine geçmek için setup --demo --reconfigure kullanın."
+            ))
+        checks.append(archive_check)
         for model in ("e5", "qa"):
             directory = Path(config[f"{model}_model_dir"])
             present = check_model_presence(directory, model=model)
@@ -135,6 +147,13 @@ def doctor(path, *, verify_models=False, check_staleness=False):
                 prepare_model(directory, model=model)
             checks.append({"name": model, "status": "ok" if present else "missing", "sha256_verified": bool(verify_models)})
         if "translation_model_dir" in config:
+            torch_version = next(c.get("version") for c in checks if c["name"] == "torch")
+            if torch_version:
+                import re
+                match = re.match(r"(\d+)\.(\d+)", torch_version)
+                if match and not (2, 6) <= tuple(map(int, match.groups())) < (2, 16):
+                    checks.append({"name": "preserve_runtime", "status": "incompatible",
+                                   "message": "Marian için torch>=2.6,<2.16 gerekir. Paketi [preserve] ile kurun."})
             directory = Path(config["translation_model_dir"])
             present = check_model_presence(directory, model="translation")
             if verify_models:

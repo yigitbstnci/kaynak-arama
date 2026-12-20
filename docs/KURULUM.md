@@ -38,6 +38,31 @@ py -3.13 calistir.py search "Atlas projesi 2025'te hangi veritabanını seçti?"
 - Sorun giderme için [KOLAY_KURULUM.md](KOLAY_KURULUM.md), günlük kullanım için
   [KULLANIM.md](KULLANIM.md) rehberine bakın.
 
+### Eski taşınabilir demodan geçiş
+
+Önce `python3 calistir.py doctor` ile kayıtlı arşiv yolunu kontrol edin.
+0.4.0 sürümünün kaldırılmış `fixtures/` demosunu kullanıyorsanız ve yeni
+sekiz dosyalık demoya geçmek istiyorsanız aşağıdaki komut eski sanal
+ortamı yerinde bırakır. Windows'ta `python3` yerine `py -3.13` kullanın.
+
+```sh
+python3 kurulum.py --venv .kaynak-arama/yeni-ortam --demo --yes --preserve --reconfigure
+python3 calistir.py doctor --verify-models
+```
+
+Yeni kurulum tamamlandığında `calistir.py` yeni ortamı kullanır.
+Önceki yapılandırma `.kaynak-arama/previous-configs/` altında saklanır,
+eski indeks korunur. Kendi arşiviniz varsa `--demo` yerine
+`--archive "/tam/yol/notlar"` kullanın. Geçici olarak erişilemeyen
+arşivinizi değiştirmeden önce bağlantısını kontrol edin.
+
+Paket kurulumunda Preserve için `kaynak-arama[preserve]` bağımlılıklarını
+kurun. Sabit Marian modeli eski biçimli ağırlık dosyası kullanıyor.
+PyTorch 2.16 ile güvenli yükleme başarısız olduğundan Preserve için
+`torch>=2.6,<2.16` kullanılır. `doctor` model dosyalarını ve paket
+sürümlerini kontrol eder. Gerçek çeviriyi sınamak için
+[Preserve örneğini](PRESERVE.md) çalıştırın.
+
 ## 2. Wheel üretimi ve geliştirici kurulumu
 
 Dağıtım paketi (non-editable wheel) üretmek veya geliştirici ortamı kurmak için:
@@ -96,7 +121,7 @@ ve eksik dizin oluşturmaz; uyumsuz/eksik dosyada çıkış kodu `3` döner.
 kaynak-arama index
 kaynak-arama update
 kaynak-arama --json search "Atlas projesi 2025'te hangi veritabanını seçti?" --as-of 2026-12-15
-kaynak-arama --json preserve-search "Atlas uygulaması çevrimdışı erişimde telemetri gönderiyor mu?" --language tr
+kaynak-arama --json preserve-search "Atlas 2.0 ne zaman yayınlandı?" --language tr
 kaynak-arama --json read-source KAYNAK_ID
 kaynak-arama connect claude-desktop
 ```

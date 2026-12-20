@@ -120,6 +120,20 @@ class PortableSetupTests(unittest.TestCase):
             app.setup(self.config, demo=True)
         self.assertEqual(target.read_text(encoding="utf-8"), "Personal modification")
 
+    def test_doctor_flags_old_package_missing_archive_and_incompatible_preserve(self):
+        self.settings.update(archive_root=str(self.base / "fixtures"),
+                             translation_model_dir=str(self.base / "translation"))
+        app.save_config(self.config, self.settings)
+        versions = {"kaynak-arama": "0.4.0", "torch": "2.16.0+cpu"}
+        with patch("kaynak_arama.evidence.config.metadata.version",
+                   side_effect=lambda name: versions.get(name, "1.0.0")):
+            report = app.doctor(self.config)
+        checks = {entry["name"]: entry for entry in report["checks"]}
+        self.assertEqual(checks["kaynak-arama"]["status"], "mismatch")
+        self.assertEqual(checks["preserve_runtime"]["status"], "incompatible")
+        self.assertIn("--reconfigure", checks["archive"]["message"])
+        self.assertEqual(app.load_config(self.config), self.settings)
+
     def test_missing_config_doctor_is_actionable_and_does_not_load_models(self):
         with patch.object(app, "E03Search", side_effect=AssertionError("Model must not load")):
             body = app.doctor(self.base / "absent.json")
@@ -198,6 +212,7 @@ class PortableSetupTests(unittest.TestCase):
             self.assertEqual(plan[0][-3:], ["torch>=2.5,<3", "--index-url", "https://download.pytorch.org/whl/cpu"])
             self.assertEqual(plan[1][-1], str(ROOT))
             preserve_plan = installer.install_commands("venv-python", ROOT, system=system, preserve=True)
+            self.assertEqual(preserve_plan[0][-3], "torch>=2.6,<2.16")
             self.assertEqual(preserve_plan[1][-1], str(ROOT) + "[preserve]")
             offline = installer.install_commands("venv-python", ROOT, system=system, wheelhouse=self.base)
             self.assertEqual(len(offline), 1)

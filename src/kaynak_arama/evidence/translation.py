@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from pickle import UnpicklingError
 
 from kaynak_arama.assets import PreparationError, prepare_model
 from kaynak_arama.runtime import configure_torch_threads
@@ -21,7 +22,10 @@ class Translator:
         configure_torch_threads(torch)
         self.torch = torch
         self.tokenizer = MarianTokenizer.from_pretrained(self.directory, local_files_only=True)
-        self.model = MarianMTModel.from_pretrained(self.directory, local_files_only=True, weights_only=True).eval()
+        try:
+            self.model = MarianMTModel.from_pretrained(self.directory, local_files_only=True, weights_only=True).eval()
+        except UnpicklingError as exc:
+            raise ValueError("Marian weights could not be loaded safely. Check the [preserve] dependencies.") from exc
 
     def english(self, text):
         if self.model is None or self.tokenizer is None:
