@@ -15,11 +15,13 @@ from pathlib import Path
 import sys
 import tempfile
 import time
+import tomllib
 import unittest
 from unittest.mock import patch
 
 from jsonschema import Draft202012Validator
 from mcp import Client, MCPError, StdioServerParameters, stdio_client
+from packaging.requirements import Requirement
 
 from kaynak_arama import __version__, service
 from kaynak_arama.cli import main as cli_main
@@ -104,6 +106,15 @@ anyio.run(run)
 """
 
 
+class McpDependencyTests(unittest.TestCase):
+    def test_installed_sdk_satisfies_project_requirement(self):
+        with (PROJECT / "pyproject.toml").open("rb") as source:
+            dependencies = tomllib.load(source)["project"]["dependencies"]
+        requirements = map(Requirement, dependencies)
+        sdk = next(req for req in requirements if req.name == "mcp")
+        self.assertIn(importlib.metadata.version("mcp"), sdk.specifier)
+
+
 class McpTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory(prefix="kaynak-mcp-")
@@ -164,7 +175,6 @@ class McpTests(unittest.IsolatedAsyncioTestCase):
                 self.assertEqual(cli_main(["search", "--index", str(self.index), "--query", query]), 0)
         cli_body = json.loads(captured.getvalue())
         async with self.client() as client:
-            self.assertEqual(importlib.metadata.version("mcp"), "2.3.0")
             self.assertEqual(client.protocol_version, "2026-07-28")
             self.assertEqual(client.server_info.name, "kaynak-arama")
             self.assertEqual(client.server_info.version, __version__)
